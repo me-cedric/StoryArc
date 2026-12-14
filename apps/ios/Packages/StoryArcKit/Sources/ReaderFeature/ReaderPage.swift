@@ -98,11 +98,20 @@ struct PageView: View {
 
 struct ReaderFailure: View {
     let message: String
+    var isOffline = false
+    let onRetry: () -> Void
 
     var body: some View {
-        ReaderMessage(.warning, Text(message))
-            .foregroundStyle(.white.opacity(0.8))
-            .padding(StoryArcSpace.gutter)
+        VStack(spacing: StoryArcSpace.md) {
+            ReaderMessage(.warning, Text(message))
+                .foregroundStyle(.white.opacity(isOffline ? 0.6 : 0.8))
+            Button(action: onRetry) {
+                Text("reader.retry", bundle: .module)
+            }
+            .buttonStyle(.bordered)
+            .tint(.white)
+        }
+        .padding(StoryArcSpace.gutter)
     }
 }
 
@@ -126,7 +135,9 @@ extension ReaderView {
     @ViewBuilder
     func statusOrPages(in size: CGSize) -> some View {
         if let failure = model.failure {
-            ReaderFailure(message: failure)
+            ReaderFailure(message: failure, isOffline: model.failureIsOffline) {
+                Task { await model.retryOpen() }
+            }
         } else if model.isWaitingForDownload {
             ReaderWaitingForDownload()
         } else if model.pages.isEmpty || layout.slots.isEmpty {

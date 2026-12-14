@@ -13,7 +13,6 @@ internal import StoryArcCore
 /// against page rectangles, so there is nothing a model would do beyond this view's
 /// own `@State`.
 struct ComicBookmarkList: View {
-    @Environment(\.theme) private var theme
     @Environment(\.dismiss) private var dismiss
 
     let store: AnnotationStore?
@@ -26,12 +25,15 @@ struct ComicBookmarkList: View {
         NavigationStack {
             Group {
                 if annotations.isEmpty {
-                    Text("reader.bookmark.empty", bundle: .module)
-                        .textRole(.footnote)
-                        .foregroundStyle(theme.palette.textSecondary)
-                        .multilineTextAlignment(.center)
-                        .frame(maxWidth: .infinity, maxHeight: .infinity)
-                        .padding(StoryArcSpace.gutter)
+                    ContentUnavailableView {
+                        Label {
+                            Text(LocalizedStringKey(ReaderMenuEntry.bookmarks.titleKey), bundle: .module)
+                        } icon: {
+                            Image(systemName: "bookmark")
+                        }
+                    } description: {
+                        Text("reader.bookmark.empty", bundle: .module)
+                    }
                 } else {
                     List {
                         ForEach(annotations) { annotation in
@@ -44,7 +46,7 @@ struct ComicBookmarkList: View {
                                 Text(annotation.text)
                             }
                             .buttonStyle(.plain)
-                            .swipeActions(edge: .trailing) {
+                            .swipeActions(edge: .trailing, allowsFullSwipe: false) {
                                 Button(role: .destructive) { remove(annotation) } label: {
                                     Label {
                                         Text("reader.pdf.marks.remove", bundle: .module)

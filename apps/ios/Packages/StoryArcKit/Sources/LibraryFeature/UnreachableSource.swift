@@ -25,6 +25,9 @@ struct UnreachableSource: View {
     /// something untrue about their own device. Both lead to the same action.
     var isRefused = false
 
+    /// Opens the sheet that signs this source in again, when the app offers one here.
+    var onReconnect: (() -> Void)?
+
     var body: some View {
         ContentUnavailableView {
             Text("source.unauthorized.title", bundle: .module)
@@ -33,6 +36,14 @@ struct UnreachableSource: View {
                 Text("source.unauthorized.refused.body \(name)", bundle: .module)
             } else {
                 Text("source.unauthorized.body \(name)", bundle: .module)
+            }
+        } actions: {
+            if let onReconnect {
+                Button(action: onReconnect) {
+                    Text("source.unauthorized.reconnect", bundle: .module)
+                }
+                .buttonStyle(.borderedProminent)
+                .tint(theme.accent)
             }
         }
         .background(theme.palette.surfaceCanvas)

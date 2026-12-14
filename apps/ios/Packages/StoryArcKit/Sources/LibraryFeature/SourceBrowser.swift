@@ -40,6 +40,8 @@ public struct SourceBrowser: View {
     /// browser has no business holding one.
     var onRetry: () async -> Void = {}
 
+    @Environment(\.reconnectSource) private var reconnectSource
+
     public var body: some View {
         // A source that is not answering is not opened into a browser that will fail: it
         // would fetch, wait, and land on an empty list with nothing to say why. `sources`
@@ -58,7 +60,11 @@ public struct SourceBrowser: View {
             // Refused only where there was a secret to refuse. An imported source arrives with
             // none (`library-portability`), and "refused the sign-in StoryArc had" would be
             // untrue of it: it asks for the secret once, and says nobody has stored one here.
-            UnreachableSource(name: source.displayName, isRefused: source.credentialReference != nil)
+            UnreachableSource(
+                name: source.displayName,
+                isRefused: source.credentialReference != nil,
+                onReconnect: reconnectSource.map { reconnect in { reconnect(source) } }
+            )
         } else if let page = CataloguePage(source: source, credentials: credentials) {
             CatalogueBrowserView(
                 title: page.title,
@@ -93,9 +99,17 @@ public struct SourceBrowser: View {
             // the keychain any more. Saying so beats the blank screen this used to push —
             // a screen with nothing on it and no way to tell whether the server was slow
             // or the app was broken.
-            UnreachableSource(name: source.displayName)
+            UnreachableSource(
+                name: source.displayName,
+                onReconnect: reconnectSource.map { reconnect in { reconnect(source) } }
+            )
         }
     }
+}
+
+public extension EnvironmentValues {
+    /// Opens the app's sheet that signs a source in again. `nil` where the app offers none.
+    @Entry var reconnectSource: ((Source) -> Void)?
 }
 
 public extension SourceBrowser {

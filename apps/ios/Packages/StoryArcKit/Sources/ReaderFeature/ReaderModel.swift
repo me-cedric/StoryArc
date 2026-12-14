@@ -33,6 +33,8 @@ public final class ReaderModel {
     /// `internal(set)`: ``ReaderAdoption.swift`` clears this when the local copy it was
     /// waiting for turns out not to open either.
     public internal(set) var failure: String?
+    /// Whether ``failure`` is the source out of reach, drawn grey, not as an error.
+    public internal(set) var failureIsOffline = false
 
     /// Set when a streamed open failed only because the bytes are not all here yet, and the
     /// download for this address has not itself failed. `offline-downloads`' *Reading while
@@ -289,8 +291,7 @@ public final class ReaderModel {
             if Self.isAwaitingDownload(for: url, store: downloadStore) {
                 isWaitingForDownload = true
             } else {
-                readerOpenLog.error("open failed: \(error, privacy: .public)")
-                failure = String(localized: "reader.cannotOpen", bundle: .module.inChosenLanguage, locale: .storyArc)
+                noteOpenFailure(error)
             }
         }
         noteIfEmpty()

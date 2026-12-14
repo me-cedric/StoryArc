@@ -26,6 +26,14 @@ public enum DownloadFailureWords {
         sentence(DownloadFailure(stored: stored))
     }
 
+    /// Whether the record says the source could not be reached. Offline is grey, never red.
+    public static func isUnreachable(stored: String) -> Bool {
+        switch DownloadFailure(stored: stored) {
+        case .offline, .unreachable, .timedOut: true
+        default: false
+        }
+    }
+
     // One branch per case, and the compiler checks that none is missing — which is the point
     // of the closed set. Splitting it would take that check away in exchange for the count.
     // swiftlint:disable:next cyclomatic_complexity

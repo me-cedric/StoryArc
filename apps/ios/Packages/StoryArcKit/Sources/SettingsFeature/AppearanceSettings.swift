@@ -28,30 +28,24 @@ struct AppearanceSettings: View {
     var body: some View {
         HighlightingList(highlight: highlight) {
             Section {
-                ForEach(AppearanceMode.allCases, id: \.self) { mode in
-                    Button { settings.appearance = mode } label: {
-                        HStack(spacing: StoryArcSpace.sm) {
-                            VStack(alignment: .leading, spacing: StoryArcSpace.hair) {
-                                Text(mode.localizedNameKey, bundle: .module)
-                                    .foregroundStyle(theme.palette.textPrimary)
-                                if let note = mode.localizedNoteKey {
-                                    Text(note, bundle: .module)
-                                        .textRole(.footnote)
-                                        .foregroundStyle(theme.palette.textTertiary)
-                                }
-                            }
-                            Spacer()
-                            if settings.appearance == mode {
-                                Image(systemName: "checkmark").foregroundStyle(theme.accent)
+                // The system's own radio list: it draws the check and announces the selected row.
+                Picker(selection: $settings.appearance) {
+                    ForEach(AppearanceMode.allCases, id: \.self) { mode in
+                        VStack(alignment: .leading, spacing: StoryArcSpace.hair) {
+                            Text(mode.localizedNameKey, bundle: .module)
+                            if let note = mode.localizedNoteKey {
+                                Text(note, bundle: .module)
+                                    .textRole(.footnote)
+                                    .foregroundStyle(theme.palette.textTertiary)
                             }
                         }
-                        .contentShape(.rect)
+                        .tag(mode)
                     }
-                    .buttonStyle(.plain)
-                    .accessibilityAddTraits(
-                        settings.appearance == mode ? [.isButton, .isSelected] : .isButton
-                    )
+                } label: {
+                    Text("settings.appearance", bundle: .module)
                 }
+                .pickerStyle(.inline)
+                .labelsHidden()
             }
 
             // Natural sits below the four rather than among them: it is a theme that

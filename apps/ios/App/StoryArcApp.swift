@@ -120,6 +120,9 @@ struct StoryArcApp: App {
     /// has to be presented from the layer that owns it.
     @State var reconnecting: Source?
 
+    /// The same sheet, asked for from a source's own screen in the library.
+    @State private var libraryReconnecting: Source?
+
     init() {
         // First, so no reader of the registry below sees a catalogue key in the clear.
         CatalogueKeyMigration.run(SourceStore(), credentials: CredentialStore())
@@ -245,6 +248,15 @@ struct StoryArcApp: App {
             .onChange(of: settings.language) { library.languageChanged() }
             .sheet(isPresented: $isShowingSettings) {
                 settingsSheet
+            }
+            .environment(\.reconnectSource) { libraryReconnecting = $0 }
+            .sheet(item: $libraryReconnecting) { source in
+                SourceReconnectSheet(source: source) { reconnected in
+                    library.reconnect(reconnected)
+                    libraryReconnecting = nil
+                }
+                .storyArcTheme(appearance: settings.appearance)
+                .speaking(settings.language)
             }
             // The system hands a file over here, and until this existed it was dropped.
             // `Info.plist` declares StoryArc as a handler for six formats, so the app was

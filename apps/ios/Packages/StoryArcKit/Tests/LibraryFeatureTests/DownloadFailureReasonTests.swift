@@ -83,4 +83,13 @@ struct DownloadFailureReasonTests {
         #expect(drawn != "The server did not answer in time.")
         #expect(!drawn.isEmpty)
     }
+
+    @Test("Offline, unreachable and timed out are not drawn as errors")
+    func unreachableReasonsAreNotErrors() {
+        #expect(DownloadFailureWords.isUnreachable(stored: DownloadFailure.offline.stored))
+        #expect(DownloadFailureWords.isUnreachable(stored: DownloadFailure.unreachable.stored))
+        #expect(DownloadFailureWords.isUnreachable(stored: DownloadFailure.timedOut.stored))
+        #expect(!DownloadFailureWords.isUnreachable(stored: DownloadFailure.unauthorized.stored))
+        #expect(!DownloadFailureWords.isUnreachable(stored: DownloadFailure.http(500).stored))
+    }
 }

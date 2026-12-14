@@ -200,6 +200,7 @@ struct CatalogueEntryLink: View {
     /// The server whose list just refused this publication, if one did.
     @State private var refusedServer: String?
     @State private var restarting: Publication?
+    @State private var confirmingRemoval = false
 
     /// The same publication the unified library would hold for this entry, when it already
     /// does. ``knownCatalogueEntry(source:entry:in:)``, lifted out so a test can reach it
@@ -262,6 +263,9 @@ struct CatalogueEntryLink: View {
                 overridingMeteredConnection: true
             )
         }
+        .removeDownloadConfirmation($confirmingRemoval) {
+            queue.remove(queue.downloadID(for: entry.id, sourceID: sourceID))
+        }
         .restartConfirmation($restarting, model: model)
         .refusedByServer($refusedServer, model: model, publication: known)
     }
@@ -296,7 +300,7 @@ struct CatalogueEntryLink: View {
 
             if isDownloaded {
                 Button(role: .destructive) {
-                    queue.remove(queue.downloadID(for: entry.id, sourceID: sourceID))
+                    confirmingRemoval = true
                 } label: {
                     Text("downloads.remove", bundle: .module)
                 }

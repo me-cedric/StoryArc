@@ -36,6 +36,38 @@ extension ReaderModel {
         }
     }
 
+    /// Runs the open again after a failure.
+    public func retryOpen() async {
+        failure = nil
+        failureIsOffline = false
+        await open(maxPixelSize: maxPixelSize)
+    }
+
+    /// Logs an open error and says it in words: offline when the source is out of reach.
+    func noteOpenFailure(_ error: any Error) {
+        readerOpenLog.error("open failed: \(error, privacy: .public)")
+        failureIsOffline = Self.isUnreachable(error) && ReadingAddress.isStreamed(url)
+        if failureIsOffline {
+            failure = String(localized: "reader.unreachable", bundle: .module.inChosenLanguage, locale: .storyArc)
+        } else {
+            failure = String(localized: "reader.cannotOpen", bundle: .module.inChosenLanguage, locale: .storyArc)
+        }
+    }
+
+    /// Whether the network error says the source cannot be reached.
+    ///
+    /// shortcut: only `URLError` is read, so a share that fails with its own error type shows
+    /// the ordinary sentence. Extend when the SMB reader maps its errors.
+    static func isUnreachable(_ error: any Error) -> Bool {
+        guard let code = (error as? URLError)?.code else { return false }
+        switch code {
+        case .notConnectedToInternet, .networkConnectionLost, .timedOut, .cannotConnectToHost, .cannotFindHost:
+            return true
+        default:
+            return false
+        }
+    }
+
     /// Whether the reader has nothing on screen for one reason or another — a real failure,
     /// or still waiting on a download. `ReaderView` draws the same chrome-stays-up behaviour
     /// for both: neither has a pager to reveal it.

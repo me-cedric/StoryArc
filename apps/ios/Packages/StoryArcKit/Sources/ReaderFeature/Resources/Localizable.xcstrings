@@ -2473,6 +2473,36 @@
         }
       }
     },
+    "reader.pdf.marks.removeWithNote": {
+      "comment": "Asks before removing a highlight that carries a written note.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diese Markierung und ihre Notiz entfernen?"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remove this highlight and its note?"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¿Quitar este resaltado y su nota?"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Supprimer ce surlignage et sa note ?"
+          }
+        }
+      }
+    },
     "reader.pdf.note": {
       "comment": "Writes on the selected words.",
       "extractionState": "manual",
@@ -2859,6 +2889,36 @@
           "stringUnit": {
             "state": "translated",
             "value": "Recherche"
+          }
+        }
+      }
+    },
+    "reader.retry": {
+      "comment": "Runs the open of a publication again after it failed.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Erneut versuchen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Try again"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reintentar"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Réessayer"
           }
         }
       }
@@ -3468,6 +3528,36 @@
           "stringUnit": {
             "state": "translated",
             "value": "Page précédente"
+          }
+        }
+      }
+    },
+    "reader.unreachable": {
+      "comment": "Shown when a publication cannot open because the device has no connection.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dieses Gerät ist mit keinem Netzwerk verbunden."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This device is not connected to a network."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Este dispositivo no está conectado a ninguna red."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cet appareil n’est connecté à aucun réseau."
           }
         }
       }

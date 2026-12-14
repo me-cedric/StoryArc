@@ -29,6 +29,9 @@ struct OfflineSource: View {
     /// reader who has just walked back into Wi-Fi range and would rather not wait for it.
     let onRetry: () async -> Void
 
+    @State private var isTesting = false
+    @State private var answeredNothing = false
+
     var body: some View {
         ContentUnavailableView {
             Text("source.offline.title", bundle: .module)
@@ -36,9 +39,27 @@ struct OfflineSource: View {
             Text("source.offline.body \(name)", bundle: .module)
         } actions: {
             Button {
-                Task { await onRetry() }
+                Task {
+                    isTesting = true
+                    answeredNothing = false
+                    await onRetry()
+                    isTesting = false
+                    // This view only stays on screen when the source still did not answer.
+                    answeredNothing = true
+                }
             } label: {
-                Text("source.offline.retry", bundle: .module)
+                if isTesting {
+                    ProgressView()
+                } else {
+                    Text("source.offline.retry", bundle: .module)
+                }
+            }
+            .disabled(isTesting)
+
+            if answeredNothing {
+                Text("source.offline.stillDown", bundle: .module)
+                    .textRole(.footnote)
+                    .foregroundStyle(theme.palette.textSecondary)
             }
         }
         .background(theme.palette.surfaceCanvas)

@@ -12,6 +12,9 @@ public struct KavitaSheet: View {
     @Environment(\.theme) private var theme
     @Environment(\.dismiss) private var dismiss
 
+    private enum Field { case address, key }
+
+    @FocusState private var field: Field?
     private let connection: KavitaConnection
     private let onAdd: (Source) -> Void
 
@@ -27,9 +30,7 @@ public struct KavitaSheet: View {
                     address
                     key
 
-                    Button {
-                        Task { await connection.connect() }
-                    } label: {
+                    Button(action: submit) {
                         Text("kavita.connect", bundle: .module)
                             .frame(maxWidth: .infinity)
                             .padding(.vertical, StoryArcSpace.xs)
@@ -84,6 +85,12 @@ public struct KavitaSheet: View {
         }
     }
 
+    /// The Connect button's action, for the keyboard's Go key too, and only while it is enabled.
+    private func submit() {
+        guard connection.canConnect else { return }
+        Task { await connection.connect() }
+    }
+
     @ViewBuilder
     private var address: some View {
         VStack(alignment: .leading, spacing: StoryArcSpace.sm) {
@@ -111,7 +118,12 @@ public struct KavitaSheet: View {
             #if os(iOS)
             .textInputAutocapitalization(.never)
             .keyboardType(.URL)
+            .submitLabel(connection.addressCarriesKey ? .go : .next)
             #endif
+            .focused($field, equals: .address)
+            .onSubmit {
+                if connection.addressCarriesKey { submit() } else { field = .key }
+            }
 
             Text("kavita.address.hint", bundle: .module)
                 .textRole(.footnote)
@@ -155,6 +167,11 @@ public struct KavitaSheet: View {
                 .accessibilityLabel(Text("kavita.key.label", bundle: .module))
                 .accessibilityHint(Text("kavita.key.hint", bundle: .module))
                 .textFieldStyle(.roundedBorder)
+                #if os(iOS)
+                .submitLabel(.go)
+                #endif
+                .focused($field, equals: .key)
+                .onSubmit(submit)
 
                 Text("kavita.key.hint", bundle: .module)
                     .textRole(.footnote)

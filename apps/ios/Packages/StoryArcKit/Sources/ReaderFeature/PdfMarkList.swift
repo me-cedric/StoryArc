@@ -22,25 +22,34 @@ struct PdfMarkList: View {
 
     @State private var editing: Annotation?
     @State private var note = ""
+    @State private var removing: Annotation?
 
     var body: some View {
         if model.annotations.isEmpty {
             // Says what the control is rather than that there is nothing: a reader who has
             // never pressed on a word has no reason to know a menu appears when they do.
-            Text("reader.pdf.marks.empty", bundle: .module)
-                .textRole(.footnote)
-                .foregroundStyle(theme.palette.textSecondary)
-                .multilineTextAlignment(.center)
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
-                .padding(StoryArcSpace.gutter)
+            ContentUnavailableView {
+                Label {
+                    Text("reader.pdf.tab.marks", bundle: .module)
+                } icon: {
+                    Image(systemName: "highlighter")
+                }
+            } description: {
+                Text("reader.pdf.marks.empty", bundle: .module)
+            }
         } else {
             List {
                 ForEach(model.annotations) { annotation in
                     Button { jump(to: annotation) } label: { row(annotation) }
                         .buttonStyle(.plain)
-                        .swipeActions(edge: .trailing) {
+                        .swipeActions(edge: .trailing, allowsFullSwipe: false) {
                             Button(role: .destructive) {
-                                Task { await model.remove(annotation.id) }
+                                // A written note is work the reader cannot get back.
+                                if annotation.hasNote {
+                                    removing = annotation
+                                } else {
+                                    Task { await model.remove(annotation.id) }
+                                }
                             } label: {
                                 Label {
                                     Text("reader.pdf.marks.remove", bundle: .module)
@@ -63,6 +72,18 @@ struct PdfMarkList: View {
             }
             .listStyle(.plain)
             .safeAreaInset(edge: .bottom) { exportBar }
+            .confirmationDialog(
+                Text("reader.pdf.marks.removeWithNote", bundle: .module),
+                isPresented: Binding(get: { removing != nil }, set: { if !$0 { removing = nil } }),
+                titleVisibility: .visible,
+                presenting: removing
+            ) { annotation in
+                Button(role: .destructive) {
+                    Task { await model.remove(annotation.id) }
+                } label: {
+                    Text("reader.pdf.marks.remove", bundle: .module)
+                }
+            }
             .sheet(item: $editing) { annotation in
                 PdfNoteEditor(text: $note) {
                     Task { await model.annotate(annotation, with: note) }

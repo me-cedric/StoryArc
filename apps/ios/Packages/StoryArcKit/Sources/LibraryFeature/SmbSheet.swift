@@ -26,6 +26,10 @@ public struct SmbSheet: View {
     /// refused permission leaves it in. A caller passes nothing.
     @State private var discovery: SmbDiscovery
 
+    private enum Field { case host, share, user, password }
+
+    @FocusState private var field: Field?
+
     public init(
         connection: SmbConnection,
         discovery: SmbDiscovery = SmbDiscovery(),
@@ -57,6 +61,11 @@ public struct SmbSheet: View {
                 }
             }
         }
+    }
+
+    private func submit() {
+        guard connection.canConnect else { return }
+        Task { await connection.connect() }
     }
 
     @ViewBuilder
@@ -98,8 +107,11 @@ public struct SmbSheet: View {
             )
             #if os(iOS)
             .textInputAutocapitalization(.never)
+            .submitLabel(.next)
             #endif
             .autocorrectionDisabled()
+            .focused($field, equals: .host)
+            .onSubmit { field = .share }
 
             TextField(
                 String(localized: "smb.share.label", bundle: .module.inChosenLanguage, locale: .storyArc),
@@ -107,8 +119,11 @@ public struct SmbSheet: View {
             )
             #if os(iOS)
             .textInputAutocapitalization(.never)
+            .submitLabel(.next)
             #endif
             .autocorrectionDisabled()
+            .focused($field, equals: .share)
+            .onSubmit { field = .user }
         } footer: {
             Text("smb.host.hint", bundle: .module)
         }
@@ -120,13 +135,21 @@ public struct SmbSheet: View {
             )
             #if os(iOS)
             .textInputAutocapitalization(.never)
+            .submitLabel(.next)
             #endif
             .autocorrectionDisabled()
+            .focused($field, equals: .user)
+            .onSubmit { field = .password }
 
             SecureField(
                 String(localized: "smb.password.label", bundle: .module.inChosenLanguage, locale: .storyArc),
                 text: Binding(get: { connection.password }, set: { connection.password = $0 })
             )
+            #if os(iOS)
+            .submitLabel(.go)
+            #endif
+            .focused($field, equals: .password)
+            .onSubmit(submit)
         } footer: {
             Text("smb.user.hint", bundle: .module)
         }
@@ -144,9 +167,7 @@ public struct SmbSheet: View {
             // untinted so it picks up what is behind it, and the prominent variant is the one
             // meant to carry a tint — `.tint` on plain `.glass` tints the *material* and
             // flattens it, which `GlassIsUntintedTests` fails the build over.
-            Button {
-                Task { await connection.connect() }
-            } label: {
+            Button(action: submit) {
                 Group {
                     if case .connecting = connection.step {
                         ProgressView()

@@ -3454,6 +3454,36 @@
         }
       }
     },
+    "catalogue.remove.confirm": {
+      "comment": "Asks before a download is deleted from a catalogue screen.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diesen Download von diesem Gerät entfernen?"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remove this download from this device?"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¿Eliminar esta descarga de este dispositivo?"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Supprimer ce téléchargement de cet appareil ?"
+          }
+        }
+      }
+    },
     "downloads.remove": {
       "extractionState": "manual",
       "localizations": {
@@ -12975,6 +13005,36 @@
         }
       }
     },
+    "source.offline.stillDown": {
+      "comment": "Shown after Try again when the source still does not answer.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Immer noch keine Antwort."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Still not answering."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sigue sin responder."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Toujours aucune réponse."
+          }
+        }
+      }
+    },
     "source.offline.title": {
       "extractionState": "manual",
       "localizations": {
@@ -13233,6 +13293,36 @@
           "stringUnit": {
             "state": "translated",
             "value": "StoryArc a perdu la connexion à %@. Ouvrez-la dans Réglages et reconnectez-vous."
+          }
+        }
+      }
+    },
+    "source.unauthorized.reconnect": {
+      "comment": "The button that signs a refused source in again.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Erneut anmelden"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sign in again"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Iniciar sesión de nuevo"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se reconnecter"
           }
         }
       }

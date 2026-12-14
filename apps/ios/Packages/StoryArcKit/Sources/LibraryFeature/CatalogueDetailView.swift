@@ -32,6 +32,7 @@ struct CatalogueDetailView: View {
 
     /// The download the reader is being asked to spend mobile data on, if one is.
     @State private var meteredAsk: MeteredAsk?
+    @State private var confirmingRemoval = false
 
     var body: some View {
         let onDevice = queue.onDevice.contains(queue.downloadID(for: entry.id, sourceID: sourceID))
@@ -48,7 +49,7 @@ struct CatalogueDetailView: View {
                     isDownloaded: onDevice,
                     onTake: { link in Task { await take(using: link) } },
                     onRead: { Task { await read() } },
-                    onRemove: { queue.remove(queue.downloadID(for: entry.id, sourceID: sourceID)) }
+                    onRemove: { confirmingRemoval = true }
                 )
 
                 if let summary = entry.summary, !summary.isEmpty {
@@ -82,6 +83,9 @@ struct CatalogueDetailView: View {
         }
         .meteredConfirmation($meteredAsk) { asked in
             Task { await take(using: asked.acquisition, overridingMeteredConnection: true) }
+        }
+        .removeDownloadConfirmation($confirmingRemoval) {
+            queue.remove(queue.downloadID(for: entry.id, sourceID: sourceID))
         }
         .navigationTitle(entry.title)
         #if os(iOS)
@@ -272,5 +276,20 @@ struct CatalogueDetailHeadline: View {
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
+    }
+}
+
+extension View {
+    /// Removing a download deletes its file, and nothing here can bring it back.
+    func removeDownloadConfirmation(_ isPresented: Binding<Bool>, onConfirm: @escaping () -> Void) -> some View {
+        confirmationDialog(
+            Text("catalogue.remove.confirm", bundle: .module),
+            isPresented: isPresented,
+            titleVisibility: .visible
+        ) {
+            Button(role: .destructive, action: onConfirm) {
+                Text("downloads.remove", bundle: .module)
+            }
+        }
     }
 }

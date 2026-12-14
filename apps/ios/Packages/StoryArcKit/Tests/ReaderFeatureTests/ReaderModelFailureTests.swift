@@ -95,4 +95,26 @@ struct ReaderModelFailureTests {
         #expect(model.failure != "solidArchive", "the raw case name leaked to the reader")
         #expect(model.failure?.contains("solid compression") == true)
     }
+
+    @Test("Only a lost connection reads as the source being out of reach")
+    func unreachableErrors() {
+        #expect(ReaderModel.isUnreachable(URLError(.notConnectedToInternet)))
+        #expect(ReaderModel.isUnreachable(URLError(.timedOut)))
+        #expect(!ReaderModel.isUnreachable(URLError(.badServerResponse)))
+        #expect(!ReaderModel.isUnreachable(CocoaError(.fileReadCorruptFile)))
+    }
+
+    @Test("Trying again clears the failure and opens the publication once more")
+    func retryOpensAgain() async {
+        let location = url("comics/refused.cb7")
+        let model = ReaderModel(publication: publication(.cb7, at: location), url: location)
+        await model.open(maxPixelSize: 256)
+        let first = model.failure
+        #expect(first != nil)
+
+        await model.retryOpen()
+
+        #expect(model.failure == first)
+        #expect(!model.failureIsOffline)
+    }
 }

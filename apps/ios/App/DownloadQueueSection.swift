@@ -255,7 +255,10 @@ private struct DownloadQueueRow: View {
             // reader has chosen now — `localization` 15.9.
             Text("downloads.failed \(DownloadFailureWords.sentence(stored: reason)) \(attempts)")
                 .textRole(.footnote)
-                .foregroundStyle(theme.palette.dangerText)
+                .foregroundStyle(
+                    DownloadFailureWords.isUnreachable(stored: reason)
+                        ? theme.palette.textSecondary : theme.palette.dangerText
+                )
         case let .paused(pause):
             Text(pause.explanationKey)
                 .textRole(.footnote)
