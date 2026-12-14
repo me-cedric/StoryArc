@@ -21,6 +21,8 @@ struct LibraryWindow: View {
     let library: MacLibrary
 
     @State private var selection: SidebarRow? = .destination(.home)
+    /// The row on show, written down so a relaunch returns to it.
+    @SceneStorage("library.sidebarRow") private var storedRow = ""
     @State private var search = SearchState()
     /// One path per sidebar row: `navigation-shell`, *Each destination remembers where the
     /// reader had got to*, so coming back to a row returns to its page, not its root.
@@ -66,7 +68,7 @@ struct LibraryWindow: View {
             // A stack per row, so a row's pushed pages are its own.
             .id(selection ?? .destination(.home))
             .safeAreaInset(edge: .bottom) { CompactPlayerBar(centre: .shared) { openWindow.reader($0) } }
-            .toolbar { LibraryToolbarMenus(model: library.model) }
+            .toolbar { if viewMenusApply { LibraryToolbarMenus(model: library.model) } }
         }
         .searchable(
             text: searchText, isPresented: $isSearchFocused, placement: .toolbar,
@@ -74,6 +76,7 @@ struct LibraryWindow: View {
         )
         .focusedSceneValue(\.libraryActions, actions)
         .onChange(of: selection) { _, row in
+            storedRow = row?.storageKey ?? ""
             if case let .destination(destination) = row { search = search.moved(to: destination) }
             if case let .filter(filter) = row { libraryFilter = filter; search = search.moved(to: .library) }
         }
@@ -120,6 +123,8 @@ struct LibraryWindow: View {
             WindowOpener.shared.openReader = { openWindow.reader($0) }
             WindowOpener.shared.openLibrary = { openWindow(id: Self.id) }
             await library.restore()
+            // A shelf that is gone leaves the default row.
+            if let row = SidebarRow(storageKey: storedRow), row.exists(in: library.shelfRows) { selection = row }
             // `desktop-experience`, *At start*: beside the window, never in front of it.
             library.sync.start {
                 await library.model.reloadAfterImport()
@@ -147,6 +152,14 @@ struct LibraryWindow: View {
         case .filter, .shelf: .library
         case nil: .home
         }
+    }
+
+    /// The view, sort and filter menus act on the library shelf and on search results, not on Home, Downloads or a
+    /// pinned shelf, which read neither the layout nor the query.
+    private var viewMenusApply: Bool {
+        if search.isShowingResults { return true }
+        if case .shelf = selection { return false }
+        return current == .library
     }
 
     private var searchText: Binding<String> {
@@ -195,6 +208,7 @@ struct LibraryWindow: View {
                 }
             },
             find: { isSearchFocused = true },
+            canChangeView: viewMenusApply,
             viewAsGrid: { library.model.layout = .grid },
             viewAsList: { library.model.layout = .list },
             go: { go($0) },
@@ -249,6 +263,35 @@ enum SidebarRow: Hashable {
     case destination(LibraryDestination)
     case filter(LibraryShelfFilter)
     case shelf(ShelfPin)
+
+    /// A short string for `@SceneStorage`; never a navigation path.
+    var storageKey: String {
+        switch self {
+        case let .destination(destination): "d:\(destination)"
+        case let .filter(filter): "f:\(filter.rawValue)"
+        case let .shelf(pin): (try? JSONEncoder().encode(pin)).flatMap { String(data: $0, encoding: .utf8) }
+            .map { "s:" + $0 } ?? ""
+        }
+    }
+
+    init?(storageKey key: String) {
+        let body = String(key.dropFirst(2))
+        switch key.prefix(2) {
+        case "d:": guard let found = LibraryDestination.allCases.first(where: { "\($0)" == body }) else { return nil }
+            self = .destination(found)
+        case "f:": guard let found = LibraryShelfFilter(rawValue: body) else { return nil }
+            self = .filter(found)
+        case "s:": guard let pin = try? JSONDecoder().decode(ShelfPin.self, from: Data(body.utf8)) else { return nil }
+            self = .shelf(pin)
+        default: return nil
+        }
+    }
+
+    /// Whether the row still names something on the sidebar.
+    func exists(in shelves: [ShelfRow]) -> Bool {
+        if case let .shelf(pin) = self { return shelves.contains { $0.pin == pin } }
+        return true
+    }
 }
 
 /// The one menu that makes a new shelf, as the Shelves group's last row. It sat in the

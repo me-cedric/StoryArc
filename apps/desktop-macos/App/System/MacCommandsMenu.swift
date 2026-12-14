@@ -8,6 +8,8 @@ struct LibraryActions {
     let addFolder: () -> Void
     let refresh: () -> Void
     let find: () -> Void
+    /// Whether the row on show reads the layout, sort and filter.
+    let canChangeView: Bool
     let viewAsGrid: () -> Void
     let viewAsList: () -> Void
     let go: (LibraryGo) -> Void
@@ -82,8 +84,8 @@ struct StoryArcMacCommands: Commands {
             item("find") { library?.find() }
         }
         CommandGroup(before: .toolbar) {
-            item("viewAsGrid") { library?.viewAsGrid() }
-            item("viewAsList") { library?.viewAsList() }
+            item("viewAsGrid", enabled: library?.canChangeView ?? false) { library?.viewAsGrid() }
+            item("viewAsList", enabled: library?.canChangeView ?? false) { library?.viewAsList() }
             Divider()
             // Drawn here rather than left to AppKit, which adds its own only while the View
             // menu is open; `MacAppDelegate` switches that one off so the key is drawn once.
@@ -125,13 +127,13 @@ struct StoryArcMacCommands: Commands {
 
     /// One menu item from the table, enabled when the key window answers its scope.
     @ViewBuilder
-    private func item(_ id: String, action: @escaping () -> Void) -> some View {
+    private func item(_ id: String, enabled: Bool = true, action: @escaping () -> Void) -> some View {
         if let command = CommandTable.command(id) {
             Button(action: action) {
                 Text(LocalizedStringKey(command.titleKey))
             }
             .keyboardShortcut(Self.shortcut(of: command))
-            .disabled(!isEnabled(command))
+            .disabled(!enabled || !isEnabled(command))
         }
     }
 

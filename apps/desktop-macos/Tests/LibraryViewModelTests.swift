@@ -89,4 +89,18 @@ struct LibraryViewModelTests {
         #expect(LibraryGrid.snapped(1110).truncatingRemainder(dividingBy: LibraryGrid.widthStep) == 0)
         #expect(LibraryGrid.snapped(-5) == 0)
     }
+
+    @Test("Arrow keys move through the order, a row at a time when the columns are known, and stop at the edges")
+    func arrowMoves() {
+        let order = (0..<7).map { "p\($0)" }
+        #expect(LibraryGrid.moved(from: nil, in: order, .down, columns: 3) == "p0")
+        #expect(LibraryGrid.moved(from: "p1", in: order, .right, columns: 3) == "p2")
+        #expect(LibraryGrid.moved(from: "p1", in: order, .left, columns: 3) == "p0")
+        #expect(LibraryGrid.moved(from: "p1", in: order, .down, columns: 3) == "p4")
+        #expect(LibraryGrid.moved(from: "p4", in: order, .up, columns: 3) == "p1")
+        #expect(LibraryGrid.moved(from: "p5", in: order, .down, columns: 3) == "p5")
+        #expect(LibraryGrid.moved(from: "p0", in: order, .left, columns: 3) == "p0")
+        #expect(LibraryGrid.moved(from: "p2", in: order, .down, columns: nil) == "p3")
+        #expect(LibraryGrid.moved(from: "p2", in: [], .down, columns: nil) == nil)
+    }
 }

@@ -42,6 +42,7 @@ struct CoverCell: View {
             }
         }
         .contentShape(Rectangle())
+        .fileDraggable(library.model.location(of: publication))
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Text(Self.label(for: publication, fraction: library.model.readFraction(of: publication))))
         .accessibilityAddTraits(isSelected ? [.isButton, .isSelected] : .isButton)
@@ -64,6 +65,13 @@ struct CoverCell: View {
         if let number = publication.number { parts.append(String(localized: "desktop.cover.issue \(number)")) }
         if let fraction { parts.append(String(localized: "desktop.cover.percentRead \(Int(fraction * 100))")) }
         return parts.joined(separator: ", ")
+    }
+}
+
+extension View {
+    /// Lets a local file be dragged out to Finder or another app; a remote or absent one is not.
+    @ViewBuilder func fileDraggable(_ url: URL?) -> some View {
+        if let url, url.isFileURL { draggable(url) } else { self }
     }
 }
 
@@ -134,14 +142,14 @@ struct PublicationMenu: View {
         Button { onShow(publication) } label: { Text("desktop.menu.showDetails") }
         Divider()
         AddToShelfMenu(library: library, ids: targets)
+        // `reading-progress` allows marking one publication; the bulk path serves one or many, with undo.
+        Button { Task { await library.markOffering(Set(targets), read: true) } } label: {
+            Text("desktop.bulk.markRead")
+        }
+        Button { Task { await library.markOffering(Set(targets), read: false) } } label: {
+            Text("desktop.bulk.markUnread")
+        }
         if targets.count > 1 {
-            // Bulk actions, `collections-and-reading-lists`: the single path, for the selection.
-            Button { Task { await library.markOffering(Set(targets), read: true) } } label: {
-                Text("desktop.bulk.markRead")
-            }
-            Button { Task { await library.markOffering(Set(targets), read: false) } } label: {
-                Text("desktop.bulk.markUnread")
-            }
             if !library.downloadable(among: Set(targets)).isEmpty {
                 Button { library.offerDownload(Set(targets)) } label: { Text("desktop.menu.download") }
             }

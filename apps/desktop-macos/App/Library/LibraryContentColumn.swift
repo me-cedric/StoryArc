@@ -124,10 +124,14 @@ struct SearchAtRestView: View {
             List {
                 Section("desktop.search.recent") {
                     ForEach(recents, id: \.self) { term in
-                        Button(term) {
+                        Button {
                             var query = library.model.query
                             query.search = term
                             library.model.query = query
+                        } label: {
+                            Text(term)
+                                .frame(maxWidth: .infinity, alignment: .leading)
+                                .contentShape(Rectangle())
                         }
                         .buttonStyle(.plain)
                     }

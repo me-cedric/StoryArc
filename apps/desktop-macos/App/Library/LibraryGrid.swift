@@ -34,6 +34,25 @@ enum LibraryGrid {
         return Array(repeating: GridItem(.flexible(), spacing: spacing), count: count)
     }
 
+    enum Move { case left, right, up, down }
+
+    /// The id the arrow keys move to from `id` through `order`: one step left or right, one row (`columns`) up or down,
+    /// or one step when the column count is unknown. Stays put at an edge; no start selects the first.
+    /// shortcut: a row is `columns` ids even across section headings, fine until sections break rows.
+    static func moved(from id: String?, in order: [String], _ move: Move, columns: Int?) -> String? {
+        guard !order.isEmpty else { return nil }
+        guard let id, let index = order.firstIndex(of: id) else { return order[0] }
+        let row = max(1, columns ?? 1)
+        let target: Int
+        switch move {
+        case .left: target = index - 1
+        case .right: target = index + 1
+        case .up: target = index - row
+        case .down: target = index + row
+        }
+        return order.indices.contains(target) ? order[target] : id
+    }
+
     /// One group per series in first-seen order; a publication with none is its own group.
     static func groupedBySeries(_ publications: [Publication]) -> [SeriesGroup] {
         var order: [String] = []
@@ -63,6 +82,7 @@ struct CoverGridView: View {
     /// Whether the shelf may be divided and indexed.
     var divides = false
     @State private var memo = ShelfLayoutMemo()
+    @FocusState private var focused: Bool
 
     var body: some View {
         let sort = library.model.query.sort
@@ -72,6 +92,8 @@ struct CoverGridView: View {
             let width = LibraryGrid.snapped(geometry.size.width - rail)
             let columns = LibraryGrid.columns(for: width)
             ScrollViewReader { proxy in
+                let order = groupSeries
+                    ? LibraryGrid.groupedBySeries(publications).flatMap { $0.publications.map(\.id) } : shelf.ids
                 ScrollView {
                     content(columns: columns, order: shelf.ids, sort: sort)
                         .frame(width: width)
@@ -83,6 +105,15 @@ struct CoverGridView: View {
                         ShelfIndexRail(entries: shelf.index) { proxy.scrollTo($0.publicationID, anchor: .top) }
                     }
                 }
+                .focusable()
+                .focused($focused)
+                .focusEffectDisabled()
+                .onChange(of: selection) { focused = true }
+                .modifier(ArrowKeys(
+                    order: order, columns: columns.count, selection: $selection,
+                    scrollTo: { proxy.scrollTo($0) },
+                    onOpen: { id in publications.first { $0.id == id }.map(onOpen) }
+                ))
             }
         }
         .onChange(of: shelf.ids) { _, ids in selection = selection.kept(in: ids) }
@@ -166,5 +197,39 @@ struct SelectionClicks: ViewModifier {
             .gesture(TapGesture().modifiers(.command).onEnded { selection = selection.commandClicked(id) })
             .gesture(TapGesture().modifiers(.shift).onEnded { selection = selection.shiftClicked(id, order: order) })
             .gesture(TapGesture().onEnded { selection = selection.clicked(id) })
+    }
+}
+
+/// The arrow keys move the selection through the displayed order, Return opens it.
+struct ArrowKeys: ViewModifier {
+    let order: [String]
+    /// Nil in the list, where a step is one row.
+    let columns: Int?
+    @Binding var selection: LibrarySelection
+    let scrollTo: (String) -> Void
+    let onOpen: (String) -> Void
+
+    func body(content: Content) -> some View {
+        content
+            .onKeyPress(keys: [.leftArrow, .rightArrow, .upArrow, .downArrow]) { press in
+                let move: LibraryGrid.Move
+                switch press.key {
+                case .leftArrow: move = .left
+                case .rightArrow: move = .right
+                case .upArrow: move = .up
+                default: move = .down
+                }
+                guard let id = LibraryGrid.moved(from: selection.anchor, in: order, move, columns: columns) else {
+                    return .ignored
+                }
+                selection = selection.clicked(id)
+                scrollTo(id)
+                return .handled
+            }
+            .onKeyPress(.return) {
+                guard let id = selection.anchor else { return .ignored }
+                onOpen(id)
+                return .handled
+            }
     }
 }

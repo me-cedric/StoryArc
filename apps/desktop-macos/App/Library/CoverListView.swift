@@ -38,6 +38,13 @@ struct CoverListView: View {
                 }
             }
             .scrollContentBackground(.hidden)
+            .focusable()
+            .focusEffectDisabled()
+            .modifier(ArrowKeys(
+                order: shelf.ids, columns: nil, selection: $selection,
+                scrollTo: { proxy.scrollTo($0) },
+                onOpen: { id in publications.first { $0.id == id }.map(onOpen) }
+            ))
             .safeAreaPadding(.trailing, index.isEmpty ? 0 : ShelfIndexRail.width)
             .overlay(alignment: .trailing) {
                 if !index.isEmpty {
@@ -63,6 +70,7 @@ struct CoverListView: View {
         }
         .padding(.vertical, 2)
         .contentShape(Rectangle())
+        .fileDraggable(library.model.location(of: publication))
         .listRowBackground(selection.contains(publication.id) ? theme.palette.surfaceRaised : Color.clear)
         .modifier(SelectionClicks(
             id: publication.id, order: order, selection: $selection,

@@ -23,6 +23,7 @@ only. Play shows the first two groups; the GitHub release shows all three.
 #### Desktop
 
 - Windows: compressed CBR comics open.
+- macOS: the arrow keys move through the covers, and the sidebar keeps your place.
 
 ### de-DE
 
@@ -37,6 +38,7 @@ only. Play shows the first two groups; the GitHub release shows all three.
 #### Desktop
 
 - Windows: komprimierte CBR-Comics lassen sich öffnen.
+- macOS: Die Pfeiltasten bewegen sich durch die Cover, und die Seitenleiste merkt sich deinen Platz.
 
 ### es-ES
 
@@ -51,6 +53,7 @@ only. Play shows the first two groups; the GitHub release shows all three.
 #### Desktop
 
 - Windows: los cómics CBR comprimidos se abren.
+- macOS: las flechas recorren las portadas, y la barra lateral recuerda tu lugar.
 
 ### fr-FR
 
@@ -65,6 +68,7 @@ only. Play shows the first two groups; the GitHub release shows all three.
 #### Desktop
 
 - Windows : les bandes dessinées CBR compressées s'ouvrent.
+- macOS : les flèches parcourent les couvertures, et la barre latérale garde votre place.
 
 ## 0.2.2
 
