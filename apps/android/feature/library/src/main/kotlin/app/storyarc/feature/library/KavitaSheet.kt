@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
@@ -20,6 +21,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
@@ -46,6 +48,9 @@ fun KavitaSheet(
     val address by connection.address.collectAsStateWithLifecycle()
     val apiKey by connection.apiKey.collectAsStateWithLifecycle()
     val carriesKey = connection.carriesKey(address)
+    val canConnect = address.isNotBlank() &&
+        (carriesKey || apiKey.isNotBlank()) &&
+        step !is KavitaConnection.Step.Connecting
 
     // D25: asked at the first connection to a server on the LAN, not when the sheet opens
     // for one that may be public. Either answer goes on to connect, and a refusal ends in
@@ -81,7 +86,12 @@ fun KavitaSheet(
                 label = { Text(stringResource(R.string.kavita_address_label)) },
                 placeholder = { Text(stringResource(R.string.kavita_address_prompt)) },
                 singleLine = true,
-                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri),
+                keyboardOptions = KeyboardOptions(
+                    keyboardType = KeyboardType.Uri,
+                    autoCorrectEnabled = false,
+                    imeAction = if (carriesKey) ImeAction.Go else ImeAction.Next,
+                ),
+                keyboardActions = KeyboardActions(onGo = { if (canConnect) connect() }),
                 modifier = Modifier.fillMaxWidth(),
             )
             Text(
@@ -105,6 +115,12 @@ fun KavitaSheet(
                     label = { Text(stringResource(R.string.kavita_key_label)) },
                     singleLine = true,
                     visualTransformation = PasswordVisualTransformation(),
+                    keyboardOptions = KeyboardOptions(
+                        keyboardType = KeyboardType.Password,
+                        autoCorrectEnabled = false,
+                        imeAction = ImeAction.Go,
+                    ),
+                    keyboardActions = KeyboardActions(onGo = { if (canConnect) connect() }),
                     modifier = Modifier.fillMaxWidth(),
                 )
                 Text(
@@ -116,9 +132,7 @@ fun KavitaSheet(
 
             Button(
                 onClick = connect,
-                enabled = address.isNotBlank() &&
-                    (carriesKey || apiKey.isNotBlank()) &&
-                    step !is KavitaConnection.Step.Connecting,
+                enabled = canConnect,
                 modifier = Modifier.fillMaxWidth(),
             ) {
                 Text(stringResource(R.string.kavita_connect))

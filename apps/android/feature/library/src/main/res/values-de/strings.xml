@@ -418,6 +418,10 @@
     <string name="source_unauthorized_title">Zugang nicht mehr gespeichert</string>
     <string name="source_unauthorized_body">StoryArc hat die Anmeldung für %1$s verloren. Öffnen Sie sie in den Einstellungen und melden Sie sich erneut an.</string>
     <string name="source_unauthorized_refused_body">%1$s hat die gespeicherte Anmeldung abgelehnt. Öffnen Sie sie in den Einstellungen und melden Sie sich erneut an.</string>
+    <string name="source_unauthorized_action">Erneut anmelden</string>
+    <string name="smb_use_host">Diese Adresse verwenden</string>
+    <string name="download_remove_title">Diesen Download entfernen?</string>
+    <string name="download_remove_body">Die Datei wird von diesem Gerät gelöscht. Ihre Stelle bleibt erhalten.</string>
     <string name="library_search_on_server">Stattdessen auf „%1$s“ suchen</string>
 
     <!-- Start -->

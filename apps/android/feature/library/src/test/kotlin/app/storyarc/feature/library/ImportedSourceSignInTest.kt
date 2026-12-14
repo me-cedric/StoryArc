@@ -3,6 +3,8 @@ package app.storyarc.feature.library
 import android.app.Application
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
 import androidx.test.core.app.ApplicationProvider
 import app.storyarc.core.catalogue.CertificatePins
 import app.storyarc.core.designsystem.theme.StoryArcTheme
@@ -138,9 +140,10 @@ class ImportedSourceSignInTest {
         assertFalse(arrived.signInWasRefused())
         assertTrue(held.signInWasRefused())
 
+        var reconnected = false
         compose.setContent {
             StoryArcTheme {
-                UnauthorizedSourceScreen(name = "Kavita", isRefused = arrived.signInWasRefused(), onBack = {})
+                UnauthorizedSourceScreen(name = "Kavita", isRefused = arrived.signInWasRefused(), onBack = {}, onReconnect = { reconnected = true })
             }
         }
         compose.waitForIdle()
@@ -148,5 +151,7 @@ class ImportedSourceSignInTest {
         assertTrue(compose.onAllNodesWithText(body).fetchSemanticsNodes().isNotEmpty())
         val refusedBody = application.getString(R.string.source_unauthorized_refused_body, "Kavita")
         assertTrue(compose.onAllNodesWithText(refusedBody).fetchSemanticsNodes().isEmpty())
+        compose.onNodeWithText(application.getString(R.string.source_unauthorized_action)).performClick()
+        assertTrue(reconnected)
     }
 }

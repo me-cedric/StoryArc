@@ -46,6 +46,7 @@
     <string name="downloads_cache">Cache des couvertures</string>
     <string name="downloads_largest">Les plus volumineux sur cet appareil</string>
     <string name="downloads_stop">Arr\u00eater</string>
+    <string name="downloads_menu_more">Plus d’actions pour %1$s</string>
     <string name="downloads_remove">Supprimer le t\u00e9l\u00e9chargement</string>
     <string name="downloads_cancel">Annuler</string>
     <string name="downloads_remove_title">Supprimer ce t\u00e9l\u00e9chargement ?</string>

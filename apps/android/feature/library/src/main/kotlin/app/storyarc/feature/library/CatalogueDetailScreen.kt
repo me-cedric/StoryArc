@@ -16,6 +16,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -25,6 +26,7 @@ import app.storyarc.core.designsystem.cover.rememberRemoteCover
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -327,6 +329,31 @@ private fun CatalogueFormatChoice(
     val unreadable = CatalogueAcquisition.unreadable(entry)
     val unsupported = CatalogueAcquisition.unsupported(entry)
 
+    var confirmingRemove by remember { mutableStateOf(false) }
+    if (confirmingRemove) {
+        AlertDialog(
+            onDismissRequest = { confirmingRemove = false },
+            title = { Text(stringResource(R.string.download_remove_title)) },
+            text = { Text(stringResource(R.string.download_remove_body)) },
+            confirmButton = {
+                TextButton(onClick = {
+                    confirmingRemove = false
+                    onRemove()
+                }) {
+                    Text(
+                        text = stringResource(R.string.downloads_remove),
+                        color = MaterialTheme.colorScheme.error,
+                    )
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { confirmingRemove = false }) {
+                    Text(stringResource(R.string.shelves_cancel))
+                }
+            },
+        )
+    }
+
     Column(verticalArrangement = Arrangement.spacedBy(StoryArcSpace.md)) {
         if (offered.isNotEmpty()) {
             Button(onClick = onRead, modifier = Modifier.fillMaxWidth()) {
@@ -334,7 +361,7 @@ private fun CatalogueFormatChoice(
             }
 
             if (isDownloaded) {
-                OutlinedButton(onClick = onRemove, modifier = Modifier.fillMaxWidth()) {
+                OutlinedButton(onClick = { confirmingRemove = true }, modifier = Modifier.fillMaxWidth()) {
                     Text(stringResource(R.string.downloads_remove))
                 }
             }

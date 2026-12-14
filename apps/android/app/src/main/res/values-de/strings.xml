@@ -46,6 +46,7 @@
     <string name="downloads_cache">Cover-Cache</string>
     <string name="downloads_largest">Am meisten Speicherplatz</string>
     <string name="downloads_stop">Stoppen</string>
+    <string name="downloads_menu_more">Weitere Aktionen für %1$s</string>
     <string name="downloads_remove">Download entfernen</string>
     <string name="downloads_cancel">Abbrechen</string>
     <string name="downloads_remove_title">Diesen Download entfernen?</string>

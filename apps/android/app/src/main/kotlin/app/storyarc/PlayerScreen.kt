@@ -58,6 +58,7 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
@@ -486,7 +487,11 @@ private fun Skip(
         horizontalAlignment = Alignment.CenterHorizontally,
         // One element to a screen reader, named for what it does rather than read out as
         // an arrow and a loose number.
-        modifier = Modifier.clearAndSetSemantics { contentDescription = label },
+        modifier = Modifier.clearAndSetSemantics {
+            contentDescription = label
+            // The cleared child held the click; without this TalkBack cannot activate it.
+            onClick { onClick(); true }
+        },
     ) {
         IconButton(onClick = onClick) {
             Icon(imageVector = icon, contentDescription = null, modifier = Modifier.size(32.dp))

@@ -15,10 +15,12 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Dns
 import androidx.compose.material.icons.filled.Folder
 import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
@@ -36,6 +38,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
@@ -128,14 +132,14 @@ private fun ColumnScope.Details(connection: SmbConnection, step: SmbConnection.S
             style = MaterialTheme.typography.labelLarge,
             color = palette.textSecondary,
         )
+        val useHost = stringResource(R.string.smb_use_host)
         hosts.forEach { host ->
-            Text(
-                text = "${host.name} · ${host.address}",
-                style = MaterialTheme.typography.bodyLarge,
-                color = palette.textPrimary,
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(StoryArcSpace.sm),
                 modifier = Modifier
                     .fillMaxWidth()
-                    .clickable {
+                    .clickable(role = Role.Button, onClickLabel = useHost) {
                         connection.host.value =
                             if (host.port == SmbAddress.DEFAULT_PORT) {
                                 host.address
@@ -145,7 +149,18 @@ private fun ColumnScope.Details(connection: SmbConnection, step: SmbConnection.S
                     }
                     .defaultMinSize(minHeight = MIN_TOUCH_TARGET)
                     .padding(vertical = StoryArcSpace.xs),
-            )
+            ) {
+                Icon(
+                    imageVector = Icons.Filled.Dns,
+                    contentDescription = null,
+                    tint = palette.textSecondary,
+                )
+                Text(
+                    text = "${host.name} · ${host.address}",
+                    style = MaterialTheme.typography.bodyLarge,
+                    color = palette.textPrimary,
+                )
+            }
         }
     }
 
@@ -153,13 +168,18 @@ private fun ColumnScope.Details(connection: SmbConnection, step: SmbConnection.S
     val share by connection.share.collectAsStateWithLifecycle()
     val username by connection.username.collectAsStateWithLifecycle()
     val password by connection.password.collectAsStateWithLifecycle()
+    val canConnect = connection.isReady() && step !is SmbConnection.Step.Connecting
 
     OutlinedTextField(
         value = host,
         onValueChange = { connection.host.value = it },
         label = { Text(stringResource(R.string.smb_host_label)) },
         singleLine = true,
-        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri),
+        keyboardOptions = KeyboardOptions(
+            keyboardType = KeyboardType.Uri,
+            autoCorrectEnabled = false,
+            imeAction = ImeAction.Next,
+        ),
         modifier = Modifier.fillMaxWidth(),
     )
     Text(
@@ -173,6 +193,7 @@ private fun ColumnScope.Details(connection: SmbConnection, step: SmbConnection.S
         onValueChange = { connection.share.value = it },
         label = { Text(stringResource(R.string.smb_share_label)) },
         singleLine = true,
+        keyboardOptions = KeyboardOptions(autoCorrectEnabled = false, imeAction = ImeAction.Next),
         modifier = Modifier.fillMaxWidth(),
     )
 
@@ -181,6 +202,7 @@ private fun ColumnScope.Details(connection: SmbConnection, step: SmbConnection.S
         onValueChange = { connection.username.value = it },
         label = { Text(stringResource(R.string.smb_user_label)) },
         singleLine = true,
+        keyboardOptions = KeyboardOptions(autoCorrectEnabled = false, imeAction = ImeAction.Next),
         modifier = Modifier.fillMaxWidth(),
     )
     Text(
@@ -195,12 +217,18 @@ private fun ColumnScope.Details(connection: SmbConnection, step: SmbConnection.S
         label = { Text(stringResource(R.string.smb_password_label)) },
         singleLine = true,
         visualTransformation = PasswordVisualTransformation(),
+        keyboardOptions = KeyboardOptions(
+            keyboardType = KeyboardType.Password,
+            autoCorrectEnabled = false,
+            imeAction = ImeAction.Go,
+        ),
+        keyboardActions = KeyboardActions(onGo = { if (canConnect) connection.connect() }),
         modifier = Modifier.fillMaxWidth(),
     )
 
     Button(
         onClick = { connection.connect() },
-        enabled = connection.isReady() && step !is SmbConnection.Step.Connecting,
+        enabled = canConnect,
         modifier = Modifier.fillMaxWidth(),
     ) {
         Text(stringResource(R.string.smb_connect))

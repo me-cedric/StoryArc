@@ -52,6 +52,26 @@ class ReaderViewModelFailureTest {
     }
 
     @Test
+    fun `a retry resets the reader to not opened`() = runBlocking {
+        val file = fixture("password-protected.cbz")
+        val model = ReaderViewModel(
+            publication = Publication(
+                identity = PublicationIdentity(normalizedPath = file.absolutePath),
+                format = PublicationFormat.CBZ,
+                displayTitle = file.name,
+                origin = MetadataOrigin.INFERRED,
+            ),
+            resolver = RuntimeEnvironment.getApplication().contentResolver,
+            path = file.absolutePath,
+        )
+        model.open(256)
+        assertTrue(model.failure.value != null && model.isOpened.value)
+        model.clearFailure()
+        assertEquals(null, model.failure.value)
+        assertTrue(!model.isOpened.value)
+    }
+
+    @Test
     fun `a password-protected archive is named as protected`() {
         assertEquals(
             ReaderFailure(R.string.reader_password_protected),

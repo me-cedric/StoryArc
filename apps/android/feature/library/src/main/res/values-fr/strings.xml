@@ -420,6 +420,10 @@
     <string name="source_unauthorized_title">L’identifiant n’est plus enregistré</string>
     <string name="source_unauthorized_body">StoryArc a perdu la connexion à %1$s. Ouvrez-la dans Réglages et reconnectez-vous.</string>
     <string name="source_unauthorized_refused_body">%1$s a refusé la connexion enregistrée par StoryArc. Ouvrez-la dans Réglages et reconnectez-vous.</string>
+    <string name="source_unauthorized_action">Se reconnecter</string>
+    <string name="smb_use_host">Utiliser cette adresse</string>
+    <string name="download_remove_title">Supprimer ce téléchargement ?</string>
+    <string name="download_remove_body">Le fichier est supprimé de cet appareil. Votre position est conservée.</string>
     <string name="library_search_on_server">Chercher plutôt sur « %1$s »</string>
 
     <!-- Accueil -->

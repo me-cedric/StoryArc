@@ -2,6 +2,7 @@
 <resources>
     <string name="reader_page">%1$d von %2$d</string>
     <string name="reader_close">Schließen</string>
+    <string name="reader_try_again">Erneut versuchen</string>
     <!-- Said once by TalkBack when the device is half open on a table and the controls move to the lower half. -->
     <string name="reader_tabletop_controls">Steuerelemente unten</string>
     <string name="reader_menu">Menü</string>

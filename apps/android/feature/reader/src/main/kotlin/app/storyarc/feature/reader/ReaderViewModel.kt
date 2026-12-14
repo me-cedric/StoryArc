@@ -314,7 +314,7 @@ class ReaderViewModel(
     /** What this publication's cover brings to its own screens, or null when it brings none. */
     val coverColours: StateFlow<CoverColours?> = _coverColours.asStateFlow()
 
-    private val _isOpened = MutableStateFlow(false)
+    internal val _isOpened = MutableStateFlow(false)
 
     /**
      * Whether opening has finished, however it went.
@@ -503,11 +503,11 @@ class ReaderViewModel(
             // dl-core 1.7: a range-less server throws here. Waits if the download has not
             // itself finished or failed -- `ReaderAdoption.kt` opens the copy once it lands.
             Log.w(TAG, "cannot open this ${publication.format}", cause)
-            reportIfUnreachable(cause)
+            val isOffline = reportIfUnreachable(cause)
             if (isDownloadPending()) {
                 _isWaitingForDownload.value = true
             } else {
-                _failure.value = ReaderFailure(R.string.reader_cannot_open)
+                _failure.value = ReaderFailure(if (isOffline) R.string.reader_offline_long else R.string.reader_cannot_open, isOffline = isOffline)
             }
         }
         _isOpened.value = true
@@ -575,8 +575,8 @@ class ReaderViewModel(
             )
         } catch (cause: Exception) {
             Log.w(TAG, "cannot open this ${publication.format}", cause)
-            reportIfUnreachable(cause)
-            _failure.value = ReaderFailure(R.string.reader_cannot_open)
+            val isOffline = reportIfUnreachable(cause)
+            _failure.value = ReaderFailure(if (isOffline) R.string.reader_offline_long else R.string.reader_cannot_open, isOffline = isOffline)
         }
         _isOpened.value = true
     }

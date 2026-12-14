@@ -130,6 +130,7 @@
     <string name="downloads_cache">Cover cache</string>
     <string name="downloads_largest">Largest on this device</string>
     <string name="downloads_stop">Stop</string>
+    <string name="downloads_menu_more">More actions for %1$s</string>
     <string name="downloads_remove">Remove download</string>
     <string name="downloads_cancel">Cancel</string>
     <string name="downloads_remove_title">Remove this download?</string>

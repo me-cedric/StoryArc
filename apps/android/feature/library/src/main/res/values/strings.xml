@@ -455,6 +455,10 @@
     <string name="source_unauthorized_title">The sign-in is no longer stored</string>
     <string name="source_unauthorized_body">StoryArc has lost its sign-in for %1$s. Open it in Settings and sign in again.</string>
     <string name="source_unauthorized_refused_body">%1$s refused the sign-in StoryArc had. Open it in Settings and sign in again.</string>
+    <string name="source_unauthorized_action">Sign in again</string>
+    <string name="smb_use_host">Use this address</string>
+    <string name="download_remove_title">Remove this download?</string>
+    <string name="download_remove_body">The file is deleted from this device. Your place is kept.</string>
     <string name="library_search_on_server">Search “%1$s” for this instead</string>
 
     <!-- Home -->

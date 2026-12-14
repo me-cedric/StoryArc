@@ -7,10 +7,12 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Warning
+import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -20,6 +22,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -95,7 +98,11 @@ fun ReaderScreen(
     // Keyed on the model, not on `Unit`. The end screen swaps in the next issue
     // without leaving this composable, so an effect that runs once would open the
     // first publication and then show a spinner for ever on the second.
-    LaunchedEffect(viewModel) { viewModel.open(maxPixelSize) }
+    var attempt by remember(viewModel) { mutableIntStateOf(0) }
+    LaunchedEffect(viewModel, attempt) {
+        if (attempt > 0) viewModel.clearFailure()
+        viewModel.open(maxPixelSize)
+    }
     SmbNetworkWatchEffect()
     PageRecoveryEffect(viewModel)
     ReaderBrightnessEffect(viewModel.brightness.collectAsStateWithLifecycle().value)
@@ -128,7 +135,10 @@ fun ReaderScreen(
         when {
             failure != null -> {
                 val shown = failure!!
-                Message(stringResource(shown.textRes, *shown.args.toTypedArray()))
+                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                    Message(stringResource(shown.textRes, *shown.args.toTypedArray()))
+                    Button(onClick = { attempt++ }) { Text(stringResource(R.string.reader_try_again)) }
+                }
                 CloseButton(onClose)
             }
             isWaitingForDownload -> {
@@ -173,7 +183,7 @@ fun ReaderScreen(
 private fun androidx.compose.foundation.layout.BoxScope.CloseButton(onClose: () -> Unit) {
     IconButton(
         onClick = onClose,
-        modifier = Modifier.align(Alignment.TopStart).padding(StoryArcSpace.md),
+        modifier = Modifier.align(Alignment.TopStart).safeDrawingPadding().padding(StoryArcSpace.md),
     ) {
         // Scrim, not a 20% white pill: the chrome draws straight onto the page art, and
         // over a white manga page a white icon on a white pill measured 1:1.

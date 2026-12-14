@@ -4,9 +4,13 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.Button
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -17,6 +21,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
 import app.storyarc.core.designsystem.theme.LocalStoryArcPalette
 import app.storyarc.core.designsystem.tokens.StoryArcSpace
 
@@ -50,11 +55,14 @@ fun OfflineSourceScreen(
      */
     onRetry: () -> Unit,
     onBack: () -> Unit,
+    /** True while the asked source has not answered; the button shows progress and waits. */
+    isRetrying: Boolean = false,
     modifier: Modifier = Modifier,
 ) {
     val palette = LocalStoryArcPalette.current
     Scaffold(
         modifier = modifier.fillMaxSize(),
+        containerColor = palette.surfaceCanvas,
         topBar = {
             TopAppBar(
                 title = { Text(name) },
@@ -71,6 +79,8 @@ fun OfflineSourceScreen(
     ) { padding ->
         Column(
             modifier = Modifier
+                .fillMaxSize()
+                .verticalScroll(rememberScrollState())
                 .padding(padding)
                 .padding(StoryArcSpace.gutter),
             verticalArrangement = Arrangement.spacedBy(StoryArcSpace.md),
@@ -86,7 +96,14 @@ fun OfflineSourceScreen(
                 style = MaterialTheme.typography.bodyMedium,
                 color = palette.textSecondary,
             )
-            Button(onClick = onRetry) {
+            Button(onClick = onRetry, enabled = !isRetrying) {
+                if (isRetrying) {
+                    CircularProgressIndicator(
+                        modifier = Modifier.padding(end = StoryArcSpace.sm).size(18.dp),
+                        strokeWidth = 2.dp,
+                    )
+                }
+                // The words stay beside the spinner, so TalkBack still names the button.
                 Text(stringResource(R.string.source_offline_retry))
             }
         }

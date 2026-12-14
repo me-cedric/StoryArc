@@ -46,6 +46,7 @@
     <string name="downloads_cache">Caché de portadas</string>
     <string name="downloads_largest">Las más grandes en este dispositivo</string>
     <string name="downloads_stop">Detener</string>
+    <string name="downloads_menu_more">Más acciones para %1$s</string>
     <string name="downloads_remove">Eliminar la descarga</string>
     <string name="downloads_cancel">Cancelar</string>
     <string name="downloads_remove_title">\u00bfEliminar esta descarga?</string>

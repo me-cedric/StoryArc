@@ -60,7 +60,16 @@ class SkipButtonStatesItsNumberTest {
         assertTrue(
             "The skip control no longer collapses to one element, so a screen reader reads an" +
                 " arrow and a loose number.",
-            source().contains("clearAndSetSemantics { contentDescription = label }"),
+            source().contains("clearAndSetSemantics {") && source().contains("contentDescription = label"),
+        )
+    }
+
+    @Test
+    fun `the one control keeps its click action`() {
+        assertTrue(
+            "The skip control clears its child semantics and no longer re-adds onClick, so" +
+                " TalkBack can read it and not activate it.",
+            source().contains("onClick { onClick(); true }"),
         )
     }
 }

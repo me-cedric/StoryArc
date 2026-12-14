@@ -3,6 +3,8 @@ package app.storyarc
 import android.content.Context
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.onNodeWithText
 import androidx.test.core.app.ApplicationProvider
 import app.storyarc.core.designsystem.theme.StoryArcTheme
@@ -105,6 +107,7 @@ class DownloadsSayWhatIsTrueTest {
         showRow(download(FAILED))
 
         compose.onNodeWithText(string(R.string.downloads_retry)).assertIsDisplayed()
+        openMenu()
         compose.onNodeWithText(string(R.string.downloads_remove)).assertIsDisplayed()
         compose.onNodeWithText(string(R.string.downloads_stop)).assertDoesNotExist()
     }
@@ -115,6 +118,7 @@ class DownloadsSayWhatIsTrueTest {
         showRow(download(Download.State.Running))
 
         compose.onNodeWithText(string(R.string.downloads_pause)).assertIsDisplayed()
+        openMenu()
         compose.onNodeWithText(string(R.string.downloads_stop)).assertIsDisplayed()
         compose.onNodeWithText(string(R.string.downloads_retry)).assertDoesNotExist()
         compose.onNodeWithText(string(R.string.downloads_resume)).assertDoesNotExist()
@@ -129,9 +133,15 @@ class DownloadsSayWhatIsTrueTest {
         showRow(download(Download.State.Paused(Download.Pause.BY_READER)))
 
         compose.onNodeWithText(string(R.string.downloads_resume)).assertIsDisplayed()
+        openMenu()
         compose.onNodeWithText(string(R.string.downloads_remove)).assertIsDisplayed()
         compose.onNodeWithText(string(R.string.downloads_pause)).assertDoesNotExist()
         compose.onNodeWithText(string(R.string.downloads_stop)).assertDoesNotExist()
+    }
+
+    /** Stop and remove sit in the row's menu, behind one button named for the download. */
+    private fun openMenu() {
+        compose.onNodeWithContentDescription(string(R.string.downloads_menu_more, TITLE)).performClick()
     }
 
     private fun showDialog(download: Download) = compose.setContent {

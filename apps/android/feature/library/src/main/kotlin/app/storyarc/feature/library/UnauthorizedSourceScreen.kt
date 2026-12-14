@@ -4,6 +4,9 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Button
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -46,6 +49,8 @@ fun UnauthorizedSourceScreen(
     /** Whether the server refused the key rather than the device having lost it. */
     isRefused: Boolean,
     onBack: () -> Unit,
+    /** Opens the sheet that asks for the secret again. */
+    onReconnect: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val palette = LocalStoryArcPalette.current
@@ -72,6 +77,7 @@ fun UnauthorizedSourceScreen(
             horizontalAlignment = Alignment.CenterHorizontally,
             modifier = Modifier
                 .fillMaxSize()
+                .verticalScroll(rememberScrollState())
                 .padding(insets)
                 .padding(StoryArcSpace.gutter),
         ) {
@@ -92,6 +98,9 @@ fun UnauthorizedSourceScreen(
                 style = MaterialTheme.typography.bodyMedium,
                 color = palette.textSecondary,
             )
+            Button(onClick = onReconnect) {
+                Text(stringResource(R.string.source_unauthorized_action))
+            }
         }
     }
 }

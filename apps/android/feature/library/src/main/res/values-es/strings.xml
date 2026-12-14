@@ -418,6 +418,10 @@
     <string name="source_unauthorized_title">El acceso ya no está guardado</string>
     <string name="source_unauthorized_body">StoryArc ha perdido el inicio de sesión de %1$s. Ábrela en Ajustes e inicia sesión de nuevo.</string>
     <string name="source_unauthorized_refused_body">%1$s rechazó el inicio de sesión guardado. Ábrela en Ajustes e inicia sesión de nuevo.</string>
+    <string name="source_unauthorized_action">Iniciar sesión de nuevo</string>
+    <string name="smb_use_host">Usar esta dirección</string>
+    <string name="download_remove_title">¿Eliminar esta descarga?</string>
+    <string name="download_remove_body">El archivo se elimina de este dispositivo. Se conserva su posición.</string>
     <string name="library_search_on_server">Buscar en «%1$s» en su lugar</string>
 
     <!-- Inicio -->

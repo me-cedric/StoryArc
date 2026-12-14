@@ -18,6 +18,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.KeyboardArrowUp
+import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
@@ -111,6 +112,7 @@ internal fun OnDeviceCover(
             .fillMaxWidth()
             .combinedClickable(
                 onClick = onOpen,
+                onLongClickLabel = stringResource(R.string.downloads_remove_action, publication.displayTitle),
                 onLongClick = { if (onRemove != null) isOffering = true },
             ),
         verticalArrangement = Arrangement.spacedBy(StoryArcSpace.sm),
@@ -246,38 +248,47 @@ internal fun DownloadQueueRow(
             )
         }
         val controls = @Composable {
-            if (canReorder) {
-                IconButton(onClick = { onReorder(false) }) {
-                    Icon(
-                        imageVector = Icons.Filled.KeyboardArrowUp,
-                        contentDescription = stringResource(
-                            R.string.downloads_move_earlier,
-                            download.title,
-                        ),
-                        tint = palette.textSecondary,
-                    )
-                }
-                IconButton(onClick = { onReorder(true) }) {
-                    Icon(
-                        imageVector = Icons.Filled.KeyboardArrowDown,
-                        contentDescription = stringResource(
-                            R.string.downloads_move_later,
-                            download.title,
-                        ),
-                        tint = palette.textSecondary,
-                    )
-                }
+            // One primary action; the rest sit in a menu, as on a Settings source row.
+            when {
+                hasFailed -> TextButton(onClick = onRetry) { Text(stringResource(R.string.downloads_retry)) }
+                isHeld -> TextButton(onClick = onResume) { Text(stringResource(R.string.downloads_resume)) }
+                else -> TextButton(onClick = onPause) { Text(stringResource(R.string.downloads_pause)) }
             }
-            if (hasFailed) {
-                // Retry first, because it is the thing a reader opened this screen to do.
-                TextButton(onClick = onRetry) { Text(stringResource(R.string.downloads_retry)) }
-                TextButton(onClick = onStop) { Text(stringResource(R.string.downloads_remove)) }
-            } else if (isHeld) {
-                TextButton(onClick = onResume) { Text(stringResource(R.string.downloads_resume)) }
-                TextButton(onClick = onStop) { Text(stringResource(R.string.downloads_remove)) }
-            } else {
-                TextButton(onClick = onPause) { Text(stringResource(R.string.downloads_pause)) }
-                TextButton(onClick = onStop) { Text(stringResource(R.string.downloads_stop)) }
+            var isMenuOpen by remember { mutableStateOf(false) }
+            val error = MaterialTheme.colorScheme.error
+            Box {
+                IconButton(onClick = { isMenuOpen = true }) {
+                    Icon(
+                        imageVector = Icons.Filled.MoreVert,
+                        contentDescription = stringResource(R.string.downloads_menu_more, download.title),
+                        tint = palette.textSecondary,
+                    )
+                }
+                DropdownMenu(expanded = isMenuOpen, onDismissRequest = { isMenuOpen = false }) {
+                    if (canReorder) {
+                        DropdownMenuItem(
+                            text = { Text(stringResource(R.string.downloads_move_earlier, download.title)) },
+                            leadingIcon = { Icon(Icons.Filled.KeyboardArrowUp, contentDescription = null) },
+                            onClick = { isMenuOpen = false; onReorder(false) },
+                        )
+                        DropdownMenuItem(
+                            text = { Text(stringResource(R.string.downloads_move_later, download.title)) },
+                            leadingIcon = { Icon(Icons.Filled.KeyboardArrowDown, contentDescription = null) },
+                            onClick = { isMenuOpen = false; onReorder(true) },
+                        )
+                    }
+                    DropdownMenuItem(
+                        text = {
+                            Text(
+                                stringResource(
+                                    if (hasFailed || isHeld) R.string.downloads_remove else R.string.downloads_stop,
+                                ),
+                                color = error,
+                            )
+                        },
+                        onClick = { isMenuOpen = false; onStop() },
+                    )
+                }
             }
         }
 

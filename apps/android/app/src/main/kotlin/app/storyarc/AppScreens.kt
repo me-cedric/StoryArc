@@ -43,7 +43,9 @@ import app.storyarc.feature.library.promotionOf
 import app.storyarc.feature.library.removeAfterFinishing
 import app.storyarc.feature.library.signInWasRefused
 import app.storyarc.feature.library.testSource
+import app.storyarc.core.model.SourceConnectionState
 import app.storyarc.feature.library.withdrawList
+import app.storyarc.navigation.AppSheet
 import app.storyarc.navigation.Screen
 import kotlinx.coroutines.launch
 
@@ -124,19 +126,30 @@ internal fun HostedScreen(
             onBack = back,
         )
 
-        is Screen.SourceAway -> OfflineSourceScreen(
-            name = screen.source.displayName,
-            onRetry = {
-                host.library.testSource(screen.source, dependencies.credentials, dependencies.pins)
-                back()
-            },
-            onBack = back,
-        )
+        is Screen.SourceAway -> {
+            val registry by host.library.registry.collectAsStateWithLifecycle()
+            val state = registry[screen.source.id]?.state
+            var hasAsked by remember(screen.source.id) { mutableStateOf(false) }
+            // Leave only on a connected answer; otherwise stay on the grey screen.
+            LaunchedEffect(state, hasAsked) {
+                if (hasAsked && state is SourceConnectionState.Connected) back()
+            }
+            OfflineSourceScreen(
+                name = screen.source.displayName,
+                isRetrying = hasAsked && state is SourceConnectionState.Connecting,
+                onRetry = {
+                    hasAsked = true
+                    host.library.testSource(screen.source, dependencies.credentials, dependencies.pins)
+                },
+                onBack = back,
+            )
+        }
 
         is Screen.SourceRefused -> UnauthorizedSourceScreen(
             name = screen.source.displayName,
             isRefused = screen.source.signInWasRefused(),
             onBack = back,
+            onReconnect = { host.sheet(AppSheet.Reconnect(screen.source)) },
         )
 
         Screen.Shelves -> {

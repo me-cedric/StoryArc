@@ -261,7 +261,12 @@ internal fun DownloadsDestination(host: AppHost) {
                         host.dependencies.queue.cancelAll()
                         host.downloads.value = host.dependencies.queue.library.value
                     },
-                ) { Text(stringResource(R.string.downloads_cancel_all)) }
+                ) {
+                    Text(
+                        stringResource(R.string.downloads_cancel_all),
+                        color = MaterialTheme.colorScheme.error,
+                    )
+                }
             },
             dismissButton = {
                 TextButton(onClick = { confirmingStopAll = false }) {
@@ -286,7 +291,9 @@ private fun InFlightHeader(
     val controls = @Composable {
         TextButton(onClick = onPauseAll) { Text(stringResource(R.string.downloads_pause_all)) }
         TextButton(onClick = onResumeAll) { Text(stringResource(R.string.downloads_resume_all)) }
-        TextButton(onClick = onStopAll) { Text(stringResource(R.string.downloads_cancel_all)) }
+        TextButton(onClick = onStopAll) {
+            Text(stringResource(R.string.downloads_cancel_all), color = MaterialTheme.colorScheme.error)
+        }
     }
 
     // The heading is a one-line band across the whole width, as the library draws its own, so

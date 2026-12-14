@@ -168,12 +168,14 @@ internal fun LibraryAway(
         modifier = modifier
             .fillMaxWidth()
             .padding(horizontal = StoryArcSpace.gutter, vertical = StoryArcSpace.xxl),
-        verticalArrangement = Arrangement.spacedBy(StoryArcSpace.md),
+        verticalArrangement = Arrangement.spacedBy(StoryArcSpace.md, Alignment.CenterVertically),
+        horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Text(
             text = stringResource(R.string.library_empty_title),
             style = MaterialTheme.typography.headlineSmall,
             color = palette.textPrimary,
+            textAlign = TextAlign.Center,
         )
         Text(
             text = stringResource(
@@ -181,6 +183,7 @@ internal fun LibraryAway(
             ),
             style = MaterialTheme.typography.bodyLarge,
             color = palette.textSecondary,
+            textAlign = TextAlign.Center,
             modifier = Modifier
                 .widthIn(max = FIRST_RUN_MEASURE)
                 .padding(bottom = StoryArcSpace.sm),
