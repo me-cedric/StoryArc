@@ -94,6 +94,8 @@ pub struct LibraryUi {
     pub(crate) search_ui: SearchUi,
     pub(crate) filter_button: gtk::MenuButton,
     pub(crate) sort_button: gtk::MenuButton,
+    pub(crate) filter_text: gtk::Label,
+    pub(crate) sort_text: gtk::Label,
     pub(crate) skipped_banner: adw::Banner,
     pub(crate) access_banner: adw::Banner,
     /// The files the reader dismissed the notice for.
@@ -210,7 +212,11 @@ pub fn open(shared: &Shared, state: &WindowState, missing: &[String]) -> adw::Ap
     window.set_size_request(MIN_WIDTH, MIN_HEIGHT);
     session::apply(&window, state);
     toolbar.add_bottom_bar(&player_ui::bar(shared, &window));
-    window.add_breakpoint(narrow_breakpoint(&split));
+    let leave = split.clone();
+    content
+        .back
+        .connect_clicked(move |_| leave.set_show_content(false));
+    window.add_breakpoint(narrow_breakpoint(&split, &content));
     search.set_key_capture_widget(Some(&window));
 
     let memory = session::load_search();
@@ -240,6 +246,8 @@ pub fn open(shared: &Shared, state: &WindowState, missing: &[String]) -> adw::Ap
         search_ui,
         filter_button: content.filter,
         sort_button: content.sort,
+        filter_text: content.filter_text,
+        sort_text: content.sort_text,
         skipped_banner,
         access_banner,
         dismissed: RefCell::default(),
@@ -299,10 +307,28 @@ fn scrolled(child: &impl IsA<gtk::Widget>) -> gtk::ScrolledWindow {
         .build()
 }
 
-fn narrow_breakpoint(split: &adw::NavigationSplitView) -> adw::Breakpoint {
+fn narrow_breakpoint(
+    split: &adw::NavigationSplitView,
+    content: &library_selection::ContentBars,
+) -> adw::Breakpoint {
     let condition = adw::BreakpointCondition::parse("max-width: 600sp").expect("valid condition");
     let breakpoint = adw::Breakpoint::new(condition);
     breakpoint.add_setter(split, "collapsed", Some(&true.to_value()));
+    // Collapsed, the sidebar is a page of its own: the content header offers the way
+    // back and the main menu, and Filter and Sort shrink to icons to fit 360 px.
+    let mut shown: Vec<&gtk::Widget> = vec![
+        content.back.upcast_ref::<gtk::Widget>(),
+        content.menu.upcast_ref::<gtk::Widget>(),
+    ];
+    for icon in &content.narrow_icons {
+        shown.push(icon.upcast_ref::<gtk::Widget>());
+    }
+    for widget in shown {
+        breakpoint.add_setter(widget, "visible", Some(&true.to_value()));
+    }
+    for words in [&content.filter_text, &content.sort_text] {
+        breakpoint.add_setter(words, "visible", Some(&false.to_value()));
+    }
     breakpoint
 }
 
@@ -852,14 +878,18 @@ fn fill_index(ui: &Rc<LibraryUi>, index: &[shelf::IndexEntry]) {
 /// The header bar's buttons say what they hold: the filters active, the ordering, and
 /// one entry per folder in the Filter menu.
 fn refresh_header(ui: &LibraryUi, state: &QueryState) {
-    ui.filter_button
+    ui.filter_text
         .set_label(&library_menus::filter_label(state));
     ui.filter_button
         .update_property(&[gtk::accessible::Property::Label(
             &library_menus::filter_description(state),
         )]);
-    ui.sort_button
+    ui.sort_text
         .set_label(&library_menus::sort_label(state.sort));
+    ui.sort_button
+        .update_property(&[gtk::accessible::Property::Label(
+            &library_menus::sort_label(state.sort),
+        )]);
 }
 
 /// The folder rows: each folder by name, a way into the library narrowed to it. The

@@ -445,9 +445,13 @@ pub fn note_dialog(reader: &Rc<EpubReader>, id: &str) {
         "Note",
     ))]);
     dialog.set_extra_child(Some(&text));
-    dialog.add_response("remove", &tr("annotations.remove", "Remove"));
-    dialog.set_response_appearance("remove", adw::ResponseAppearance::Destructive);
     dialog.add_response("cancel", &tr("annotations.cancel", "Cancel"));
+    // Remove deletes the highlight as well as its note, so it says so.
+    dialog.add_response(
+        "remove",
+        &tr("annotations.removeHighlight", "Remove Highlight"),
+    );
+    dialog.set_response_appearance("remove", adw::ResponseAppearance::Destructive);
     dialog.add_response("save", &tr("annotations.save", "Save"));
     dialog.set_response_appearance("save", adw::ResponseAppearance::Suggested);
     dialog.set_default_response(Some("save"));

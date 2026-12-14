@@ -80,6 +80,9 @@ msgstr "Notiz"
 msgid "annotations.remove"
 msgstr "Entfernen"
 
+msgid "annotations.removeHighlight"
+msgstr "Markierung entfernen"
+
 msgid "annotations.save"
 msgstr "Sichern"
 
@@ -323,6 +326,9 @@ msgstr "Alle anzeigen"
 #, c-format
 msgid "catalogue.group.more.hint %s"
 msgstr "Alles aus %s anzeigen"
+
+msgid "catalogue.remove.confirm"
+msgstr "Diesen Download von diesem Gerät entfernen?"
 
 msgid "catalogue.retry"
 msgstr "Erneut versuchen"
@@ -643,6 +649,9 @@ msgstr "Eine Seite auf %s öffnen?"
 
 msgid "desktop.w4.epub.marks"
 msgstr "Lesezeichen und Markierungen"
+
+msgid "desktop.w4.epub.moreActions"
+msgstr "Weitere Aktionen"
 
 msgid "desktop.w4.epub.noWebView"
 msgstr "Dieses Buch braucht die WebView2-Laufzeit, die auf diesem PC fehlt"
@@ -2317,6 +2326,9 @@ msgstr "Tippen und halten Sie ein Wort, um es zu markieren oder zu kommentieren.
 msgid "reader.pdf.marks.remove"
 msgstr "Löschen"
 
+msgid "reader.pdf.marks.removeWithNote"
+msgstr "Diese Markierung und ihre Notiz entfernen?"
+
 msgid "reader.pdf.noText.done"
 msgstr "OK"
 
@@ -2365,6 +2377,9 @@ msgstr "Markierungen"
 
 msgid "reader.pdf.tab.search"
 msgstr "Suche"
+
+msgid "reader.retry"
+msgstr "Erneut versuchen"
 
 #, c-format
 msgid "reader.return %d"
@@ -2442,6 +2457,9 @@ msgstr "Nächste Seite"
 
 msgid "reader.turn.previous"
 msgstr "Vorherige Seite"
+
+msgid "reader.unreachable"
+msgstr "Dieses Gerät ist mit keinem Netzwerk verbunden."
 
 #, c-format
 msgid "reader.unsupported %s"
@@ -3078,6 +3096,9 @@ msgstr "%s ist nicht erreichbar, deshalb lässt sich der Inhalt nicht auflisten.
 msgid "source.offline.retry"
 msgstr "Erneut versuchen"
 
+msgid "source.offline.stillDown"
+msgstr "Immer noch keine Antwort."
+
 msgid "source.offline.title"
 msgstr "Keine Antwort"
 
@@ -3109,6 +3130,9 @@ msgstr "StoryArc hat die Anmeldung für %s verloren. Öffnen Sie sie in den Eins
 
 msgid "source.unauthorized.choose"
 msgstr "Diesen Ordner erneut wählen"
+
+msgid "source.unauthorized.reconnect"
+msgstr "Erneut anmelden"
 
 #, c-format
 msgid "source.unauthorized.refused.body %s"

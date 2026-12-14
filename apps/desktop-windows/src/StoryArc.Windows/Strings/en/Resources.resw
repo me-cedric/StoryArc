@@ -98,6 +98,10 @@
     <value>Remove</value>
     <comment>annotations.remove</comment>
   </data>
+  <data name="annotations_removeHighlight" xml:space="preserve">
+    <value>Remove Highlight</value>
+    <comment>annotations.removeHighlight</comment>
+  </data>
   <data name="annotations_save" xml:space="preserve">
     <value>Save</value>
     <comment>annotations.save</comment>
@@ -405,6 +409,10 @@
   <data name="catalogue_group_more_hint___" xml:space="preserve">
     <value>See all of {0}</value>
     <comment>catalogue.group.more.hint %@</comment>
+  </data>
+  <data name="catalogue_remove_confirm" xml:space="preserve">
+    <value>Remove this download from this device?</value>
+    <comment>catalogue.remove.confirm</comment>
   </data>
   <data name="catalogue_retry" xml:space="preserve">
     <value>Try again</value>
@@ -813,6 +821,10 @@
   <data name="desktop_w4_epub_marks" xml:space="preserve">
     <value>Bookmarks and Highlights</value>
     <comment>desktop.w4.epub.marks</comment>
+  </data>
+  <data name="desktop_w4_epub_moreActions" xml:space="preserve">
+    <value>More actions</value>
+    <comment>desktop.w4.epub.moreActions</comment>
   </data>
   <data name="desktop_w4_epub_noWebView" xml:space="preserve">
     <value>This book needs the WebView2 runtime, which this PC does not have</value>
@@ -2910,6 +2922,10 @@
     <value>Delete</value>
     <comment>reader.pdf.marks.remove</comment>
   </data>
+  <data name="reader_pdf_marks_removeWithNote" xml:space="preserve">
+    <value>Remove this highlight and its note?</value>
+    <comment>reader.pdf.marks.removeWithNote</comment>
+  </data>
   <data name="reader_pdf_noText_done" xml:space="preserve">
     <value>OK</value>
     <comment>reader.pdf.noText.done</comment>
@@ -2973,6 +2989,10 @@
   <data name="reader_pdf_tab_search" xml:space="preserve">
     <value>Search</value>
     <comment>reader.pdf.tab.search</comment>
+  </data>
+  <data name="reader_retry" xml:space="preserve">
+    <value>Try again</value>
+    <comment>reader.retry</comment>
   </data>
   <data name="reader_return__lld" xml:space="preserve">
     <value>Back to page {0}</value>
@@ -3073,6 +3093,10 @@
   <data name="reader_turn_previous" xml:space="preserve">
     <value>Previous page</value>
     <comment>reader.turn.previous</comment>
+  </data>
+  <data name="reader_unreachable" xml:space="preserve">
+    <value>This device is not connected to a network.</value>
+    <comment>reader.unreachable</comment>
   </data>
   <data name="reader_unsupported___" xml:space="preserve">
     <value>This is a {0} file, which StoryArc does not read. It reads CBZ, CBR, CBT, EPUB, PDF, M4B and other audiobooks.</value>
@@ -3886,6 +3910,10 @@
     <value>Try again</value>
     <comment>source.offline.retry</comment>
   </data>
+  <data name="source_offline_stillDown" xml:space="preserve">
+    <value>Still not answering.</value>
+    <comment>source.offline.stillDown</comment>
+  </data>
   <data name="source_offline_title" xml:space="preserve">
     <value>Not answering</value>
     <comment>source.offline.title</comment>
@@ -3925,6 +3953,10 @@
   <data name="source_unauthorized_choose" xml:space="preserve">
     <value>Choose this folder again</value>
     <comment>source.unauthorized.choose</comment>
+  </data>
+  <data name="source_unauthorized_reconnect" xml:space="preserve">
+    <value>Sign in again</value>
+    <comment>source.unauthorized.reconnect</comment>
   </data>
   <data name="source_unauthorized_refused_body___" xml:space="preserve">
     <value>{0} refused the sign-in StoryArc had. Open it in Settings and sign in again.</value>

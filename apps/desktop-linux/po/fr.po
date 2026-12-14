@@ -80,6 +80,9 @@ msgstr "Note"
 msgid "annotations.remove"
 msgstr "Supprimer"
 
+msgid "annotations.removeHighlight"
+msgstr "Retirer le surlignage"
+
 msgid "annotations.save"
 msgstr "Enregistrer"
 
@@ -323,6 +326,9 @@ msgstr "Tout voir"
 #, c-format
 msgid "catalogue.group.more.hint %s"
 msgstr "Voir tout le contenu de %s"
+
+msgid "catalogue.remove.confirm"
+msgstr "Supprimer ce téléchargement de cet appareil ?"
 
 msgid "catalogue.retry"
 msgstr "Réessayer"
@@ -643,6 +649,9 @@ msgstr "Ouvrir une page sur %s ?"
 
 msgid "desktop.w4.epub.marks"
 msgstr "Signets et surlignages"
+
+msgid "desktop.w4.epub.moreActions"
+msgstr "Autres actions"
 
 msgid "desktop.w4.epub.noWebView"
 msgstr "Ce livre a besoin du runtime WebView2, absent de ce PC"
@@ -2317,6 +2326,9 @@ msgstr "Appuyez longuement sur un mot pour le surligner ou y ajouter une note."
 msgid "reader.pdf.marks.remove"
 msgstr "Supprimer"
 
+msgid "reader.pdf.marks.removeWithNote"
+msgstr "Supprimer ce surlignage et sa note ?"
+
 msgid "reader.pdf.noText.done"
 msgstr "OK"
 
@@ -2365,6 +2377,9 @@ msgstr "Surlignages"
 
 msgid "reader.pdf.tab.search"
 msgstr "Recherche"
+
+msgid "reader.retry"
+msgstr "Réessayer"
 
 #, c-format
 msgid "reader.return %d"
@@ -2442,6 +2457,9 @@ msgstr "Page suivante"
 
 msgid "reader.turn.previous"
 msgstr "Page précédente"
+
+msgid "reader.unreachable"
+msgstr "Cet appareil n’est connecté à aucun réseau."
 
 #, c-format
 msgid "reader.unsupported %s"
@@ -3078,6 +3096,9 @@ msgstr "%s est injoignable, donc son contenu ne peut pas être listé. Ce que vo
 msgid "source.offline.retry"
 msgstr "Réessayer"
 
+msgid "source.offline.stillDown"
+msgstr "Toujours aucune réponse."
+
 msgid "source.offline.title"
 msgstr "Sans réponse"
 
@@ -3109,6 +3130,9 @@ msgstr "StoryArc a perdu la connexion à %s. Ouvrez-la dans Réglages et reconne
 
 msgid "source.unauthorized.choose"
 msgstr "Choisir ce dossier à nouveau"
+
+msgid "source.unauthorized.reconnect"
+msgstr "Se reconnecter"
 
 #, c-format
 msgid "source.unauthorized.refused.body %s"

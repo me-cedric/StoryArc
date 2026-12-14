@@ -175,25 +175,35 @@
                     </Grid.RowDefinitions>
 
                     <!-- The folder sources: each by name, grey when offline or needing access. -->
-                    <StackPanel x:Name="SourcesRow" Orientation="Horizontal" Spacing="8">
-                        <ItemsControl x:Name="SourcesList">
-                            <ItemsControl.ItemsPanel>
-                                <ItemsPanelTemplate>
-                                    <StackPanel Orientation="Horizontal" Spacing="8" />
-                                </ItemsPanelTemplate>
-                            </ItemsControl.ItemsPanel>
-                        </ItemsControl>
-                        <Button x:Name="AddFolderButton" Click="OnAddFolder" AutomationProperties.AutomationId="AddFolder" />
-                        <Button x:Name="RefreshButton" Click="OnRefresh" AutomationProperties.AutomationId="RefreshSources">
-                            <FontIcon Glyph="&#xE72C;" />
-                        </Button>
-                        <TextBlock
-                            x:Name="UnwatchedNote"
-                            VerticalAlignment="Center"
-                            Visibility="Collapsed"
-                            Style="{ThemeResource CaptionTextBlockStyle}"
-                            Foreground="{ThemeResource TextFillColorTertiaryBrush}" />
-                    </StackPanel>
+                    <Grid x:Name="SourcesRow" ColumnSpacing="8">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <ScrollViewer HorizontalScrollMode="Auto" HorizontalScrollBarVisibility="Auto" VerticalScrollMode="Disabled" VerticalScrollBarVisibility="Disabled">
+                            <StackPanel Orientation="Horizontal" Spacing="8">
+                                <ItemsControl x:Name="SourcesList">
+                                    <ItemsControl.ItemsPanel>
+                                        <ItemsPanelTemplate>
+                                            <StackPanel Orientation="Horizontal" Spacing="8" />
+                                        </ItemsPanelTemplate>
+                                    </ItemsControl.ItemsPanel>
+                                </ItemsControl>
+                                <TextBlock
+                                    x:Name="UnwatchedNote"
+                                    VerticalAlignment="Center"
+                                    Visibility="Collapsed"
+                                    Style="{ThemeResource CaptionTextBlockStyle}"
+                                    Foreground="{ThemeResource TextFillColorTertiaryBrush}" />
+                            </StackPanel>
+                        </ScrollViewer>
+                        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8">
+                            <Button x:Name="AddFolderButton" Click="OnAddFolder" AutomationProperties.AutomationId="AddFolder" />
+                            <Button x:Name="RefreshButton" Click="OnRefresh" AutomationProperties.AutomationId="RefreshSources">
+                                <FontIcon Glyph="&#xE72C;" />
+                            </Button>
+                        </StackPanel>
+                    </Grid>
 
                     <!-- The view's title, the filter and sort flyouts, and grid or list. -->
                     <Grid Grid.Row="1" ColumnSpacing="8">
@@ -205,7 +215,7 @@
                             <ColumnDefinition Width="Auto" />
                             <ColumnDefinition Width="Auto" />
                         </Grid.ColumnDefinitions>
-                        <TextBlock x:Name="ViewTitle" VerticalAlignment="Center" Style="{ThemeResource SubtitleTextBlockStyle}" />
+                        <TextBlock x:Name="ViewTitle" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Style="{ThemeResource SubtitleTextBlockStyle}" />
                         <DropDownButton x:Name="FilterButton" Grid.Column="1" AutomationProperties.AutomationId="LibraryFilter">
                             <DropDownButton.Flyout>
                                 <MenuFlyout x:Name="FilterFlyout" Placement="BottomEdgeAlignedRight" />

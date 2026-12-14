@@ -6,6 +6,7 @@
 use std::cell::{Cell, OnceCell, RefCell};
 use std::rc::Rc;
 
+use adw::prelude::*;
 use storyarc_core::domain::{self as library_record, ReadingDirection};
 use storyarc_core::library;
 use storyarc_core::portability::LibrarySnapshot;
@@ -281,6 +282,15 @@ impl App {
         self.readers
             .borrow_mut()
             .retain(|handle| handle.publication != publication);
+    }
+
+    /// Like `toast`, but in `window` when its content is a toast overlay: a reader's error
+    /// shows in the reader that caused it. The library overlay is the fallback.
+    pub fn toast_in(&self, window: &adw::ApplicationWindow, text: &str) {
+        match window.content().and_downcast::<adw::ToastOverlay>() {
+            Some(overlay) => overlay.add_toast(adw::Toast::new(text)),
+            None => self.toast(text),
+        }
     }
 
     /// Names a file that could not be opened, in the library, in grey.

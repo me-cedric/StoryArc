@@ -407,6 +407,7 @@ fn install_read_aloud(reader: &Rc<Reader>, header: &adw::HeaderBar) {
         let key = crate::player::speed_key(&publication.record.identity, &path);
         let series = publication.record.series.clone();
         let weak = Rc::downgrade(&shared);
+        let window = reader.window.clone();
         glib::MainContext::default().spawn_local(async move {
             let text = gio::spawn_blocking(move || publication.page_text(page as usize))
                 .await
@@ -428,7 +429,7 @@ fn install_read_aloud(reader: &Rc<Reader>, header: &adw::HeaderBar) {
                 part: 0,
             };
             if let Err(reason) = shared.player().read_aloud(book) {
-                shared.toast(&reason);
+                shared.toast_in(&window, &reason);
             }
         });
     });

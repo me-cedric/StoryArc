@@ -591,10 +591,12 @@ pub fn open(
     menus::reader_menu(&menu, None);
     let parts = parts(&publication, &menu);
 
+    let toasts = adw::ToastOverlay::new();
+    toasts.set_child(Some(&parts.toolbar));
     let window = adw::ApplicationWindow::builder()
         .application(&app)
         .title(&publication.title)
-        .content(&parts.toolbar)
+        .content(&toasts)
         .build();
     window.set_size_request(MIN_WIDTH, MIN_HEIGHT);
     session::apply(&window, &state.unwrap_or_default());

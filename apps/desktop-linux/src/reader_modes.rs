@@ -242,7 +242,7 @@ impl Reader {
         if let Some(path) = neighbour.and_then(|p| p.identity.normalized_path.clone())
             && let Err(reason) = crate::launch::open_publication(&shared, path.as_ref())
         {
-            shared.toast(&reason);
+            shared.toast_in(&self.window, &reason);
         }
     }
 }

@@ -32,8 +32,7 @@ public sealed partial class PublicationDetailPage : Page
     public PublicationDetailPage()
     {
         InitializeComponent();
-        MoreButton.Content = Strings.Get("detail_more", "More actions");
-        ShowInFolderItem.Text = Strings.Get("detail_showInFolder", "Show in folder");
+        ShowInFolderItem.Content = Strings.Get("detail_showInFolder", "Show in folder");
     }
 
     protected override async void OnNavigatedTo(NavigationEventArgs e)

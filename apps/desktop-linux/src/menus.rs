@@ -141,21 +141,44 @@ pub fn reader_menu(menu: &gio::Menu, full_screen_note: Option<&str>) {
 /// accelerators. (`AdwShortcutsDialog` needs libadwaita 1.8; the floor is 1.5.)
 pub fn shortcuts_dialog() -> adw::Dialog {
     let page = adw::PreferencesPage::new();
+    let mut groups: Vec<(adw::PreferencesGroup, Vec<adw::ActionRow>)> = Vec::new();
     for (group, commands) in commands::shortcut_sections() {
         let section = adw::PreferencesGroup::builder()
             .title(group_title(group))
             .build();
+        let mut rows: Vec<adw::ActionRow> = Vec::new();
         for command in commands {
             let row = adw::ActionRow::builder().title(label(command)).build();
             let keys = gtk::ShortcutLabel::new(&command.accels.join(" "));
             keys.set_valign(gtk::Align::Center);
             row.add_suffix(&keys);
             section.add(&row);
+            rows.push(row);
         }
         page.add(&section);
+        groups.push((section, rows));
     }
+    let search = gtk::SearchEntry::builder()
+        .placeholder_text(tr("library.search", "Search"))
+        .hexpand(true)
+        .max_width_chars(32)
+        .build();
+    search.connect_search_changed(move |entry| {
+        let needle: String = entry.text().to_lowercase();
+        for (section, rows) in &groups {
+            let mut any = false;
+            for row in rows {
+                let hit: bool = row.title().to_lowercase().contains(&needle);
+                row.set_visible(hit);
+                any = any || hit;
+            }
+            section.set_visible(any);
+        }
+    });
+    let header = adw::HeaderBar::new();
+    header.set_title_widget(Some(&search));
     let toolbar = adw::ToolbarView::new();
-    toolbar.add_top_bar(&adw::HeaderBar::new());
+    toolbar.add_top_bar(&header);
     toolbar.set_content(Some(&page));
     adw::Dialog::builder()
         .title(tr("shortcuts.title", "Keyboard Shortcuts"))

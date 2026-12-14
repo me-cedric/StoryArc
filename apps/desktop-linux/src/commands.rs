@@ -558,7 +558,7 @@ pub const COMMANDS: &[Command] = &[
         "app.shortcuts",
         "Keyboard Shortcuts",
         None,
-        ["<Control>question"],
+        ["<Control>question", "<Control>F1"],
         Everywhere,
         PrimaryMenu,
         General

@@ -80,6 +80,9 @@ msgstr "Nota"
 msgid "annotations.remove"
 msgstr "Quitar"
 
+msgid "annotations.removeHighlight"
+msgstr "Quitar resaltado"
+
 msgid "annotations.save"
 msgstr "Guardar"
 
@@ -323,6 +326,9 @@ msgstr "Ver todo"
 #, c-format
 msgid "catalogue.group.more.hint %s"
 msgstr "Ver todo el contenido de %s"
+
+msgid "catalogue.remove.confirm"
+msgstr "¿Eliminar esta descarga de este dispositivo?"
 
 msgid "catalogue.retry"
 msgstr "Volver a intentar"
@@ -643,6 +649,9 @@ msgstr "¿Abrir una página en %s?"
 
 msgid "desktop.w4.epub.marks"
 msgstr "Marcadores y resaltados"
+
+msgid "desktop.w4.epub.moreActions"
+msgstr "Más acciones"
 
 msgid "desktop.w4.epub.noWebView"
 msgstr "Este libro necesita el entorno WebView2, que este PC no tiene"
@@ -2317,6 +2326,9 @@ msgstr "Mantén pulsada una palabra para resaltarla o escribir una nota."
 msgid "reader.pdf.marks.remove"
 msgstr "Eliminar"
 
+msgid "reader.pdf.marks.removeWithNote"
+msgstr "¿Quitar este resaltado y su nota?"
+
 msgid "reader.pdf.noText.done"
 msgstr "OK"
 
@@ -2365,6 +2377,9 @@ msgstr "Resaltados"
 
 msgid "reader.pdf.tab.search"
 msgstr "Búsqueda"
+
+msgid "reader.retry"
+msgstr "Reintentar"
 
 #, c-format
 msgid "reader.return %d"
@@ -2442,6 +2457,9 @@ msgstr "Página siguiente"
 
 msgid "reader.turn.previous"
 msgstr "Página anterior"
+
+msgid "reader.unreachable"
+msgstr "Este dispositivo no está conectado a ninguna red."
 
 #, c-format
 msgid "reader.unsupported %s"
@@ -3078,6 +3096,9 @@ msgstr "No se puede acceder a %s, así que no se puede listar lo que contiene. L
 msgid "source.offline.retry"
 msgstr "Reintentar"
 
+msgid "source.offline.stillDown"
+msgstr "Sigue sin responder."
+
 msgid "source.offline.title"
 msgstr "Sin respuesta"
 
@@ -3109,6 +3130,9 @@ msgstr "StoryArc ha perdido el inicio de sesión de %s. Ábrela en Ajustes e ini
 
 msgid "source.unauthorized.choose"
 msgstr "Elegir esta carpeta de nuevo"
+
+msgid "source.unauthorized.reconnect"
+msgstr "Iniciar sesión de nuevo"
 
 #, c-format
 msgid "source.unauthorized.refused.body %s"

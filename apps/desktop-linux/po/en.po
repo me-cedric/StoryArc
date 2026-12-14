@@ -80,6 +80,9 @@ msgstr "Note"
 msgid "annotations.remove"
 msgstr "Remove"
 
+msgid "annotations.removeHighlight"
+msgstr "Remove Highlight"
+
 msgid "annotations.save"
 msgstr "Save"
 
@@ -323,6 +326,9 @@ msgstr "See all"
 #, c-format
 msgid "catalogue.group.more.hint %s"
 msgstr "See all of %s"
+
+msgid "catalogue.remove.confirm"
+msgstr "Remove this download from this device?"
 
 msgid "catalogue.retry"
 msgstr "Try again"
@@ -643,6 +649,9 @@ msgstr "Open a page on %s?"
 
 msgid "desktop.w4.epub.marks"
 msgstr "Bookmarks and Highlights"
+
+msgid "desktop.w4.epub.moreActions"
+msgstr "More actions"
 
 msgid "desktop.w4.epub.noWebView"
 msgstr "This book needs the WebView2 runtime, which this PC does not have"
@@ -2317,6 +2326,9 @@ msgstr "Press and hold a word to highlight it or write a note on it."
 msgid "reader.pdf.marks.remove"
 msgstr "Delete"
 
+msgid "reader.pdf.marks.removeWithNote"
+msgstr "Remove this highlight and its note?"
+
 msgid "reader.pdf.noText.done"
 msgstr "OK"
 
@@ -2365,6 +2377,9 @@ msgstr "Highlights"
 
 msgid "reader.pdf.tab.search"
 msgstr "Search"
+
+msgid "reader.retry"
+msgstr "Try again"
 
 #, c-format
 msgid "reader.return %d"
@@ -2442,6 +2457,9 @@ msgstr "Next page"
 
 msgid "reader.turn.previous"
 msgstr "Previous page"
+
+msgid "reader.unreachable"
+msgstr "This device is not connected to a network."
 
 #, c-format
 msgid "reader.unsupported %s"
@@ -3078,6 +3096,9 @@ msgstr "%s cannot be reached, so what it holds cannot be listed. Anything you ha
 msgid "source.offline.retry"
 msgstr "Try again"
 
+msgid "source.offline.stillDown"
+msgstr "Still not answering."
+
 msgid "source.offline.title"
 msgstr "Not answering"
 
@@ -3109,6 +3130,9 @@ msgstr "StoryArc has lost its sign-in for %s. Open it in Settings and sign in ag
 
 msgid "source.unauthorized.choose"
 msgstr "Choose this folder again"
+
+msgid "source.unauthorized.reconnect"
+msgstr "Sign in again"
 
 #, c-format
 msgid "source.unauthorized.refused.body %s"

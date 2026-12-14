@@ -96,7 +96,8 @@
             <Grid
                 x:Name="ContentsPane"
                 Grid.Column="1"
-                Width="340"
+                MinWidth="240"
+                MaxWidth="340"
                 Padding="12"
                 RowSpacing="8"
                 Visibility="Collapsed"

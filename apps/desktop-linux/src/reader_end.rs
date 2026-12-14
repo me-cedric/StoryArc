@@ -71,6 +71,7 @@ pub fn install(reader: &Rc<Reader>) {
             return;
         };
         let target = reader.end.target.borrow().clone();
+        let window = reader.window.clone();
         let (Some(target), Some(shared)) = (target, reader.shared.upgrade()) else {
             return;
         };
@@ -78,7 +79,7 @@ pub fn install(reader: &Rc<Reader>) {
             && let Err(reason) =
                 crate::launch::open_publication(&shared, std::path::Path::new(path))
         {
-            shared.toast(&reason);
+            shared.toast_in(&window, &reason);
         }
     });
 }

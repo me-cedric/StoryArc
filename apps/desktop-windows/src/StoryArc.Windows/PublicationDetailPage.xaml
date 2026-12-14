@@ -34,13 +34,7 @@
                         <TextBlock x:Name="CreditsText" Style="{ThemeResource BodyTextBlockStyle}" TextWrapping="Wrap" />
                         <StackPanel Orientation="Horizontal" Spacing="8">
                             <Button x:Name="PrimaryButton" Style="{ThemeResource AccentButtonStyle}" Click="OnPrimary" AutomationProperties.AutomationId="DetailPrimary" />
-                            <DropDownButton x:Name="MoreButton" AutomationProperties.AutomationId="DetailMore">
-                                <DropDownButton.Flyout>
-                                    <MenuFlyout>
-                                        <MenuFlyoutItem x:Name="ShowInFolderItem" Click="OnShowInFolder" />
-                                    </MenuFlyout>
-                                </DropDownButton.Flyout>
-                            </DropDownButton>
+                            <Button x:Name="ShowInFolderItem" Click="OnShowInFolder" AutomationProperties.AutomationId="DetailMore" />
                         </StackPanel>
                         <ProgressBar x:Name="Progress" Maximum="100" MaxWidth="320" HorizontalAlignment="Left" />
                     </StackPanel>

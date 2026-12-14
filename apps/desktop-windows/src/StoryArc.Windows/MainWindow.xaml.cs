@@ -390,7 +390,7 @@ public sealed partial class MainWindow : Window
             Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(button, $"{status.Source.Name}, {state}");
             if (status.Availability != FolderAvailability.Available)
             {
-                button.Foreground = (Microsoft.UI.Xaml.Media.Brush)Application.Current.Resources["TextFillColorTertiaryBrush"];
+                button.Foreground = (Microsoft.UI.Xaml.Media.Brush)Application.Current.Resources["TextFillColorSecondaryBrush"];
             }
 
             var captured = status;
@@ -409,7 +409,22 @@ public sealed partial class MainWindow : Window
             };
             var menu = new MenuFlyout();
             var remove = new MenuFlyoutItem { Text = Strings.Get("source_remove", "Remove") };
-            remove.Click += (sender, args) => library.RemoveFolder(captured.Source.Id);
+            remove.Click += async (sender, args) =>
+            {
+                var dialog = new ContentDialog
+                {
+                    XamlRoot = Root.XamlRoot,
+                    Title = string.Format(CultureInfo.CurrentCulture, Strings.Get("sources_remove_title___"), captured.Source.Name),
+                    Content = new TextBlock { Text = Strings.Get("sources_remove_footer"), TextWrapping = TextWrapping.Wrap },
+                    PrimaryButtonText = Strings.Get("sources_remove"),
+                    CloseButtonText = Strings.Get("shelves_cancel"),
+                    DefaultButton = ContentDialogButton.Close,
+                };
+                if (await dialog.ShowAsync() == ContentDialogResult.Primary)
+                {
+                    library.RemoveFolder(captured.Source.Id);
+                }
+            };
             menu.Items.Add(remove);
             button.ContextFlyout = menu;
             buttons.Add(button);

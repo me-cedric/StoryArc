@@ -477,7 +477,7 @@ impl EpubReader {
             part,
         };
         if let Err(reason) = player.read_aloud(book) {
-            shared.toast(&reason);
+            shared.toast_in(&self.window, &reason);
         }
     }
 
@@ -746,8 +746,7 @@ pub fn open(shared: &Shared, path: &Path, notice: Option<String>) -> Result<(), 
             "desktop.w4.player.readAloud",
             "Read aloud",
         ))]);
-        header.pack_end(&read);
-        let _ = reader.read_button.set(read);
+        let _ = reader.read_button.set(read.clone());
         let show = gtk::Button::builder()
             .icon_name("audio-headphones-symbolic")
             .tooltip_text(tr("player.open", "Open the player"))
@@ -763,8 +762,21 @@ pub fn open(shared: &Shared, path: &Path, notice: Option<String>) -> Result<(), 
                 crate::player_window::present(&shared);
             }
         });
-        header.pack_end(&show);
-        let _ = reader.player_button.set(show);
+        let _ = reader.player_button.set(show.clone());
+        // Below 600sp the two voice buttons give way to one overflow menu. The theme
+        // button stays: it anchors its own popover.
+        let secondary = gtk::Box::new(gtk::Orientation::Horizontal, 0);
+        secondary.append(&show);
+        secondary.append(&read);
+        header.pack_end(&secondary);
+        let more = overflow_menu(&read, &show);
+        header.pack_end(&more);
+        let narrow = adw::Breakpoint::new(
+            adw::BreakpointCondition::parse("max-width: 600sp").expect("valid condition"),
+        );
+        narrow.add_setter(&secondary, "visible", Some(&false.to_value()));
+        narrow.add_setter(&more, "visible", Some(&true.to_value()));
+        window.add_breakpoint(narrow);
         let weak = Rc::downgrade(&reader);
         let player = shared.player();
         player.connect(move |showing| {
@@ -815,6 +827,43 @@ pub fn open(shared: &Shared, path: &Path, notice: Option<String>) -> Result<(), 
     window.present();
     crate::launch::record_recent(path);
     Ok(())
+}
+
+/// The overflow menu of a narrow header: one flat row for each hidden voice button, each
+/// row clicking the button it stands for. The player row follows its button's visibility.
+fn overflow_menu(read: &gtk::Button, show: &gtk::Button) -> gtk::MenuButton {
+    let popover = gtk::Popover::new();
+    let rows = gtk::Box::new(gtk::Orientation::Vertical, 0);
+    for button in [read, show] {
+        let row = gtk::Button::builder().css_classes(["flat"]).build();
+        button
+            .bind_property("tooltip-text", &row, "label")
+            .sync_create()
+            .build();
+        if button == show {
+            button
+                .bind_property("visible", &row, "visible")
+                .sync_create()
+                .build();
+        }
+        let target = button.clone();
+        let menu = popover.clone();
+        row.connect_clicked(move |_| {
+            menu.popdown();
+            target.emit_clicked();
+        });
+        rows.append(&row);
+    }
+    popover.set_child(Some(&rows));
+    let label = tr("desktop.w4.epub.moreActions", "More actions");
+    let more = gtk::MenuButton::builder()
+        .icon_name("view-more-symbolic")
+        .tooltip_text(&label)
+        .popover(&popover)
+        .visible(false)
+        .build();
+    more.update_property(&[gtk::accessible::Property::Label(&label)]);
+    more
 }
 
 /// Right, Page Down and Space go on; Left and Page Up go back. The web view takes the

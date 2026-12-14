@@ -6,7 +6,7 @@
 use std::rc::Rc;
 
 use adw::prelude::*;
-use gtk::glib;
+use gtk::{gio, glib};
 use storyarc_core::domain::Timestamp;
 
 use crate::app::Shared;
@@ -14,6 +14,7 @@ use crate::library_cells;
 use crate::library_menus;
 use crate::library_views::{self, Item};
 use crate::library_window::{LibraryUi, add};
+use crate::menus;
 use crate::session;
 use crate::strings::tr;
 
@@ -27,6 +28,36 @@ pub(crate) struct ContentBars {
     pub(crate) mark_read: gtk::Button,
     pub(crate) filter: gtk::MenuButton,
     pub(crate) sort: gtk::MenuButton,
+    pub(crate) filter_text: gtk::Label,
+    pub(crate) sort_text: gtk::Label,
+    /// Shown only while the split view is collapsed: the way back to the sidebar.
+    pub(crate) back: gtk::Button,
+    /// Shown only while collapsed, when the sidebar's own menu is out of reach.
+    pub(crate) menu: gtk::MenuButton,
+    /// The icons that replace the Filter and Sort words in the narrow layout.
+    pub(crate) narrow_icons: [gtk::Image; 2],
+}
+
+/// A menu button that shows words, or only its icon while `icon` is visible; the words
+/// stay in the accessible name either way.
+fn text_menu_button(
+    text: &str,
+    icon_name: &str,
+    menu: &impl IsA<gio::MenuModel>,
+) -> (gtk::MenuButton, gtk::Label, gtk::Image) {
+    let label = gtk::Label::new(Some(text));
+    let icon = gtk::Image::from_icon_name(icon_name);
+    icon.set_visible(false);
+    let row = gtk::Box::new(gtk::Orientation::Horizontal, 6);
+    row.append(&icon);
+    row.append(&label);
+    let button = gtk::MenuButton::builder()
+        .child(&row)
+        .menu_model(menu)
+        .tooltip_text(text)
+        .build();
+    button.update_property(&[gtk::accessible::Property::Label(text)]);
+    (button, label, icon)
 }
 
 impl ContentBars {
@@ -42,14 +73,18 @@ impl ContentBars {
             "library.view",
             "View",
         ))]);
-        let filter = gtk::MenuButton::builder()
-            .label(tr("library.filter", "Filter"))
-            .menu_model(&library_menus::filter_menu(&[]))
-            .build();
-        let sort = gtk::MenuButton::builder()
-            .label(library_menus::sort_label(Default::default()))
-            .menu_model(&library_menus::sort_menu())
-            .build();
+        let filter_words = tr("library.filter", "Filter");
+        let (filter, filter_text, filter_icon) = text_menu_button(
+            &filter_words,
+            "view-list-bullet-symbolic",
+            &library_menus::filter_menu(&[]),
+        );
+        let sort_words = library_menus::sort_label(Default::default());
+        let (sort, sort_text, sort_icon) = text_menu_button(
+            &sort_words,
+            "view-sort-descending-symbolic",
+            &library_menus::sort_menu(),
+        );
         let select = gtk::Button::builder()
             .icon_name("selection-mode-symbolic")
             .tooltip_text(tr("library.select", "Select"))
@@ -59,9 +94,30 @@ impl ContentBars {
             "library.select",
             "Select",
         ))]);
+        let menu = gtk::MenuButton::builder()
+            .icon_name("open-menu-symbolic")
+            .tooltip_text(tr("menu.main", "Main menu"))
+            .menu_model(&menus::primary_menu())
+            .visible(false)
+            .build();
+        menu.update_property(&[gtk::accessible::Property::Label(&tr(
+            "menu.main",
+            "Main menu",
+        ))]);
+        let back = gtk::Button::builder()
+            .icon_name("go-previous-symbolic")
+            .tooltip_text(tr("desktop.w4.epub.back", "Back"))
+            .visible(false)
+            .build();
+        back.update_property(&[gtk::accessible::Property::Label(&tr(
+            "desktop.w4.epub.back",
+            "Back",
+        ))]);
+        header.pack_end(&menu);
         header.pack_end(&view);
         header.pack_end(&sort);
         header.pack_end(&filter);
+        header.pack_start(&back);
         header.pack_start(&select);
 
         let selection_title = adw::WindowTitle::new(&library_cells::selected_title(0), "");
@@ -94,6 +150,11 @@ impl ContentBars {
             mark_read,
             filter,
             sort,
+            filter_text,
+            sort_text,
+            back,
+            menu,
+            narrow_icons: [filter_icon, sort_icon],
         }
     }
 }
