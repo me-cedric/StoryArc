@@ -88,12 +88,18 @@ jobs:
       # none called iPhone 17 Pro, which every iOS script names; its iOS 27.1 runtime runs the
       # iPhone Duo only. So make the device when the image has none (2026-10-24).
       # The destination says `OS:latest`, so the device must sit on the newest iOS
-      # runtime. The image gained a 27.2 runtime that had no iPhone 17 Pro (2026-12-14).
+      # runtime. The image gained a 27.2 runtime that has no iPhone 17 Pro and refuses
+      # to create one, so rename its iPhone 17, which has the same screen (2026-12-15).
       - name: Make the iPhone 17 Pro simulator
         run: |
           rt=$(xcrun simctl list runtimes available -j | jq -r '[.runtimes[] | select(.platform == "iOS")] | sort_by(.version | split(".") | map(tonumber)) | last | .identifier')
-          xcrun simctl list devices available -j | jq -e --arg rt "$rt" '.devices[$rt][]? | select(.name == "iPhone 17 Pro")' > /dev/null \
-            || xcrun simctl create 'iPhone 17 Pro' com.apple.CoreSimulator.SimDeviceType.iPhone-17-Pro "$rt"
+          devs=$(xcrun simctl list devices available -j)
+          have=$(echo "$devs" | jq -r --arg rt "$rt" '.devices[$rt][]? | select(.name == "iPhone 17 Pro") | .udid' | head -1)
+          if [ -z "$have" ]; then
+            id=$(echo "$devs" | jq -r --arg rt "$rt" '.devices[$rt][]? | select(.name == "iPhone 17") | .udid' | head -1)
+            if [ -n "$id" ]; then xcrun simctl rename "$id" 'iPhone 17 Pro'
+            else xcrun simctl create 'iPhone 17 Pro' com.apple.CoreSimulator.SimDeviceType.iPhone-17-Pro "$rt"; fi
+          fi
 
       # Boot the simulator, and wait for the boot to finish, before `xcodebuild`
       # starts testing. `xcodebuild` boots it too, but it begins the run as soon as
@@ -170,12 +176,18 @@ jobs:
       # none called iPhone 17 Pro, which every iOS script names; its iOS 27.1 runtime runs the
       # iPhone Duo only. So make the device when the image has none (2026-10-24).
       # The destination says `OS:latest`, so the device must sit on the newest iOS
-      # runtime. The image gained a 27.2 runtime that had no iPhone 17 Pro (2026-12-14).
+      # runtime. The image gained a 27.2 runtime that has no iPhone 17 Pro and refuses
+      # to create one, so rename its iPhone 17, which has the same screen (2026-12-15).
       - name: Make the iPhone 17 Pro simulator
         run: |
           rt=$(xcrun simctl list runtimes available -j | jq -r '[.runtimes[] | select(.platform == "iOS")] | sort_by(.version | split(".") | map(tonumber)) | last | .identifier')
-          xcrun simctl list devices available -j | jq -e --arg rt "$rt" '.devices[$rt][]? | select(.name == "iPhone 17 Pro")' > /dev/null \
-            || xcrun simctl create 'iPhone 17 Pro' com.apple.CoreSimulator.SimDeviceType.iPhone-17-Pro "$rt"
+          devs=$(xcrun simctl list devices available -j)
+          have=$(echo "$devs" | jq -r --arg rt "$rt" '.devices[$rt][]? | select(.name == "iPhone 17 Pro") | .udid' | head -1)
+          if [ -z "$have" ]; then
+            id=$(echo "$devs" | jq -r --arg rt "$rt" '.devices[$rt][]? | select(.name == "iPhone 17") | .udid' | head -1)
+            if [ -n "$id" ]; then xcrun simctl rename "$id" 'iPhone 17 Pro'
+            else xcrun simctl create 'iPhone 17 Pro' com.apple.CoreSimulator.SimDeviceType.iPhone-17-Pro "$rt"; fi
+          fi
 
       # `build-for-testing` against the device the audit runs on, rather than a generic
       # build. It catches the same compile errors and it leaves behind the two things the
