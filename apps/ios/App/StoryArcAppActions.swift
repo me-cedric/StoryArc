@@ -238,6 +238,7 @@ extension StoryArcApp {
         let centre = PlayerCentre.shared
         guard centre.onRecord == nil else { return }
         let store = progress
+        let writes = OrderedWrites()
         centre.onRecord = { reached in
             guard reached.book.publication.format.isAudio, let store else { return }
             let record = ReadingProgress(
@@ -246,7 +247,9 @@ extension StoryArcApp {
                 isFinished: reached.isFinished,
                 updatedAt: Date()
             )
-            Task { try? await store.save(record) }
+            // One after the other: a jump and the pause that follows it are two writes, and
+            // two free tasks can land in the wrong order and leave the older place stored.
+            writes.enqueue { _ = try? await store.save(record) }
         }
     }
 
@@ -386,5 +389,19 @@ extension StoryArcApp {
                 settingsStore.save(new)
             }
         )
+    }
+}
+
+/// Runs each write after the one before it, so the last one asked for is the last one stored.
+@MainActor
+private final class OrderedWrites {
+    private var last: Task<Void, Never>?
+
+    func enqueue(_ write: @escaping @Sendable () async -> Void) {
+        let before = last
+        last = Task {
+            await before?.value
+            await write()
+        }
     }
 }

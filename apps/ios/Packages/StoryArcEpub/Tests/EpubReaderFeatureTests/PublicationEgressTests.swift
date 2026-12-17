@@ -223,6 +223,14 @@ struct PublicationEgressTests {
         // eight seconds is a margin of 2.5 and not padding.
         try await Task.sleep(for: .seconds(8))
 
+        // The control only claims that each vector can arrive, so it may wait for a slow
+        // runner: on 2026-12-17 the redirect missed the eight seconds on CI and nothing
+        // else did. ``denied`` keeps the fixed window, because it claims an absence.
+        if !deny {
+            let slow = beacons.values.filter { !$0.wasReached }
+            for beacon in slow { _ = try await arrived(at: beacon, within: .seconds(22)) }
+        }
+
         return Run(
             served: handler.served,
             reached: beacons.values.filter(\.wasReached).map(\.name).sorted()
