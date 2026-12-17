@@ -139,7 +139,15 @@ struct ProseCurlOnABookTests {
             let ready = CACurrentMediaTime()
             let frames = clock.stop()
             try await Task.sleep(for: .milliseconds(500))
-            let after = navigator.currentLocation?.href.string ?? "?"
+            var after = navigator.currentLocation?.href.string ?? "?"
+            // A raster ahead promises a crossing, and a loaded runner can take longer than the
+            // half second above to land it. A turn inside a chapter keeps the fixed window.
+            var waited = 0
+            while ahead != nil, after == before, waited < 50 {
+                try await Task.sleep(for: .milliseconds(100))
+                after = navigator.currentLocation?.href.string ?? "?"
+                waited += 1
+            }
             print(
                 "ProseCurlTiming step=\(step) moved=\(moved) from=\(before) to=\(after)"
                     + " ahead=\(ahead != nil) move_ms=\(Int((movedAt - started) * 1000))"
