@@ -12,16 +12,6 @@ only. Play shows the first two groups; the GitHub release shows all three.
 
 ### en-US
 
-### de-DE
-
-### es-ES
-
-### fr-FR
-
-## 0.2.3
-
-### en-US
-
 #### Phones and tablets
 
 - An imported library names each conflict by title, and you can keep the other position.
