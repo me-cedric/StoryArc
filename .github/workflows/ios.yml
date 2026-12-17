@@ -92,14 +92,15 @@ jobs:
       # to create one, so rename its iPhone 17, which has the same screen (2026-12-15).
       - name: Make the iPhone 17 Pro simulator
         run: |
-          rt=$(xcrun simctl list runtimes available -j | jq -r '[.runtimes[] | select(.platform == "iOS")] | sort_by(.version | split(".") | map(tonumber)) | last | .identifier')
-          devs=$(xcrun simctl list devices available -j)
-          have=$(echo "$devs" | jq -r --arg rt "$rt" '.devices[$rt][]? | select(.name == "iPhone 17 Pro") | .udid' | head -1)
-          if [ -z "$have" ]; then
-            id=$(echo "$devs" | jq -r --arg rt "$rt" '.devices[$rt][]? | select(.name == "iPhone 17") | .udid' | head -1)
-            if [ -n "$id" ]; then xcrun simctl rename "$id" 'iPhone 17 Pro'
-            else xcrun simctl create 'iPhone 17 Pro' com.apple.CoreSimulator.SimDeviceType.iPhone-17-Pro "$rt"; fi
-          fi
+          # Newest runtime among the devices named iPhone 17 or iPhone 17 Pro; a runtime
+          # can ship under a variant identifier, so read its version, not its name.
+          pick=$(jq -r -n --slurpfile r <(xcrun simctl list runtimes available -j) --slurpfile d <(xcrun simctl list devices available -j) '
+            ($r[0].runtimes | map({key: .identifier, value: .version}) | from_entries) as $v
+            | [$d[0].devices | to_entries[] | select($v[.key] != null) | .key as $k | .value[]
+               | select(.name == "iPhone 17" or .name == "iPhone 17 Pro") | {udid, name, ver: ($v[$k] | split(".") | map(tonumber))}]
+            | sort_by(.ver) | last | "\(.name)|\(.udid)"')
+          echo "picked: $pick"
+          [ "${pick%%|*}" = "iPhone 17" ] && xcrun simctl rename "${pick##*|}" 'iPhone 17 Pro' || true
 
       # Boot the simulator, and wait for the boot to finish, before `xcodebuild`
       # starts testing. `xcodebuild` boots it too, but it begins the run as soon as
@@ -180,14 +181,15 @@ jobs:
       # to create one, so rename its iPhone 17, which has the same screen (2026-12-15).
       - name: Make the iPhone 17 Pro simulator
         run: |
-          rt=$(xcrun simctl list runtimes available -j | jq -r '[.runtimes[] | select(.platform == "iOS")] | sort_by(.version | split(".") | map(tonumber)) | last | .identifier')
-          devs=$(xcrun simctl list devices available -j)
-          have=$(echo "$devs" | jq -r --arg rt "$rt" '.devices[$rt][]? | select(.name == "iPhone 17 Pro") | .udid' | head -1)
-          if [ -z "$have" ]; then
-            id=$(echo "$devs" | jq -r --arg rt "$rt" '.devices[$rt][]? | select(.name == "iPhone 17") | .udid' | head -1)
-            if [ -n "$id" ]; then xcrun simctl rename "$id" 'iPhone 17 Pro'
-            else xcrun simctl create 'iPhone 17 Pro' com.apple.CoreSimulator.SimDeviceType.iPhone-17-Pro "$rt"; fi
-          fi
+          # Newest runtime among the devices named iPhone 17 or iPhone 17 Pro; a runtime
+          # can ship under a variant identifier, so read its version, not its name.
+          pick=$(jq -r -n --slurpfile r <(xcrun simctl list runtimes available -j) --slurpfile d <(xcrun simctl list devices available -j) '
+            ($r[0].runtimes | map({key: .identifier, value: .version}) | from_entries) as $v
+            | [$d[0].devices | to_entries[] | select($v[.key] != null) | .key as $k | .value[]
+               | select(.name == "iPhone 17" or .name == "iPhone 17 Pro") | {udid, name, ver: ($v[$k] | split(".") | map(tonumber))}]
+            | sort_by(.ver) | last | "\(.name)|\(.udid)"')
+          echo "picked: $pick"
+          [ "${pick%%|*}" = "iPhone 17" ] && xcrun simctl rename "${pick##*|}" 'iPhone 17 Pro' || true
 
       # `build-for-testing` against the device the audit runs on, rather than a generic
       # build. It catches the same compile errors and it leaves behind the two things the
