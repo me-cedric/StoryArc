@@ -247,9 +247,7 @@ extension XCTestCase {
     func hold(_ seconds: TimeInterval) {
         let settled = XCTestExpectation(description: "waited \(seconds)s")
         DispatchQueue.main.asyncAfter(deadline: .now() + seconds) { settled.fulfill() }
-        // XCTWaiter returns a result where `wait(for:)` records a failure: a delay that a
-        // loaded runner stretched is not a defect in what the test asserts.
-        _ = XCTWaiter().wait(for: [settled], timeout: seconds + 10)
+        _ = XCTWaiter().wait(for: [settled], timeout: seconds + 10) // no failure when a loaded runner is slow
     }
 
     /// Home → Settings, asserting it arrived.
