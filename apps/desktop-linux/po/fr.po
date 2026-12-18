@@ -2071,6 +2071,9 @@ msgstr "Jours d’affilée · %d"
 msgid "privacy.stats.time %s"
 msgstr "Temps de lecture · %s"
 
+msgid "readaloud.narration.start"
+msgstr "Écouter la narration"
+
 msgid "readaloud.next"
 msgstr "Phrase suivante"
 
@@ -2088,6 +2091,9 @@ msgstr "Lecture à voix haute"
 
 msgid "readaloud.stop"
 msgstr "Arrêter la lecture à voix haute"
+
+msgid "readaloud.synthetic.start"
+msgstr "Lire avec la voix de synthèse"
 
 msgid "reader.adjust"
 msgstr "Réglages de l’image"

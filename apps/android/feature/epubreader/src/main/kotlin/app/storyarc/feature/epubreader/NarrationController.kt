@@ -62,7 +62,7 @@ internal class NarrationController(
 
     /** The reading order by container path, which is what a passage's resource names. */
     private val links: Map<String, Link> =
-        publication.readingOrder.associateBy { it.href.toString().trimStart('/') }
+        publication.readingOrder.associateBy { path(it.href.toString()) }
 
     private var player: MediaPlayer? = null
     private var playing: File? = null
@@ -108,7 +108,7 @@ internal class NarrationController(
         becomingNoisy.register(context)
         volume.goOn()
         index = track.start(
-            resource = from?.href?.toString()?.trimStart('/'),
+            resource = from?.href?.toString()?.let(::path),
             fragment = from?.locations?.fragments?.firstOrNull(),
         )
         _session.value = _session.value.started()
@@ -141,7 +141,7 @@ internal class NarrationController(
         // The first narrated resource at or after the one chosen: a chapter with no overlay of
         // its own has nothing to play, and the next one that has is where the listener goes.
         val target = (resourceIndex until order.size).firstNotNullOfOrNull { i ->
-            track.first(order[i].href.toString().trimStart('/'))
+            track.first(path(order[i].href.toString()))
         } ?: return
         volume.goOn()
         _session.value = _session.value.started()
@@ -310,6 +310,9 @@ internal class NarrationController(
         val at = inResource.indexOf(clip)
         return if (inResource.isEmpty() || at < 0) 0.0 else at.toDouble() / inResource.size
     }
+
+    /** A reading-order href as a container path: no leading slash, no percent-encoding. */
+    private fun path(href: String): String = android.net.Uri.decode(href.trimStart('/'))
 
     private companion object {
         const val MILLIS = 1000.0

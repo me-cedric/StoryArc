@@ -264,11 +264,7 @@ class EpubReaderActivity : FragmentActivity(), EpubNavigatorFragment.Listener {
      * outlives this screen.
      */
     private var speakable: Publication? = null
-
-    /** The publication's own narration, when it carries media overlays. See [openNarration]. */
-    private var narration: Narration? = null
-
-    /** Whether read aloud has narration to offer first, with the synthetic voice beside it. */
+    private var narration: Narration? = null // see [openNarration]
     internal val hasNarration = MutableStateFlow(false)
 
     /** Whether the device is held like a book (D4). `EpubReaderContent` keeps it current. */
@@ -614,7 +610,6 @@ class EpubReaderActivity : FragmentActivity(), EpubNavigatorFragment.Listener {
 
         narration = openNarration(applicationContext, requireNotNull(intent.getStringExtra(EXTRA_LOCATION)))
         hasNarration.value = narration != null
-        // Narration needs no extractable text: the recording is the content.
         canReadAloud.value = narration != null || SpokenSentences.isSpeakable(publication)
         if (!canReadAloud.value) return
         speakable = publication
@@ -674,18 +669,9 @@ class EpubReaderActivity : FragmentActivity(), EpubNavigatorFragment.Listener {
             series = intent.getStringExtra(EXTRA_SERIES),
             author = publication.metadata.authors.firstOrNull()?.name,
         )
-        val recorded = narration
-        // Narration is the default where it exists, and the synthetic voice stays one row away.
-        if (recorded != null && !synthetic) {
-            ReadAloudHost.beginNarration(
-                context = applicationContext,
-                book = book,
-                publication = publication,
-                narration = recorded,
-                position = model.spokenPosition(),
-                from = navigator?.currentLocator?.value,
-                drawnBy = drawing,
-            )
+        // Narration is the default where it exists; the synthetic voice is one row away.
+        narration?.takeUnless { synthetic }?.let {
+            ReadAloudHost.beginNarration(applicationContext, book, publication, it, model.spokenPosition(), navigator?.currentLocator?.value, drawing)
             return
         }
         ReadAloudHost.begin(

@@ -2071,6 +2071,9 @@ msgstr "Tage in Folge · %d"
 msgid "privacy.stats.time %s"
 msgstr "Lesezeit · %s"
 
+msgid "readaloud.narration.start"
+msgstr "Erzählung anhören"
+
 msgid "readaloud.next"
 msgstr "Nächster Satz"
 
@@ -2088,6 +2091,9 @@ msgstr "Vorlesen"
 
 msgid "readaloud.stop"
 msgstr "Vorlesen beenden"
+
+msgid "readaloud.synthetic.start"
+msgstr "Mit der synthetischen Stimme vorlesen"
 
 msgid "reader.adjust"
 msgstr "Bildanpassungen"

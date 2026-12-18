@@ -2071,6 +2071,9 @@ msgstr "Days in a row · %d"
 msgid "privacy.stats.time %s"
 msgstr "Time read · %s"
 
+msgid "readaloud.narration.start"
+msgstr "Listen to the narration"
+
 msgid "readaloud.next"
 msgstr "Next sentence"
 
@@ -2088,6 +2091,9 @@ msgstr "Read aloud"
 
 msgid "readaloud.stop"
 msgstr "Stop reading aloud"
+
+msgid "readaloud.synthetic.start"
+msgstr "Read with the synthetic voice"
 
 msgid "reader.adjust"
 msgstr "Image adjustments"

@@ -2590,6 +2590,10 @@
     <value>Lesezeit · {0}</value>
     <comment>privacy.stats.time %@</comment>
   </data>
+  <data name="readaloud_narration_start" xml:space="preserve">
+    <value>Erzählung anhören</value>
+    <comment>readaloud.narration.start</comment>
+  </data>
   <data name="readaloud_next" xml:space="preserve">
     <value>Nächster Satz</value>
     <comment>readaloud.next</comment>
@@ -2613,6 +2617,10 @@
   <data name="readaloud_stop" xml:space="preserve">
     <value>Vorlesen beenden</value>
     <comment>readaloud.stop</comment>
+  </data>
+  <data name="readaloud_synthetic_start" xml:space="preserve">
+    <value>Mit der synthetischen Stimme vorlesen</value>
+    <comment>readaloud.synthetic.start</comment>
   </data>
   <data name="reader_adjust" xml:space="preserve">
     <value>Bildanpassungen</value>
