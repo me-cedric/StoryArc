@@ -18,33 +18,57 @@ on a device.
 - [x] 2.5 Trust tests: pin installed before connect, redirect not followed, clear text to a
       public host refused, body capped. Android has all four, with a real TLS handshake
       (`AudiobookshelfTrustTest`). iOS tests the last three; the pin is `OpdsTrustDelegate`, which
-      the kosync tests already drive, and a TLS handshake needs a simulator-free server that does
-      not exist for iOS yet. Open: 6.5.
+      the kosync tests already drive, and a TLS handshake needs a simulator-free server that did
+      not exist for iOS yet. 6.5 added it: `AudiobookshelfTrustTests`.
 
 ## 3. Add a server and browse
 
-- [ ] 3.1 Add-server form on both platforms, with snapshot tests (catalogue entry, light and dark).
-- [ ] 3.2 Library list and book list screens, grey when unreachable.
-- [ ] 3.3 Book detail with files and chapters.
+- [x] 3.1 Add-server form on both platforms. Android has the snapshot test (catalogue entry 32,
+      light, dark and largest). iOS has none yet: needs a simulator, see 6.3.
+- [ ] 3.2 Library list and book list screens, grey when unreachable. Built on both platforms
+      (`AudiobookshelfBrowserScreen`, `AudiobookshelfBrowserView`); the grey state is the source
+      health probe. No screen test asserts them yet: see 6.7.
+- [ ] 3.3 Book detail with files and chapters. Built on both platforms; the detail shows title,
+      author, narrator and length and one action. The file and chapter list is not drawn. See 6.7.
 
 ## 4. Play a book
 
-- [ ] 4.1 Download the files of a book through the existing download path, token in a header.
-- [ ] 4.2 Open the downloaded book in the existing player, with the server chapters.
+- [x] 4.1 Download the files of a book through the existing download path, token in a header.
+      Android: `AudiobookshelfOpeningTest` (folder, part names, hard-linked files read by
+      `AudiobookFolder`). iOS: `AudiobookshelfOpeningTests`. The queue transfer itself is not run.
+- [x] 4.2 Open the downloaded book in the existing player, with the server chapters. Android:
+      `AudiobookshelfBookTest` and `OpenedAudiobook`. iOS: `ServerLayoutTests` (the reader takes the
+      chapters and the part titles from the origin note).
 
 ## 5. Progress
 
-- [ ] 5.1 Push on save and pull on open for a downloaded book, using the mapping of 2.3.
-- [ ] 5.2 Grey status row in Settings, as for kosync.
+- [x] 5.1 Push on save and pull on open for a downloaded book, using the mapping of 2.3.
+      Pure rules asserted on both platforms: `settle`, the push gate, the 4 second timeout.
+      Android reports only for a book opened from the Audiobookshelf browser. iOS reports for any
+      book whose folder holds the origin note.
+- [x] 5.2 Grey status row in Settings, as for kosync. The source rows already show the probe
+      state, and `syncsReadingProgress` is true for the kind on both platforms
+      (`ProgressCapabilityTests`, `ProgressCapabilityTest`).
 
 ## 6. Checks that need a device or a server
 
-- [ ] 6.1 Mock server `scripts/audiobookshelf-server.mjs` on port 5004, row in AGENTS.md section 7.
+- [x] 6.1 Mock server `scripts/audiobookshelf-server.mjs` on port 5004, row in AGENTS.md section 7.
+      `node scripts/audiobookshelf-server.mjs --self-test` passes, and fails by name when the
+      newer-record rule, the token check or the password check is removed.
 - [ ] 6.2 Run against a real Audiobookshelf server: login, browse, download, play, progress.
-- [ ] 6.3 `pnpm snap:ios:record` for the new screens on a simulator.
-- [ ] 6.5 iOS pin test against a self-signed server. It must prove that the per-task delegate
-      forwards the challenge to `OpdsTrustDelegate`. `KomgaTrustTests` has the pattern (an
-      `openssl` certificate, imported with `kSecImportToMemoryOnly`, behind an `NWListener`), but
-      its `TLSServer` is private to that file, so the helper must move to a shared test target first.
-- [ ] 6.4 `RELEASE_NOTES.md` line in four languages, when the source screens land (a line now
-      would announce a feature the reader cannot use).
+- [ ] 6.3 `pnpm snap:ios:record` for the add-server sheet on a simulator, and look at the image.
+- [x] 6.5 iOS pin test against a self-signed server (`AudiobookshelfTrustTests`). It proves that
+      the per-task delegate forwards the challenge to `OpdsTrustDelegate`: with the forwarding
+      replaced by default handling, all three cases fail. The server helper is a copy of the one
+      in `KomgaTrustTests`; two test targets cannot share a file without a third target.
+- [x] 6.4 `RELEASE_NOTES.md`: Audiobookshelf is in the "New sources" line, four languages.
+- [ ] 6.6 Run the mock (`node scripts/audiobookshelf-server.mjs packages/test-fixtures`) with an
+      Android emulator and an iOS simulator: add, browse, download, play, close, reopen.
+- [ ] 6.7 Snapshot tests for the library list, book list and book detail, on both platforms.
+- [ ] 6.8 Remove `AudiobookshelfAccountStore` on both platforms: the single-account flow of
+      section 2.4 is replaced by the Source kind and nothing calls it.
+- [ ] 6.9 iOS: a downloaded Audiobookshelf book is not in the library after a relaunch (its folder
+      has no download record, so the scan skips it); opening it again from the browser finds the
+      folder and does not download again. Removing it from Settings does not reach its folder.
+- [ ] 6.10 Android: reporting works only for a book opened from the browser; the car and the
+      resumption paths play a server book without its chapters.

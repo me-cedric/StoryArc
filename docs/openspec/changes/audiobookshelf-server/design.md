@@ -57,7 +57,29 @@ read on 2026-12-18. Fixtures are recorded JSON of those documented answers.
 - Android: new module `core:audiobookshelf` (depends on `core:model`, `core:catalogue`,
   `core:persistence`). Token in `SourceSecretStore`.
 
+## Build decisions
+
+- A server is a `Source` of kind `audiobookshelfServer`. The sign-in token is stored in the
+  catalogue's bearer format, so the download queue reads it back. The display name is
+  `user · host`. The single-account store of section 2.4 is not used by this flow.
+- Each audio file is one download in the existing queue, id
+  `audiobookshelf:<source>:<item>:<ino>`. The files are then gathered into a folder of the book's
+  own: hard links on Android (the folder reader does not follow symbolic links), with a copy when a
+  link fails. The player reads that folder as one audiobook. On iOS the part downloads are removed
+  after linking, so the library scan does not list each part as a book.
+- The folder holds a note, `storyarc-audiobookshelf.json`: source, item, the seconds of each part,
+  the server chapters and a title for each file. It is the only link from the folder to the
+  server, and it goes when the folder goes. The reader of the folder takes chapters and titles
+  from it; the format layer knows the file and two fields, nothing of the server.
+- Part rule. A book of one file with chapters plays as its chapters: the parts are the chapters.
+  A book of several files plays as files, each named by the chapter that starts in it, else by its
+  file name. The position on the wire is seconds from the start of the book either way.
+- Pull on open, at most 4 seconds. A start position never goes over a server position: a book
+  opened with no local record and no server answer may not push in that session. Push on each
+  saved listening position. Android keeps the map from book to account in memory, filled when the
+  book is opened from the browser. iOS reads the note in the folder, so any route works.
+
 ## Mock server
 
 `scripts/audiobookshelf-server.mjs` on port 5004, for the device checks. Row added to
-AGENTS.md section 7. Not built in this pass.
+AGENTS.md section 7. Built: see tasks 6.1.
