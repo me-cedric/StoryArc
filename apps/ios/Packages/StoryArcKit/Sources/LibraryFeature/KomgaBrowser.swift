@@ -101,8 +101,6 @@ public struct KomgaBrowserView: View {
             guard libraries.isEmpty, failure == nil else { return }
             do {
                 libraries = try await client.libraries()
-                // Reaching the server is the "next successful connection" a held write waits for.
-                await KomgaSync.flush(source.id.uuidString, to: address, in: store, progress: progress)
             } catch {
                 failure = KomgaMessage.of(error, source: source.displayName)
             }

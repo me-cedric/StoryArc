@@ -135,6 +135,11 @@ public enum KomgaSync {
             // A record still owed is written as it stands and stamped once the server took it.
             let stillOwed = owing.contains(record.identity.stableID)
             try? await progress.save(stillOwed ? record : KomgaExchange.settled(record))
+            // The server's position was kept, so an older held page is stale: sending it would
+            // move the server back, and the stamp above would hide that.
+            if !stillOwed, let origin = origins[record.identity.stableID] {
+                store.drop(KomgaUnsent(origin: origin).key)
+            }
         }
         for record in pull.toPush {
             guard let origin = origins[record.identity.stableID],
