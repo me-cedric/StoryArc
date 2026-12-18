@@ -38,7 +38,7 @@ them. This page is the record to resume from. The integration branch is
 | 3 | `webdav-source` | WebDAV as a source kind | built, device checks open |
 | 3 | `opds-page-streaming` | Read a comic from an OPDS-PSE catalogue with no full download | built, device checks open |
 | 4 | `komga-server` | Komga as a first-class source | built, device checks open |
-| 4 | `audiobookshelf-server` | Audiobookshelf as a source | part built, completion running |
+| 4 | `audiobookshelf-server` | Audiobookshelf as a source | built, device checks open |
 | 4 | `epub-media-overlays` | Text highlighted in step with narration | built, device checks open |
 | 5 | `story-so-far` | On-device recap after a long gap (iOS Foundation Models) | built, device checks open |
 | 5 | `panel-by-panel-view` | On-device panel detection in the comic reader | built, device checks open |
