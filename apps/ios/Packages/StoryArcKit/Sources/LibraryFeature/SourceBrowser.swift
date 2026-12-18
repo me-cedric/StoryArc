@@ -75,6 +75,14 @@ public struct SourceBrowser: View {
                 model: model,
                 onOpen: onOpen
             )
+        } else if let page = WebDavPage(source: source, credentials: credentials) {
+            WebDavBrowserView(
+                title: page.title,
+                address: page.address,
+                sourceID: source.id,
+                pins: pins,
+                onOpen: onOpen
+            )
         } else if let page = SmbPage(source: source, credentials: credentials) {
             SmbBrowserView(
                 title: page.title,

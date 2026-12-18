@@ -124,3 +124,23 @@ final class DavFolderStub: URLProtocol {
 
     override func stopLoading() {}
 }
+
+/// What the folder browser draws: folders first, then publications, and nothing else.
+struct WebDavBrowsingTests {
+    @Test func foldersComeFirstAndOnlyPublicationsAreFiles() throws {
+        let address = try #require(WebDavAddress.parse("https://nas.example.com/dav"))
+        let id = UUID()
+        let entries = [
+            WebDavEntry(name: "Issue 10.cbz", path: "/dav/Issue 10.cbz", isDirectory: false, length: 5),
+            WebDavEntry(name: "Notes.txt", path: "/dav/Notes.txt", isDirectory: false, length: 1),
+            WebDavEntry(name: "Batman", path: "/dav/Batman", isDirectory: true, length: 0),
+            WebDavEntry(name: "Issue 2.cbz", path: "/dav/Issue 2.cbz", isDirectory: false, length: 7),
+        ]
+        let rows = WebDavBrowsing.rows(entries, source: id, address: address, folder: "/dav")
+        #expect(rows.map(\.id) == ["/dav/Batman", "/dav/Issue 2.cbz", "/dav/Issue 10.cbz"])
+        guard case let .publication(_, publication, url) = rows[1] else { Issue.record("not a publication"); return }
+        #expect(url.absoluteString == "https://nas.example.com/dav/Issue%202.cbz")
+        #expect(publication.identity.normalizedPath == url.absoluteString)
+        #expect(publication.sourceID == id)
+    }
+}

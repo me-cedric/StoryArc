@@ -24,7 +24,7 @@ watched it work on a device or against a real WebDAV server.
 - [x] 2.4 `WebDavSource.swift` and the dispatch in the library read, the health probe and the continuation.
 - [x] 2.5 `WebDavConnection` and `WebDavSheet`, four-language strings, and the routes from `SmbSheet`, `AddingSources` and `SourceReconnectSheet`. `WebDavConnectionTests` asserts the connection.
 - [ ] 2.5b Snapshot of `WebDavSheet` in light and dark. Needs a simulator to record.
-- [ ] 2.6 A WebDAV folder browser view.
+- [x] 2.6 `WebDavBrowserView`, reached from `SourceBrowser` for a WebDAV source; `WebDavBrowsingTests` asserts the rows. Not the SMB view: that one is welded to `SmbClient`, `SmbLocator` and the SMB fetch and offer flow. A PDF is taken from its library page, as every `https` row is.
 - [ ] 2.7 Simulator check against `scripts/webdav-server.mjs`.
 
 ## 3. Fixture and release notes

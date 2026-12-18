@@ -129,7 +129,8 @@ public final class WebDavConnection {
         }
     }
 
-    private static func describe(_ error: WebDavError) -> String {
+    /// The sentence for a refusal. The folder browser says the same ones.
+    static func describe(_ error: WebDavError) -> String {
         let key: String.LocalizationValue = switch error {
         case .unreachable, .untrusted: "webdav.error.hostUnreachable"
         case .unauthorized: "webdav.error.authentication"
