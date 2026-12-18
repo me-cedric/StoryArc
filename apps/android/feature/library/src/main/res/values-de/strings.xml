@@ -544,4 +544,23 @@
     <string name="komga_read_lists">Leselisten</string>
     <string name="komga_collections">Sammlungen</string>
     <string name="komga_lists_unsupported">Dieser Server kann sie nicht auflisten.</string>
+    <string name="source_kind_audiobookshelf_title">Audiobookshelf-Server</string>
+    <string name="source_kind_audiobookshelf_explanation">Hörbücher und synchronisierter Fortschritt</string>
+    <string name="audiobookshelf_title">Audiobookshelf-Server</string>
+    <string name="audiobookshelf_address_prompt">audiobookshelf.example.com</string>
+    <string name="audiobookshelf_address_hint">Die Adresse des Servers.</string>
+    <string name="audiobookshelf_user_label">Benutzername</string>
+    <string name="audiobookshelf_password_label">Passwort</string>
+    <string name="audiobookshelf_password_hint">Es wird einmal zur Anmeldung verwendet und nicht gespeichert. Das Anmelde-Token liegt im sicheren Speicher dieses Geräts.</string>
+    <string name="audiobookshelf_error_address">Gib eine Adresse an, die mit https beginnt. http funktioniert nur im eigenen Netzwerk.</string>
+    <string name="audiobookshelf_error_rejected">Audiobookshelf hat diesen Benutzernamen oder dieses Passwort abgelehnt.</string>
+    <string name="audiobookshelf_error_not_abs">Diese Adresse hat geantwortet, aber nicht wie ein Audiobookshelf-Server.</string>
+    <string name="audiobookshelf_error_secret_not_stored">Dieses Gerät hat die Anmeldung nicht gespeichert, daher wurde der Server nicht hinzugefügt. Es wurde nichts halb gespeichert.</string>
+    <string name="audiobookshelf_no_libraries">Dieser Server hat keine Hörbuch-Bibliotheken.</string>
+    <string name="audiobookshelf_narrated_by">Gesprochen von %1$s</string>
+    <string name="audiobookshelf_listen">Laden und anhören</string>
+    <string name="audiobookshelf_downloading">Wird geladen …</string>
+    <string name="audiobookshelf_chapters">Kapitel</string>
+    <string name="audiobookshelf_chapter">Kapitel</string>
+    <string name="audiobookshelf_files">Dateien</string>
 </resources>

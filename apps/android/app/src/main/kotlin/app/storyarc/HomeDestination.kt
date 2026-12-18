@@ -292,6 +292,7 @@ internal fun HomeDestination(host: AppHost) {
         onAddCatalogue = { host.sheet(AppSheet.AddOnlineLibrary) },
         onAddKavita = { host.sheet(AppSheet.AddKavita) },
         onAddKomga = { host.sheet(AppSheet.AddKomga) },
+        onAddAudiobookshelf = { host.sheet(AppSheet.AddAudiobookshelf) },
         onAddShare = { host.sheet(AppSheet.AddSharedFolder) },
         shelves = listing,
         serverArtwork = { shelf -> homeShelfArtwork(host, shelf) },

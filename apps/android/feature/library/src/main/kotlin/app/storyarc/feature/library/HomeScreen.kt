@@ -167,6 +167,7 @@ fun HomeScreen(
     onAddCatalogue: () -> Unit,
     onAddKavita: () -> Unit,
     onAddKomga: () -> Unit = {},
+    onAddAudiobookshelf: () -> Unit = {},
     onAddShare: () -> Unit,
     /**
      * The reader's own collections and reading lists, as two shelves.
@@ -270,6 +271,7 @@ fun HomeScreen(
                         onAddCatalogue = onAddCatalogue,
                         onAddKavita = onAddKavita,
                         onAddKomga = onAddKomga,
+                        onAddAudiobookshelf = onAddAudiobookshelf,
                         onAddShare = onAddShare,
                     )
                 }

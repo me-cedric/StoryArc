@@ -361,4 +361,5 @@
     <string name="kosync_untrusted">Dem Zertifikat von %1$s wird nicht vertraut. Sein Fingerabdruck lautet %2$s. Vertraue ihm nur, wenn er mit dem Fingerabdruck deines Servers übereinstimmt.</string>
     <string name="kosync_trust">Diesem Zertifikat vertrauen</string>
     <string name="sources_add_komga">Komga-Server</string>
+    <string name="sources_add_audiobookshelf">Audiobookshelf-Server</string>
 </resources>

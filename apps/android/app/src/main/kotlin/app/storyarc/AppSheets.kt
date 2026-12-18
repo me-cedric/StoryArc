@@ -7,6 +7,8 @@ import app.storyarc.core.model.Source
 import app.storyarc.core.model.SourceKind
 import app.storyarc.feature.library.CatalogueConnection
 import app.storyarc.feature.library.CatalogueSheet
+import app.storyarc.feature.library.AudiobookshelfConnection
+import app.storyarc.feature.library.AudiobookshelfSheet
 import app.storyarc.feature.library.KavitaConnection
 import app.storyarc.feature.library.KavitaSheet
 import app.storyarc.feature.library.KomgaConnection
@@ -62,6 +64,20 @@ internal fun AppSheets(host: AppHost, sheet: AppSheet?) {
                 KavitaConnection(context, dependencies.credentials, dependencies.pins, dependencies.pinStore)
             }
             KavitaSheet(
+                connection = connection,
+                onAdd = { host.library.addSource(it); host.library.readServers(dependencies.pins) },
+                onDismiss = {
+                    dismiss()
+                    connection.reset()
+                },
+            )
+        }
+
+        AppSheet.AddAudiobookshelf -> {
+            val connection = remember {
+                AudiobookshelfConnection(context, dependencies.credentials, dependencies.pins, dependencies.pinStore)
+            }
+            AudiobookshelfSheet(
                 connection = connection,
                 onAdd = { host.library.addSource(it); host.library.readServers(dependencies.pins) },
                 onDismiss = {
@@ -140,6 +156,14 @@ private fun ReconnectSheet(host: AppHost, source: Source) {
                     .apply { prefill(source) }
             }
             KavitaSheet(connection, onAdd = done, onDismiss = dismiss)
+        }
+
+        SourceKind.AUDIOBOOKSHELF_SERVER -> {
+            val connection = remember(source.id) {
+                AudiobookshelfConnection(context, dependencies.credentials, dependencies.pins, dependencies.pinStore)
+                    .apply { prefill(source) }
+            }
+            AudiobookshelfSheet(connection, onAdd = done, onDismiss = dismiss)
         }
 
         SourceKind.KOMGA_SERVER -> {

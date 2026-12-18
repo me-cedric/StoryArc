@@ -79,6 +79,7 @@ private fun SearchDestination(host: AppHost) {
         onAddCatalogue = { host.sheet(AppSheet.AddOnlineLibrary) },
         onAddKavita = { host.sheet(AppSheet.AddKavita) },
         onAddKomga = { host.sheet(AppSheet.AddKomga) },
+        onAddAudiobookshelf = { host.sheet(AppSheet.AddAudiobookshelf) },
         onAddShare = { host.sheet(AppSheet.AddSharedFolder) },
     )
 }
@@ -131,6 +132,7 @@ private fun LibraryDestination(host: AppHost) {
         onAddCatalogue = { host.sheet(AppSheet.AddOnlineLibrary) },
         onAddKavita = { host.sheet(AppSheet.AddKavita) },
         onAddKomga = { host.sheet(AppSheet.AddKomga) },
+        onAddAudiobookshelf = { host.sheet(AppSheet.AddAudiobookshelf) },
         onAddShare = { host.sheet(AppSheet.AddSharedFolder) },
         onProbeSources = { origin ->
             // Asks every source once and then keeps asking while anything is away, per

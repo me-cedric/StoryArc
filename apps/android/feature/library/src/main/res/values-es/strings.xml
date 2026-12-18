@@ -544,4 +544,23 @@
     <string name="komga_read_lists">Listas de lectura</string>
     <string name="komga_collections">Colecciones</string>
     <string name="komga_lists_unsupported">Este servidor no puede listarlas.</string>
+    <string name="source_kind_audiobookshelf_title">Servidor Audiobookshelf</string>
+    <string name="source_kind_audiobookshelf_explanation">Audiolibros y progreso sincronizado</string>
+    <string name="audiobookshelf_title">Servidor Audiobookshelf</string>
+    <string name="audiobookshelf_address_prompt">audiobookshelf.example.com</string>
+    <string name="audiobookshelf_address_hint">La dirección del servidor.</string>
+    <string name="audiobookshelf_user_label">Nombre de usuario</string>
+    <string name="audiobookshelf_password_label">Contraseña</string>
+    <string name="audiobookshelf_password_hint">Se usa una vez para iniciar sesión y no se guarda. El token de acceso se guarda en el almacenamiento seguro de este dispositivo.</string>
+    <string name="audiobookshelf_error_address">Introduce una dirección que empiece por https. http solo funciona en tu propia red.</string>
+    <string name="audiobookshelf_error_rejected">Audiobookshelf rechazó ese nombre de usuario o esa contraseña.</string>
+    <string name="audiobookshelf_error_not_abs">Esa dirección respondió, pero no como un servidor Audiobookshelf.</string>
+    <string name="audiobookshelf_error_secret_not_stored">Este dispositivo no guardó el acceso, así que no se añadió el servidor. No se guardó nada a medias.</string>
+    <string name="audiobookshelf_no_libraries">Este servidor no tiene bibliotecas de audiolibros.</string>
+    <string name="audiobookshelf_narrated_by">Narrado por %1$s</string>
+    <string name="audiobookshelf_listen">Descargar y escuchar</string>
+    <string name="audiobookshelf_downloading">Descargando…</string>
+    <string name="audiobookshelf_chapters">Capítulos</string>
+    <string name="audiobookshelf_chapter">Capítulo</string>
+    <string name="audiobookshelf_files">Archivos</string>
 </resources>

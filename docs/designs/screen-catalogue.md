@@ -146,6 +146,15 @@ belong to the system window and are not drawn.
 | --- | --- | --- |
 | 31 | Add a Komga server sheet | `:feature:library` `Catalogue31AddKomgaSheetTest`, `31-add-komga-sheet` |
 
+### Add an Audiobookshelf server sheet (2026-12-18)
+
+`audiobookshelf-server` task 3.1. The sheet that adds an Audiobookshelf server, at rest. Android
+only for now: the iOS snapshot needs a simulator and is an open task of the change.
+
+| No. | Screen | Android images |
+| --- | --- | --- |
+| 32 | Add an Audiobookshelf server sheet | `:feature:library` `Catalogue32AddAudiobookshelfSheetTest`, `32-add-audiobookshelf-sheet` |
+
 ### Foldable postures (2026-10-24)
 
 `foldables-and-iphone-duo` task 4.1. The posture is the state the entry draws: **flat** (open,

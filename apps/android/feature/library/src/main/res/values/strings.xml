@@ -600,4 +600,23 @@
     <string name="komga_read_lists">Read lists</string>
     <string name="komga_collections">Collections</string>
     <string name="komga_lists_unsupported">This server cannot list them.</string>
+    <string name="source_kind_audiobookshelf_title">Audiobookshelf server</string>
+    <string name="source_kind_audiobookshelf_explanation">Audiobooks and synced progress</string>
+    <string name="audiobookshelf_title">Audiobookshelf server</string>
+    <string name="audiobookshelf_address_prompt">audiobookshelf.example.com</string>
+    <string name="audiobookshelf_address_hint">The server’s address.</string>
+    <string name="audiobookshelf_user_label">User name</string>
+    <string name="audiobookshelf_password_label">Password</string>
+    <string name="audiobookshelf_password_hint">It is used once to sign in and is not kept. The sign-in token is kept in this device’s secure storage.</string>
+    <string name="audiobookshelf_error_address">Enter an address that starts with https. http works only on your own network.</string>
+    <string name="audiobookshelf_error_rejected">Audiobookshelf refused that user name or password.</string>
+    <string name="audiobookshelf_error_not_abs">That address answered, but not like an Audiobookshelf server.</string>
+    <string name="audiobookshelf_error_secret_not_stored">This device would not store the sign-in, so the server was not added. Nothing was saved half-finished.</string>
+    <string name="audiobookshelf_no_libraries">This server has no audiobook libraries.</string>
+    <string name="audiobookshelf_narrated_by">Narrated by %1$s</string>
+    <string name="audiobookshelf_listen">Download and listen</string>
+    <string name="audiobookshelf_downloading">Downloading…</string>
+    <string name="audiobookshelf_chapters">Chapters</string>
+    <string name="audiobookshelf_chapter">Chapter</string>
+    <string name="audiobookshelf_files">Files</string>
 </resources>

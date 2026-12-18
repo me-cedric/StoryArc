@@ -27,6 +27,8 @@ import app.storyarc.feature.library.KavitaLevel
 import app.storyarc.feature.library.KavitaListScreen
 import app.storyarc.feature.library.SeriesShelfScreen
 import app.storyarc.feature.library.KavitaPage
+import app.storyarc.core.audiobookshelf.AudiobookshelfClient
+import app.storyarc.feature.library.AudiobookshelfBrowserScreen
 import app.storyarc.feature.library.KomgaBrowserScreen
 import app.storyarc.feature.library.kavitaKeepRoute
 import app.storyarc.feature.library.offeredNext
@@ -124,6 +126,18 @@ internal fun HostedScreen(
             store = dependencies.komgaProgress,
             progress = dependencies.progress,
             queue = dependencies.queue,
+            level = screen.level,
+            onLevel = { level -> host.navigate { push(screen.copy(level = level)) } },
+            onOpen = host.open,
+            onBack = back,
+        )
+
+        is Screen.Audiobookshelf -> AudiobookshelfBrowserScreen(
+            page = screen.page,
+            progress = dependencies.progress,
+            queue = dependencies.queue,
+            session = dependencies.audiobookshelf,
+            client = remember(dependencies.pins) { AudiobookshelfClient(dependencies.pins) },
             level = screen.level,
             onLevel = { level -> host.navigate { push(screen.copy(level = level)) } },
             onOpen = host.open,

@@ -113,6 +113,7 @@ fun SettingsScreen(
     onAddCatalogue: () -> Unit = {},
     onAddKavita: () -> Unit = {},
     onAddKomga: () -> Unit = {},
+    onAddAudiobookshelf: () -> Unit = {},
     onAddShare: () -> Unit = {},
     /**
      * Runs one of the five actions a source's detail screen offers. `sources` names all
@@ -248,6 +249,7 @@ fun SettingsScreen(
                     onAddCatalogue = onAddCatalogue,
                     onAddKavita = onAddKavita,
                     onAddKomga = onAddKomga,
+                    onAddAudiobookshelf = onAddAudiobookshelf,
                     onAddShare = onAddShare,
                     downloads = downloads,
                     bytesOnDisk = bytesOnDisk,
@@ -439,6 +441,7 @@ private fun GroupDetail(
     onAddCatalogue: () -> Unit,
     onAddKavita: () -> Unit,
     onAddKomga: () -> Unit = {},
+    onAddAudiobookshelf: () -> Unit = {},
     onAddShare: () -> Unit,
     downloads: DownloadLibrary,
     bytesOnDisk: Long,
@@ -504,6 +507,7 @@ private fun GroupDetail(
                         onAddCatalogue = onAddCatalogue,
                         onAddKavita = onAddKavita,
                         onAddKomga = onAddKomga,
+                        onAddAudiobookshelf = onAddAudiobookshelf,
                         onAddShare = onAddShare,
                         transfer = libraryTransfer,
                         onLibraryImported = onLibraryImported,

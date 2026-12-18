@@ -11,6 +11,7 @@ import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Dns
 import androidx.compose.material.icons.filled.FileDownload
 import androidx.compose.material.icons.filled.Folder
+import androidx.compose.material.icons.filled.Headphones
 import androidx.compose.material.icons.filled.RssFeed
 import androidx.compose.material.icons.filled.Storage
 import androidx.compose.material3.AlertDialog
@@ -94,6 +95,7 @@ internal fun SourcesGroup(
     onAddCatalogue: () -> Unit = {},
     onAddKavita: () -> Unit = {},
     onAddKomga: () -> Unit = {},
+    onAddAudiobookshelf: () -> Unit = {},
     onAddShare: () -> Unit = {},
     modifier: Modifier = Modifier,
     /**
@@ -188,6 +190,7 @@ internal fun SourcesGroup(
             onAddCatalogue = onAddCatalogue,
             onAddKavita = onAddKavita,
             onAddKomga = onAddKomga,
+            onAddAudiobookshelf = onAddAudiobookshelf,
             onAddShare = onAddShare,
         )
 
@@ -254,6 +257,7 @@ internal fun icon(kind: SourceKind): ImageVector = when (kind) {
     SourceKind.NETWORK_SHARE -> Icons.Filled.Storage
     SourceKind.OPDS_CATALOG -> Icons.Filled.RssFeed
     SourceKind.KAVITA_SERVER, SourceKind.KOMGA_SERVER -> Icons.Filled.Dns
+    SourceKind.AUDIOBOOKSHELF_SERVER -> Icons.Filled.Headphones
 }
 
 /**
@@ -270,6 +274,7 @@ private fun AddSourceButton(
     onAddCatalogue: () -> Unit,
     onAddKavita: () -> Unit,
     onAddKomga: () -> Unit = {},
+    onAddAudiobookshelf: () -> Unit = {},
     onAddShare: () -> Unit,
 ) {
     var open by remember { mutableStateOf(false) }
@@ -290,6 +295,9 @@ private fun AddSourceButton(
             AddSourceItem(SourceKind.OPDS_CATALOG, R.string.sources_add_catalogue, onAddCatalogue) { open = false }
             AddSourceItem(SourceKind.KAVITA_SERVER, R.string.sources_add_kavita, onAddKavita) { open = false }
             AddSourceItem(SourceKind.KOMGA_SERVER, R.string.sources_add_komga, onAddKomga) { open = false }
+            AddSourceItem(
+                SourceKind.AUDIOBOOKSHELF_SERVER, R.string.sources_add_audiobookshelf, onAddAudiobookshelf,
+            ) { open = false }
             AddSourceItem(SourceKind.NETWORK_SHARE, R.string.sources_add_share, onAddShare) { open = false }
         }
     }

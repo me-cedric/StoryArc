@@ -4,6 +4,7 @@ import androidx.annotation.StringRes
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Dns
 import androidx.compose.material.icons.filled.Folder
+import androidx.compose.material.icons.filled.Headphones
 import androidx.compose.material.icons.filled.RssFeed
 import androidx.compose.material.icons.filled.Storage
 import androidx.compose.ui.graphics.Color
@@ -24,6 +25,7 @@ internal val SourceKind.icon: ImageVector
         SourceKind.NETWORK_SHARE -> Icons.Filled.Storage
         SourceKind.OPDS_CATALOG -> Icons.Filled.RssFeed
         SourceKind.KAVITA_SERVER, SourceKind.KOMGA_SERVER -> Icons.Filled.Dns
+        SourceKind.AUDIOBOOKSHELF_SERVER -> Icons.Filled.Headphones
     }
 
 @get:StringRes
@@ -34,6 +36,7 @@ internal val SourceKind.titleRes: Int
         SourceKind.OPDS_CATALOG -> R.string.source_kind_opds_title
         SourceKind.KAVITA_SERVER -> R.string.source_kind_kavita_title
         SourceKind.KOMGA_SERVER -> R.string.source_kind_komga_title
+        SourceKind.AUDIOBOOKSHELF_SERVER -> R.string.source_kind_audiobookshelf_title
     }
 
 @get:StringRes
@@ -44,6 +47,7 @@ internal val SourceKind.explanationRes: Int
         SourceKind.OPDS_CATALOG -> R.string.source_kind_opds_explanation
         SourceKind.KAVITA_SERVER -> R.string.source_kind_kavita_explanation
         SourceKind.KOMGA_SERVER -> R.string.source_kind_komga_explanation
+        SourceKind.AUDIOBOOKSHELF_SERVER -> R.string.source_kind_audiobookshelf_explanation
     }
 
 @get:StringRes

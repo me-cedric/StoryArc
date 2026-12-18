@@ -114,6 +114,12 @@ internal object PlayingBook {
     /** Where the listener's own "Mark as finished" is written. */
     private var store: ProgressStore? = null
 
+    /**
+     * Told after each saved position, for a server that wants it. The app sets it once; a book
+     * the server does not know about is ignored there.
+     */
+    var afterSave: (suspend (publicationId: String, ReadingProgress) -> Unit)? = null
+
     private var ticker: Job? = null
 
     /** Watches the host for the moment it lets this publication's session go. */
@@ -318,17 +324,17 @@ internal object PlayingBook {
         parts: List<PlaybackPart>,
         endedOnFailure: Boolean,
     ) {
-        store.save(
-            ReadingProgress(
-                identity = publication.identity,
-                position = ListenedPosition.of(position, parts),
-                // `reading-progress`: finishing by listening is marked by the same rule
-                // that marks a comic finished on its last page. Finished is sticky in the
-                // store, so a listener who plays on past the end does not unmark it.
-                isFinished = ListenedPosition.isFinished(position, parts, endedOnFailure),
-                updatedAtEpochMillis = System.currentTimeMillis(),
-            ),
+        val record = ReadingProgress(
+            identity = publication.identity,
+            position = ListenedPosition.of(position, parts),
+            // `reading-progress`: finishing by listening is marked by the same rule
+            // that marks a comic finished on its last page. Finished is sticky in the
+            // store, so a listener who plays on past the end does not unmark it.
+            isFinished = ListenedPosition.isFinished(position, parts, endedOnFailure),
+            updatedAtEpochMillis = System.currentTimeMillis(),
         )
+        store.save(record)
+        afterSave?.invoke(publication.id, record)
     }
 }
 

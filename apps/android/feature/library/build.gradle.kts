@@ -173,6 +173,7 @@ dependencies {
     implementation(project(":core:persistence"))
     implementation(project(":core:format"))
     implementation(project(":core:catalogue"))
+    implementation(project(":core:audiobookshelf"))
     implementation(project(":core:kavita"))
     implementation(project(":core:komga"))
     implementation(project(":core:smb"))

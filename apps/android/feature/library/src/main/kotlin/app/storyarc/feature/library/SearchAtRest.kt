@@ -15,6 +15,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CreateNewFolder
 import androidx.compose.material.icons.filled.Dns
 import androidx.compose.material.icons.filled.FileDownload
+import androidx.compose.material.icons.filled.Headphones
 import androidx.compose.material.icons.filled.RssFeed
 import androidx.compose.material.icons.filled.Storage
 import androidx.compose.material3.Button
@@ -77,6 +78,7 @@ internal fun SearchAtRest(
     onAddCatalogue: () -> Unit,
     onAddKavita: () -> Unit,
     onAddKomga: () -> Unit = {},
+    onAddAudiobookshelf: () -> Unit = {},
     onAddShare: () -> Unit,
     /**
      * A long press on a suggestion opens [PublicationActionMenu] built from these.
@@ -100,6 +102,7 @@ internal fun SearchAtRest(
             onAddCatalogue = onAddCatalogue,
             onAddKavita = onAddKavita,
             onAddKomga = onAddKomga,
+            onAddAudiobookshelf = onAddAudiobookshelf,
             onAddShare = onAddShare,
             modifier = modifier,
         )
@@ -266,6 +269,7 @@ private fun SearchNothingToSuggest(
     onAddCatalogue: () -> Unit,
     onAddKavita: () -> Unit,
     onAddKomga: () -> Unit = {},
+    onAddAudiobookshelf: () -> Unit = {},
     onAddShare: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -312,6 +316,7 @@ private fun SearchNothingToSuggest(
                     onAddCatalogue = onAddCatalogue,
                     onAddKavita = onAddKavita,
                     onAddKomga = onAddKomga,
+                    onAddAudiobookshelf = onAddAudiobookshelf,
                     onAddShare = onAddShare,
                 )
             }
@@ -334,6 +339,7 @@ private fun SearchAddSourceMenu(
     onAddCatalogue: () -> Unit,
     onAddKavita: () -> Unit,
     onAddKomga: () -> Unit = {},
+    onAddAudiobookshelf: () -> Unit = {},
     onAddShare: () -> Unit,
 ) {
     var open by remember { mutableStateOf(false) }
@@ -364,6 +370,10 @@ private fun SearchAddSourceMenu(
         SearchAddSourceItem(R.string.komga_title, Icons.Filled.Dns) {
             open = false
             onAddKomga()
+        }
+        SearchAddSourceItem(R.string.audiobookshelf_title, Icons.Filled.Headphones) {
+            open = false
+            onAddAudiobookshelf()
         }
         SearchAddSourceItem(R.string.smb_title, Icons.Filled.Storage) {
             open = false

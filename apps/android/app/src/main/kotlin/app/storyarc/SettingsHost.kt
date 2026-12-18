@@ -113,6 +113,7 @@ internal fun SettingsHost(
         onAddCatalogue = { host.sheet(AppSheet.AddOnlineLibrary) },
         onAddKavita = { host.sheet(AppSheet.AddKavita) },
         onAddKomga = { host.sheet(AppSheet.AddKomga) },
+        onAddAudiobookshelf = { host.sheet(AppSheet.AddAudiobookshelf) },
         onAddShare = { host.sheet(AppSheet.AddSharedFolder) },
         onSourceAction = { source, action ->
             when (action) {

@@ -546,4 +546,23 @@
     <string name="komga_read_lists">Listes de lecture</string>
     <string name="komga_collections">Collections</string>
     <string name="komga_lists_unsupported">Ce serveur ne peut pas les lister.</string>
+    <string name="source_kind_audiobookshelf_title">Serveur Audiobookshelf</string>
+    <string name="source_kind_audiobookshelf_explanation">Livres audio et progression synchronisée</string>
+    <string name="audiobookshelf_title">Serveur Audiobookshelf</string>
+    <string name="audiobookshelf_address_prompt">audiobookshelf.example.com</string>
+    <string name="audiobookshelf_address_hint">L’adresse du serveur.</string>
+    <string name="audiobookshelf_user_label">Nom d’utilisateur</string>
+    <string name="audiobookshelf_password_label">Mot de passe</string>
+    <string name="audiobookshelf_password_hint">Il sert une fois à se connecter et n’est pas conservé. Le jeton de connexion reste dans le stockage sécurisé de cet appareil.</string>
+    <string name="audiobookshelf_error_address">Saisissez une adresse qui commence par https. http ne fonctionne que sur votre propre réseau.</string>
+    <string name="audiobookshelf_error_rejected">Audiobookshelf a refusé ce nom d’utilisateur ou ce mot de passe.</string>
+    <string name="audiobookshelf_error_not_abs">Cette adresse a répondu, mais pas comme un serveur Audiobookshelf.</string>
+    <string name="audiobookshelf_error_secret_not_stored">Cet appareil n’a pas conservé la connexion, le serveur n’a donc pas été ajouté. Rien n’a été enregistré à moitié.</string>
+    <string name="audiobookshelf_no_libraries">Ce serveur n’a aucune bibliothèque de livres audio.</string>
+    <string name="audiobookshelf_narrated_by">Lu par %1$s</string>
+    <string name="audiobookshelf_listen">Télécharger et écouter</string>
+    <string name="audiobookshelf_downloading">Téléchargement…</string>
+    <string name="audiobookshelf_chapters">Chapitres</string>
+    <string name="audiobookshelf_chapter">Chapitre</string>
+    <string name="audiobookshelf_files">Fichiers</string>
 </resources>

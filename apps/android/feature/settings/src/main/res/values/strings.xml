@@ -379,4 +379,5 @@
     <string name="kosync_untrusted">The certificate of %1$s is not trusted. Its fingerprint is %2$s. Trust it only if it matches the one your server shows.</string>
     <string name="kosync_trust">Trust this certificate</string>
     <string name="sources_add_komga">Komga server</string>
+    <string name="sources_add_audiobookshelf">Audiobookshelf server</string>
 </resources>

@@ -58,7 +58,8 @@ internal fun Publication.isReadableOffline(registry: SourceRegistry): Boolean {
     val source = sourceId?.let { registry[it] } ?: return true
     return when (source.kind) {
         SourceKind.LOCAL_FOLDER -> source.state.canFetch
-        SourceKind.NETWORK_SHARE, SourceKind.OPDS_CATALOG, SourceKind.KAVITA_SERVER, SourceKind.KOMGA_SERVER -> true
+        SourceKind.NETWORK_SHARE, SourceKind.OPDS_CATALOG, SourceKind.KAVITA_SERVER, SourceKind.KOMGA_SERVER,
+        SourceKind.AUDIOBOOKSHELF_SERVER -> true
     }
 }
 

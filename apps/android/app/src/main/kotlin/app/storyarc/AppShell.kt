@@ -44,6 +44,8 @@ import app.storyarc.feature.epubreader.EXTRA_RESULT_NEXT_ID
 import app.storyarc.feature.epubreader.EpubReaderActivity
 import app.storyarc.feature.epubreader.offeringNext
 import app.storyarc.feature.library.CataloguePage
+import app.storyarc.feature.library.AudiobookshelfLevel
+import app.storyarc.feature.library.AudiobookshelfSourcePage
 import app.storyarc.feature.library.KavitaLevel
 import app.storyarc.feature.library.KavitaMarkRefusedDialog
 import app.storyarc.feature.library.KavitaPage
@@ -180,6 +182,7 @@ internal fun AppShell(
         launch {
             PlayingBook.watchCarStarts(library.publications, dependencies.progress)
         }
+        PlayingBook.afterSave = { id, record -> dependencies.audiobookshelf.saved(id, record) }
     }
 
     // Holds the launcher below until it exists — `host.open` is defined before the
@@ -288,6 +291,8 @@ internal fun AppShell(
                                 ?.let { Screen.Kavita(it, KavitaLevel.Libraries, term) }
                             ?: KomgaSourcePage.of(source, credentials)
                                 ?.let { Screen.Komga(it, KomgaLevel.Libraries) }
+                            ?: AudiobookshelfSourcePage.of(source, credentials)
+                                ?.let { Screen.Audiobookshelf(it, AudiobookshelfLevel.Libraries) }
                             ?: WebDavPage.of(source, credentials)?.let { Screen.WebDav(it) }
                             ?: SmbPage.of(source, credentials)?.let { Screen.Share(it) }
                     if (page == null) navigation else navigation.push(page)

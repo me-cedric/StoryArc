@@ -2,6 +2,8 @@ package app.storyarc.navigation
 
 import app.storyarc.core.model.Publication
 import app.storyarc.core.model.Source
+import app.storyarc.feature.library.AudiobookshelfLevel
+import app.storyarc.feature.library.AudiobookshelfSourcePage
 import app.storyarc.feature.library.CataloguePage
 import app.storyarc.feature.library.KavitaLevel
 import app.storyarc.feature.library.KavitaPage
@@ -150,6 +152,9 @@ sealed interface Screen {
     /** A Komga server at one of its levels. Each level is its own screen on the stack. */
     data class Komga(val page: KomgaSourcePage, val level: KomgaLevel) : Screen
 
+    /** An Audiobookshelf server at one of its levels. Each level is its own screen on the stack. */
+    data class Audiobookshelf(val page: AudiobookshelfSourcePage, val level: AudiobookshelfLevel) : Screen
+
     /** One folder of a shared folder on another computer. Entering one pushes another. */
     data class Share(val page: SmbPage, val folder: String? = null) : Screen
 
@@ -252,6 +257,7 @@ sealed interface AppSheet {
     data object AddOnlineLibrary : AppSheet
     data object AddKavita : AppSheet
     data object AddKomga : AppSheet
+    data object AddAudiobookshelf : AppSheet
     data object AddSharedFolder : AppSheet
 
     /** The other transport of a network share: a WebDAV folder, added by its address. */

@@ -176,6 +176,9 @@ internal object ServerLibrary {
 
             // Komga adds nothing to the unified library: it is browsed on its own screen.
             SourceKind.KOMGA_SERVER -> null
+
+            // Audiobookshelf the same: its books are browsed and downloaded on their own screen.
+            SourceKind.AUDIOBOOKSHELF_SERVER -> null
         }
 
     /** A source that refused, or was never configured, gave nothing and held nothing back. */

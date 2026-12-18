@@ -33,6 +33,7 @@ fun AddSourceMenu(
     onAddCatalogue: () -> Unit,
     onAddKavita: () -> Unit = {},
     onAddKomga: () -> Unit = {},
+    onAddAudiobookshelf: () -> Unit = {},
     onAddShare: () -> Unit = {},
     /**
      * Copies one publication into the app's own storage.
@@ -59,6 +60,7 @@ fun AddSourceMenu(
             onAddCatalogue = onAddCatalogue,
             onAddKavita = onAddKavita,
             onAddKomga = onAddKomga,
+            onAddAudiobookshelf = onAddAudiobookshelf,
             onAddShare = onAddShare,
         )
     }
@@ -86,6 +88,7 @@ internal fun AddSourceItems(
     onAddCatalogue: () -> Unit,
     onAddKavita: () -> Unit,
     onAddKomga: () -> Unit = {},
+    onAddAudiobookshelf: () -> Unit = {},
     onAddShare: () -> Unit,
 ) {
     SourceKindItem(SourceKind.LOCAL_FOLDER, onChosen, onAddFolder)
@@ -100,6 +103,8 @@ internal fun AddSourceItems(
     SourceKindItem(SourceKind.OPDS_CATALOG, onChosen, onAddCatalogue)
     SourceKindItem(SourceKind.KAVITA_SERVER, onChosen, onAddKavita)
     SourceKindItem(SourceKind.KOMGA_SERVER, onChosen, onAddKomga)
+    SourceKindItem(SourceKind.AUDIOBOOKSHELF_SERVER, onChosen, onAddAudiobookshelf)
+    SourceKindItem(SourceKind.KOMGA_SERVER, onChosen, onAddAudiobookshelf)
     SourceKindItem(SourceKind.NETWORK_SHARE, onChosen, onAddShare)
 }
 

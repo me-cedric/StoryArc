@@ -82,6 +82,7 @@ internal fun EmptyLibrary(
     onAddCatalogue: () -> Unit,
     onAddKavita: () -> Unit,
     onAddKomga: () -> Unit = {},
+    onAddAudiobookshelf: () -> Unit = {},
     onAddShare: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -134,6 +135,7 @@ internal fun EmptyLibrary(
             onAddCatalogue = onAddCatalogue,
             onAddKavita = onAddKavita,
             onAddKomga = onAddKomga,
+            onAddAudiobookshelf = onAddAudiobookshelf,
             onAddShare = onAddShare,
         )
     }
@@ -219,6 +221,7 @@ private fun AddBooksButton(
     onAddCatalogue: () -> Unit,
     onAddKavita: () -> Unit,
     onAddKomga: () -> Unit = {},
+    onAddAudiobookshelf: () -> Unit = {},
     onAddShare: () -> Unit,
 ) {
     var open by remember { mutableStateOf(false) }
@@ -234,6 +237,7 @@ private fun AddBooksButton(
             onAddCatalogue = onAddCatalogue,
             onAddKavita = onAddKavita,
             onAddKomga = onAddKomga,
+            onAddAudiobookshelf = onAddAudiobookshelf,
             onAddShare = onAddShare,
         )
     }

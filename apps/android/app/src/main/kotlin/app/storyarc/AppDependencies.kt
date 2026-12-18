@@ -28,6 +28,8 @@ import app.storyarc.core.persistence.SettingsStore
 import app.storyarc.core.persistence.ShelvesStore
 import app.storyarc.core.persistence.SourceStore
 import app.storyarc.core.smb.SmbClient
+import app.storyarc.core.audiobookshelf.AudiobookshelfClient
+import app.storyarc.feature.library.AudiobookshelfSession
 import app.storyarc.feature.library.DownloadQueue
 import app.storyarc.feature.library.SmbLocator
 import app.storyarc.feature.library.SmbPage
@@ -92,6 +94,9 @@ internal class AppDependencies private constructor(private val context: Context)
     val cleanupChoices: CleanupChoices = CleanupChoices.open(context)
     val kavitaProgress: KavitaProgressStore = KavitaProgressStore.open(context)
     val komgaProgress: KomgaProgressStore = KomgaProgressStore.open(context)
+
+    /** Which downloaded Audiobookshelf books report their position, and to which server. */
+    val audiobookshelf = AudiobookshelfSession { AudiobookshelfClient(pins) }
 
     /**
      * What each Kavita server said about the downloads it produced. Held because removing a

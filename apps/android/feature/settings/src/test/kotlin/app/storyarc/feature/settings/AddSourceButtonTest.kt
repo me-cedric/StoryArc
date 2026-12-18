@@ -41,6 +41,7 @@ class AddSourceButtonTest {
         onAddCatalogue: () -> Unit = {},
         onAddKavita: () -> Unit = {},
         onAddKomga: () -> Unit = {},
+        onAddAudiobookshelf: () -> Unit = {},
         onAddShare: () -> Unit = {},
     ) {
         compose.setContent {
@@ -56,6 +57,7 @@ class AddSourceButtonTest {
                     onAddCatalogue = onAddCatalogue,
                     onAddKavita = onAddKavita,
                     onAddKomga = onAddKomga,
+                    onAddAudiobookshelf = onAddAudiobookshelf,
                     onAddShare = onAddShare,
                 )
             }
@@ -117,5 +119,15 @@ class AddSourceButtonTest {
         compose.onNodeWithText(string(R.string.sources_add_komga)).performClick()
 
         assertTrue(komga)
+    }
+
+    @Test
+    fun `choosing Audiobookshelf runs its own action`() {
+        var audiobookshelf = false
+        showGroup(onAddAudiobookshelf = { audiobookshelf = true })
+        compose.onNodeWithText(string(R.string.sources_add)).performClick()
+        compose.onNodeWithText(string(R.string.sources_add_audiobookshelf)).performClick()
+
+        assertTrue(audiobookshelf)
     }
 }

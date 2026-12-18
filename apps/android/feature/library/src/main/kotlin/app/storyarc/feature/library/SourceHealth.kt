@@ -4,6 +4,9 @@ import app.storyarc.core.catalogue.CertificatePins
 import app.storyarc.core.catalogue.OpdsClient
 import app.storyarc.core.catalogue.OpdsError
 import app.storyarc.core.catalogue.WebDavClient
+import app.storyarc.core.audiobookshelf.AbsError
+import app.storyarc.core.audiobookshelf.AbsSource
+import app.storyarc.core.audiobookshelf.AudiobookshelfClient
 import app.storyarc.core.kavita.KavitaClient
 import app.storyarc.core.kavita.KavitaError
 import app.storyarc.core.komga.KomgaClient
@@ -31,6 +34,7 @@ object SourceHealth {
         source.kind == SourceKind.OPDS_CATALOG ||
             source.kind == SourceKind.KAVITA_SERVER ||
             source.kind == SourceKind.KOMGA_SERVER ||
+            source.kind == SourceKind.AUDIOBOOKSHELF_SERVER ||
             source.kind == SourceKind.NETWORK_SHARE
 
     /**
@@ -73,6 +77,17 @@ object SourceHealth {
                 KavitaClient(page.address).connect()
                 SourceConnectionState.Connected
             } catch (error: KavitaError.KeyRejected) {
+                SourceConnectionState.Unauthorized(unauthorizedReason)
+            } catch (error: Exception) {
+                SourceConnectionState.Unreachable(now)
+            }
+        }
+
+        AbsSource.account(source, credentials)?.let { account ->
+            return try {
+                AudiobookshelfClient(pins).libraries(account)
+                SourceConnectionState.Connected
+            } catch (error: AbsError.Refused) {
                 SourceConnectionState.Unauthorized(unauthorizedReason)
             } catch (error: Exception) {
                 SourceConnectionState.Unreachable(now)
