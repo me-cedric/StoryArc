@@ -3,7 +3,7 @@ import Testing
 
 /// `sources`' corrected note for task 22.1: a server added during a session used to join the
 /// library only at the next pull or launch, because `LibraryModel.add` wrote the registry and
-/// nothing asked the new source for anything. Each of the three add-a-source sheets now reads
+/// nothing asked the new source for anything. Each of the four add-a-source sheets now reads
 /// every server right after adding one.
 ///
 /// Read as source, for the reason `WhatsNewWiringTests` gives: driving the three sheets end to
@@ -31,8 +31,8 @@ struct AddSourceStartsAReadWiringTests {
         let code = try source("Packages/StoryArcKit/Sources/LibraryFeature/AddingSources.swift")
         let calls = code.components(separatedBy: "{ added($0) }").count - 1
         let explanation = "AddingSources.swift calls added($0)" +
-            " \(calls) time(s); expected 3 (the catalogue, Kavita and share sheets)."
-        #expect(calls == 3, "\(explanation)")
+            " \(calls) time(s); expected 4 (the catalogue, Kavita, share and WebDAV sheets)."
+        #expect(calls == 4, "\(explanation)")
         let added = "model.add(source, credentials: CredentialStore())\n        Task { await model.readServers() }"
         #expect(code.contains(added), "added(_:) does not read every server after adding.")
     }

@@ -33,6 +33,7 @@ struct SourceReconnectSheet: View {
     @State private var kavita: KavitaConnection
     @State private var catalogue: CatalogueConnection
     @State private var smb: SmbConnection
+    @State private var webdav: WebDavConnection
 
     init(source: Source, onReconnected: @escaping (Source) -> Void) {
         self.source = source
@@ -46,19 +47,27 @@ struct SourceReconnectSheet: View {
             pinStore: store
         )
         let smb = SmbConnection(credentials: CredentialStore())
+        let webdav = WebDavConnection(pins: .app, pinStore: store, credentials: CredentialStore())
 
         // Filled in before the sheet is on screen. A prefill applied in `task` arrives after
         // the first frame, which a reader sees as an empty field that fills itself in.
         switch source.kind {
         case .kavitaServer: kavita.prefill(from: source)
         case .opdsCatalog: catalogue.prefill(from: source)
-        case .networkShare: smb.prefill(from: source)
+        case .networkShare:
+            if Self.isWebDav(source) { webdav.prefill(from: source) } else { smb.prefill(from: source) }
         case .localFolder: break
         }
 
         _kavita = State(initialValue: kavita)
         _catalogue = State(initialValue: catalogue)
         _smb = State(initialValue: smb)
+        _webdav = State(initialValue: webdav)
+    }
+
+    /// A network share whose locator is an `http(s)` address is a WebDAV folder.
+    private static func isWebDav(_ source: Source) -> Bool {
+        source.locator.map(WebDavAddress.isWebDavLocator) == true
     }
 
     var body: some View {
@@ -68,7 +77,11 @@ struct SourceReconnectSheet: View {
         case .opdsCatalog:
             CatalogueSheet(connection: catalogue, onAdd: onReconnected)
         case .networkShare:
-            SmbSheet(connection: smb, onAdd: onReconnected)
+            if Self.isWebDav(source) {
+                WebDavSheet(connection: webdav, onAdd: onReconnected)
+            } else {
+                SmbSheet(connection: smb, onAdd: onReconnected)
+            }
         case .localFolder:
             // Never reached: a folder has no credential to refuse, so `SourceDiagnosis`
             // never offers the action for one. Answered rather than defaulted, so a fifth

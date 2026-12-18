@@ -16,6 +16,9 @@ public struct SmbSheet: View {
 
     private let connection: SmbConnection
     private let onAdd: (Source) -> Void
+    /// Switches to the WebDAV sheet, the other transport of a network share. Nil when a
+    /// refused password is re-entered, where the transport is already known.
+    private let onWebDav: (() -> Void)?
 
     /// `network-share` marks discovery a SHOULD and is firm that "manual entry is always
     /// available and never gated behind discovery". So the list sits above the form and an
@@ -33,9 +36,11 @@ public struct SmbSheet: View {
     public init(
         connection: SmbConnection,
         discovery: SmbDiscovery = SmbDiscovery(),
+        onWebDav: (() -> Void)? = nil,
         onAdd: @escaping (Source) -> Void
     ) {
         self.connection = connection
+        self.onWebDav = onWebDav
         self.onAdd = onAdd
         _discovery = State(initialValue: discovery)
     }
@@ -126,6 +131,12 @@ public struct SmbSheet: View {
             .onSubmit { field = .user }
         } footer: {
             Text("smb.host.hint", bundle: .module)
+        }
+
+        if let onWebDav {
+            Section {
+                Button(action: onWebDav) { Text("webdav.useInstead", bundle: .module) }
+            }
         }
 
         Section {

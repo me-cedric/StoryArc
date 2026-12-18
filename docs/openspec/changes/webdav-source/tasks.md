@@ -22,7 +22,8 @@ watched it work on a device or against a real WebDAV server.
 - [x] 2.2 `WebDavAddress.swift`, `WebDavListing.swift`, `WebDavClient.swift` in `Catalogue`.
 - [x] 2.3 `WebDavSourceTests` (`LibraryFeatureTests`): locator split, walk, probe states.
 - [x] 2.4 `WebDavSource.swift` and the dispatch in the library read, the health probe and the continuation.
-- [ ] 2.5 `WebDavConnection` and `WebDavSheet`, four-language strings, the transport sentence, and the snapshot. Needs a simulator to record.
+- [x] 2.5 `WebDavConnection` and `WebDavSheet`, four-language strings, and the routes from `SmbSheet`, `AddingSources` and `SourceReconnectSheet`. `WebDavConnectionTests` asserts the connection.
+- [ ] 2.5b Snapshot of `WebDavSheet` in light and dark. Needs a simulator to record.
 - [ ] 2.6 A WebDAV folder browser view.
 - [ ] 2.7 Simulator check against `scripts/webdav-server.mjs`.
 

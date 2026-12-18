@@ -4,7 +4,7 @@ public import Catalogue
 internal import Persistence
 internal import StoryArcCore
 
-/// Which of the three source sheets a reader asked for, if any.
+/// Which of the four source sheets a reader asked for, if any.
 ///
 /// One optional rather than the three booleans this replaced, for ``LocalPick``'s reason:
 /// three booleans can express "two sheets at once", which is not a state either screen has.
@@ -18,6 +18,8 @@ public enum AddedSource: String, Identifiable, CaseIterable, Sendable {
     case kavita
     /// An SMB share.
     case share
+    /// A WebDAV folder, the other transport of a network share.
+    case webdav
 
     public var id: String { rawValue }
 }
@@ -42,6 +44,7 @@ private struct AddingSources: ViewModifier {
     @State private var smb = SmbConnection(credentials: CredentialStore())
     @State private var kavita: KavitaConnection
     @State private var catalogue: CatalogueConnection
+    @State private var webdav: WebDavConnection
 
     init(model: LibraryModel, pins: CertificatePins, sheet: Binding<AddedSource?>) {
         self.model = model
@@ -51,6 +54,13 @@ private struct AddingSources: ViewModifier {
                 credentials: CredentialStore(),
                 pins: pins,
                 pinStore: CertificatePinStore()
+            )
+        )
+        _webdav = State(
+            initialValue: WebDavConnection(
+                pins: pins,
+                pinStore: CertificatePinStore(),
+                credentials: CredentialStore()
             )
         )
         _catalogue = State(
@@ -74,7 +84,8 @@ private struct AddingSources: ViewModifier {
             // next pull or launch.
             case .catalogue: CatalogueSheet(connection: catalogue) { added($0) }
             case .kavita: KavitaSheet(connection: kavita) { added($0) }
-            case .share: SmbSheet(connection: smb) { added($0) }
+            case .share: SmbSheet(connection: smb, onWebDav: { sheet = .webdav }) { added($0) }
+            case .webdav: WebDavSheet(connection: webdav) { added($0) }
             }
         }
     }
