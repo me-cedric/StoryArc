@@ -19,6 +19,15 @@ public struct KosyncAccount: Sendable, Equatable {
         self.deviceID = deviceID
     }
 
+    /// Whether the address may hold this account: `http` or `https`, and `http` only to a host on
+    /// the local network, as for WebDAV. The key goes in a header and must not cross the open web.
+    public static func accepts(_ address: URL) -> Bool {
+        guard let scheme = address.scheme?.lowercased(), ["http", "https"].contains(scheme),
+              let checked = WebDavAddress(url: address.absoluteString, username: "user")
+        else { return false }
+        return !checked.refusesClearTextCredentials
+    }
+
     public static func key(forPassword password: String) -> String {
         Insecure.MD5.hash(data: Data(password.utf8)).map { String(format: "%02x", $0) }.joined()
     }
@@ -32,7 +41,10 @@ public enum KosyncRequest {
     }
 
     public static func progress(of document: String, _ account: KosyncAccount) -> URLRequest {
-        request("syncs/progress/\(document)", "GET", account)
+        var pull = request("syncs/progress/\(document)", "GET", account)
+        // A pull holds the opening of a book, so a server that stalls is given four seconds.
+        pull.timeoutInterval = 4
+        return pull
     }
 
     public static func push(
@@ -110,9 +122,10 @@ public final class KosyncClient: Sendable {
     }
 
     private func send(_ request: URLRequest) async throws -> Data {
-        let data: Data
+        guard KosyncAccount.accepts(account.address) else { throw KosyncError.unreachable }
+        let bytes: URLSession.AsyncBytes
         let response: URLResponse
-        do { (data, response) = try await session.data(for: request) } catch {
+        do { (bytes, response) = try await session.bytes(for: request, delegate: NoRedirect()) } catch {
             // The certificate is the story, and the `URLError` is not.
             if let refused = trust.takeRefusal() { throw KosyncError.untrusted(refused) }
             throw KosyncError.unreachable
@@ -122,8 +135,26 @@ public final class KosyncClient: Sendable {
         // A book the server has never seen can answer 404 on some servers; that is no record.
         if http.statusCode == 404 { return Data("{}".utf8) }
         guard (200...299).contains(http.statusCode) else { throw KosyncError.unreachable }
+        var data = Data()
+        do {
+            for try await byte in bytes {
+                guard data.count < Self.maxBodyBytes else { throw KosyncError.unreachable }
+                data.append(byte)
+            }
+        } catch { throw KosyncError.unreachable }
         return data
     }
+
+    private static let maxBodyBytes = 1024 * 1024
+}
+
+/// Follows no redirect: one would carry the key headers to another origin, and `URLSession`
+/// then answers with the redirect itself, which is an unreachable server.
+private final class NoRedirect: NSObject, URLSessionTaskDelegate, Sendable {
+    func urlSession(
+        _ session: URLSession, task: URLSessionTask,
+        willPerformHTTPRedirection response: HTTPURLResponse, newRequest request: URLRequest
+    ) async -> URLRequest? { nil }
 }
 
 /// Where the account lives: address, user and device on `UserDefaults`, the key in the

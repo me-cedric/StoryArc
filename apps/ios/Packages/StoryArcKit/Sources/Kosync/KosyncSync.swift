@@ -27,6 +27,8 @@ public enum KosyncSync {
 
     private static let latest = Mutex<KosyncStatus>(.idle)
     private static let documents = Mutex<[String: String]>([:])
+    /// Paths whose server answered this session, or that had a local record when the book opened.
+    private static let pushable = Mutex<Set<String>>([])
     private static let generation = Mutex(0)
 
     public static var status: KosyncStatus { latest.withLock { $0 } }
@@ -60,26 +62,43 @@ public enum KosyncSync {
         fragment: Int = 1
     ) async {
         guard let progress, let account = accounts.load(), let document = documentID(of: file) else { return }
-        // Nothing to merge when the server has no record, does not answer, or is too slow.
-        guard let remote = await within(seconds: 4, { () -> KosyncRemote? in
-            do {
-                let found = try await KosyncClient(account: account).progress(of: document)
-                note(.reachable)
-                return found
-            } catch {
-                noteFailure(error)
-                return nil
-            }
-        }) else { return }
         let local = try? await progress.progress(for: identity)
+        // Nothing to merge when the server has no record, does not answer, or is too slow.
+        guard let remote = await ask(
+            KosyncClient(account: account), file: file, document: document, hadLocal: local != nil
+        ) else { return }
         let settled = settle(remote, local: local, fallback: fallback, identity: identity, now: Date())
         if let record = settled.save { try? await progress.save(record) }
         if let record = settled.push { push(record, file: file, fragment: fragment) }
     }
 
+    /// The server's record, or nil when it has none, does not answer or is too slow. An answer of
+    /// any kind, "no record" included, lets this session push the book. Without one the reader
+    /// would save position 0 and the push would send it over the real position.
+    static func ask(_ client: KosyncClient, file: URL, document: String, hadLocal: Bool) async -> KosyncRemote? {
+        if hadLocal { pushable.withLock { _ = $0.insert(file.path) } }
+        let answer = await within(seconds: 4, { () -> Answer? in
+            do {
+                let found = try await client.progress(of: document)
+                note(.reachable)
+                return Answer(remote: found)
+            } catch {
+                noteFailure(error)
+                return nil
+            }
+        })
+        guard let answer else { return nil }
+        pushable.withLock { _ = $0.insert(file.path) }
+        return answer.remote
+    }
+
+    static func mayPush(_ file: URL) -> Bool { pushable.withLock { $0.contains(file.path) } }
+
+    private struct Answer: Sendable { let remote: KosyncRemote? }
+
     /// Sends a saved position, without waiting. A burst of saves sends the last one.
     public static func push(_ record: ReadingProgress, file: URL, fragment: Int = 1) {
-        guard let account = accounts.load(),
+        guard let account = accounts.load(), mayPush(file),
               let progress = KosyncProgress.progress(for: record.position, fragment: fragment)
         else { return }
         let mine = generation.withLock { value -> Int in

@@ -101,10 +101,10 @@ struct KosyncSettingsSection: View {
         if let account { Task { await test(account) } }
     }
 
-    /// The address as a URL, or nil for one that names no web host.
+    /// The address as a URL, or nil for one that names no web host or would send the key in clear text to a public one.
     static func address(_ text: String) -> URL? {
         guard let url = URL(string: text.trimmingCharacters(in: .whitespaces)),
-              ["http", "https"].contains(url.scheme?.lowercased()), url.host() != nil
+              KosyncAccount.accepts(url), url.host() != nil
         else { return nil }
         return url
     }

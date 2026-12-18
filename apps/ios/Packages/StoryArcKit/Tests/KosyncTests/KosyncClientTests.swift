@@ -11,11 +11,14 @@ struct KosyncClientTests {
     private static let account = KosyncAccount(
         address: URL(string: "https://sync.example.test")!, user: "ada", key: "key", deviceID: "device")
 
-    private func client(_ reply: @escaping @Sendable (URLRequest) -> (Int, String)) -> KosyncClient {
+    private func client(
+        _ account: KosyncAccount = KosyncClientTests.account,
+        _ reply: @escaping @Sendable (URLRequest) -> (Int, String)
+    ) -> KosyncClient {
         Stub.reply.withLock { $0 = reply }
         let configuration = URLSessionConfiguration.ephemeral
         configuration.protocolClasses = [Stub.self]
-        return KosyncClient(account: Self.account, configuration: configuration)
+        return KosyncClient(account: account, configuration: configuration)
     }
 
     @Test func aPulledRecordIsParsedAndAnUnknownBookIsNoRecord() async throws {
@@ -58,6 +61,78 @@ struct KosyncClientTests {
 
         await #expect(throws: KosyncError.unreachable) { try await broken.authorize() }
     }
+
+    @Test func aPullGivesUpAfterFourSecondsAndAPushAfterFifteen() {
+        #expect(KosyncRequest.progress(of: "abc", Self.account).timeoutInterval == 4)
+        #expect(KosyncRequest.authorize(Self.account).timeoutInterval == 15)
+    }
+
+    @Test func aRedirectIsNotFollowedAndSendsNoKeyToTheOtherOrigin() async {
+        let hosts = Mutex<[String]>([])
+        let moved = client { request in
+            hosts.withLock { $0.append(request.url?.host() ?? "") }
+            return request.url?.host() == "sync.example.test" ? (302, "") : (200, "{}")
+        }
+
+        await #expect(throws: KosyncError.unreachable) { try await moved.progress(of: "abc") }
+
+        #expect(hosts.withLock { $0 } == ["sync.example.test"])
+    }
+
+    @Test func anAddressThatIsNotHttpOrHttpsOrSendsTheKeyInClearIsUnreachable() async {
+        for text in ["file:///etc/hosts", "ftp://sync.example.test", "http://sync.example.test"] {
+            let address = URL(string: text)!
+            #expect(!KosyncAccount.accepts(address))
+            let account = KosyncAccount(address: address, user: "ada", key: "key", deviceID: "d")
+            await #expect(throws: KosyncError.unreachable) {
+                try await client(account) { _ in (200, "{}") }.push(document: "abc", progress: "1", percentage: 0.1)
+            }
+        }
+        for text in ["https://sync.example.test", "http://192.168.1.4:5002", "http://nas.local", "HTTP://localhost:5002"] {
+            #expect(KosyncAccount.accepts(URL(string: text)!))
+        }
+    }
+
+    @Test func anAnswerOverOneMebibyteIsNoAnswer() async {
+        let large = client { _ in (200, String(repeating: " ", count: 1024 * 1024 + 1)) }
+
+        await #expect(throws: KosyncError.unreachable) { try await large.progress(of: "abc") }
+    }
+
+    // A pull that did not hear from the server must not let the reader's position 0 overwrite it.
+
+    @Test func anAnsweredPullLetsTheBookPushWhetherTheServerHasARecordOrNot() async {
+        let a = URL(filePath: "/books/a.cbz")
+        let b = URL(filePath: "/books/b.cbz")
+        #expect(!KosyncSync.mayPush(a))
+
+        let found = await KosyncSync.ask(
+            client { _ in (200, #"{"document":"doc","progress":"6","percentage":0.5}"#) },
+            file: a, document: "doc", hadLocal: false)
+        #expect(found?.percentage == 0.5)
+        #expect(KosyncSync.mayPush(a))
+
+        let none = await KosyncSync.ask(client { _ in (404, "{}") }, file: b, document: "doc", hadLocal: false)
+        #expect(none == nil)
+        #expect(KosyncSync.mayPush(b))
+    }
+
+    @Test func aPullThatFailedDoesNotLetABookWithoutALocalRecordPush() async {
+        let file = URL(filePath: "/books/c.cbz")
+
+        let failed = await KosyncSync.ask(client { _ in (500, "{}") }, file: file, document: "doc", hadLocal: false)
+
+        #expect(failed == nil)
+        #expect(!KosyncSync.mayPush(file))
+    }
+
+    @Test func aPullThatFailedStillLetsABookPushWhenALocalRecordExistedBefore() async {
+        let file = URL(filePath: "/books/d.cbz")
+
+        _ = await KosyncSync.ask(client { _ in (500, "{}") }, file: file, document: "doc", hadLocal: true)
+
+        #expect(KosyncSync.mayPush(file))
+    }
 }
 
 // Not `final`: `URLProtocol` is overridden through `class` methods.
@@ -73,6 +148,10 @@ private class Stub: URLProtocol, @unchecked Sendable {
         guard let url = request.url,
               let response = HTTPURLResponse(url: url, statusCode: status, httpVersion: nil, headerFields: nil)
         else { return }
+        if status == 302, let other = URL(string: "https://other.example.test/x") {
+            client?.urlProtocol(self, wasRedirectedTo: URLRequest(url: other), redirectResponse: response)
+            return
+        }
         client?.urlProtocol(self, didReceive: response, cacheStoragePolicy: .notAllowed)
         client?.urlProtocol(self, didLoad: Data(body.utf8))
         client?.urlProtocolDidFinishLoading(self)

@@ -31,6 +31,7 @@ struct KosyncSettingsSectionTests {
         #expect(KosyncSettingsSection.address("http://192.168.1.4:5002") != nil)
         #expect(KosyncSettingsSection.address("sync.example.test") == nil)
         #expect(KosyncSettingsSection.address("ftp://sync.example.test") == nil)
+        #expect(KosyncSettingsSection.address("http://sync.example.test") == nil)
         #expect(KosyncSettingsSection.address("") == nil)
     }
 }
