@@ -15,21 +15,31 @@ A tick means the code exists and a host check asserts it. It does not mean anyon
 
 - [x] 2.1 `KosyncAccount` on both platforms: address and user name plain, key in `CredentialStore`.
 
-## 3. Wiring and screen (needs a device)
+## 3. Wiring and screen
 
-- [ ] 3.1 Settings rows: address, user name, password, test button. Strings in four languages.
-- [ ] 3.2 Pull when a book opens and push on save, EPUB, PDF and page-based comics.
-- [ ] 3.3 Grey state for an unreachable server.
-- [ ] 3.4 Snapshot tests of the new rows on both platforms.
-- [ ] 3.5 `scripts/kosync-server.mjs` on port 5002, row in AGENTS.md section 7.
+- [x] 3.1 Settings rows: address, user name, password, test button. Strings in four languages. Both platforms.
+- [x] 3.2 Pull when a book opens and push on save, EPUB, PDF and page-based comics. Both platforms, for a file on the device. The decision is host-tested (`KosyncSyncTest`, `KosyncSyncTests`); no reader was run.
+- [x] 3.3 Grey state for an unreachable server. Android snapshot `kosync-rows-unreachable`; the sentence table is tested on both platforms.
+- [x] 3.4 Snapshot tests of the new rows: Android (`Catalogue12KosyncRowsTest`, form and unreachable, light, dark and largest).
+- [ ] 3.4a The iOS snapshot of `KosyncSettingsSection` needs a simulator: record it with `pnpm snap:ios:record` and look at it.
+- [x] 3.5 `scripts/kosync-server.mjs` on port 5002, row in AGENTS.md section 7. Self-test in `pnpm lint`. Client tests: `KosyncClientTest` (local server) and `KosyncClientTests` (stubbed transport).
+- [x] 3.5a Certificate pins: the Android client installs `OpdsTrust` before anything connects (`KosyncTrustTest`, with a body request); the iOS client uses `OpdsTrustDelegate`. Settings describe an untrusted certificate and offer to trust it.
 - [ ] 3.6 Device check against a real KOReader sync server.
 
 ## 4. Release notes and gates
 
-- [ ] 4.1 One line in `RELEASE_NOTES.md`, four languages, when the screen exists.
+- [ ] 4.1 One line in `RELEASE_NOTES.md`, four languages. Not added: Play's text in fr-FR is 496 characters now, and any line passes 500. Add it when a release makes room.
 - [ ] 4.2 `pnpm lint`, `pnpm spec:validate`, `pnpm spec:guard`.
 
 ## Notes
+
+- Pull is capped at four seconds and runs just before the reader reads its recorded position.
+  Push waits half a second on iOS and runs on its own scope, so a burst of page turns sends the
+  last one. Neither blocks reading. A failed push is not queued: the next save sends the place.
+- shortcut: a book with no file on the device (SMB, HTTP streams) is not named, so not synced.
+- shortcut: a book never opened here has no local record. The pull reads the server against a
+  start-of-book stand-in and saves only when the server is ahead.
+- shortcut: a conflict that the merge calls "both moved" resolves to the further position with no notice.
 
 - Ticks in 1 and 2 mean host tests pass. The Kosync client has no test against a server: it is a
   thin transport over tested request builders and parsers (3.5 and 3.6 cover it).
