@@ -67,6 +67,21 @@ struct OpdsClientTests {
         #expect(seen.value == "Bearer abc123")
     }
 
+    @Test func aNamedHeaderCredentialGoesOutUnderItsOwnName() async throws {
+        let seen = Captured()
+        let other = Captured()
+        let client = client { request in
+            seen.value = request.value(forHTTPHeaderField: "X-API-Key")
+            other.value = request.value(forHTTPHeaderField: "Authorization")
+            return .response(status: 200, headers: [:], body: Data(Self.atom.utf8))
+        }
+        _ = try await client.feed(
+            at: URL(string: "https://library.example/opds/")!,
+            credential: .header(name: "X-API-Key", value: "k1")
+        )
+        #expect(seen.value == "k1" && other.value == nil)
+    }
+
     @Test func aChallengeSaysWhichSchemeToAskFor() async throws {
         let client = client { _ in
             .response(status: 401, headers: ["WWW-Authenticate": "Basic realm=\"opds\""], body: Data())

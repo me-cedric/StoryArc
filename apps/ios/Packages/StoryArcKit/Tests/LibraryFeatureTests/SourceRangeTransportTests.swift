@@ -22,6 +22,7 @@ struct SourceRangeTransportTests {
     /// `.serialized`.
     private final class Stub: URLProtocol, @unchecked Sendable {
         nonisolated(unsafe) static var authorization: String?
+        nonisolated(unsafe) static var apiKey: String?
         nonisolated(unsafe) static var url: URL?
 
         override static func canInit(with request: URLRequest) -> Bool { true }
@@ -29,6 +30,7 @@ struct SourceRangeTransportTests {
 
         override func startLoading() {
             Self.authorization = request.value(forHTTPHeaderField: "Authorization")
+            Self.apiKey = request.value(forHTTPHeaderField: "X-API-Key")
             Self.url = request.url
             guard let from = request.url,
                   let response = HTTPURLResponse(
@@ -85,6 +87,30 @@ struct SourceRangeTransportTests {
         _ = try await transport.fetch(url, from: 0, through: 0)
 
         #expect(Stub.authorization == "Bearer abc123")
+    }
+
+    @Test("A named-header credential goes out under its own header name")
+    func namedHeaderCredential() async throws {
+        let credentials = CredentialStore(service: "app.storyarc.tests.\(UUID().uuidString)")
+        let sourceID = UUID()
+        let reference = CredentialStore.reference(for: sourceID)
+        #expect(credentials.save(OpdsCredential.header(name: "X-API-Key", value: "k1").stored, for: reference))
+        defer { credentials.remove(reference) }
+
+        let source = Source(
+            id: sourceID,
+            displayName: "Komga",
+            kind: .komgaServer,
+            credentialReference: reference,
+            locator: "https://library.example"
+        )
+        let transport = transport(sources: [source], credentials: credentials)
+
+        let url = try #require(URL(string: "https://library.example/book.cbz"))
+        _ = try await transport.fetch(url, from: 0, through: 0)
+
+        #expect(Stub.apiKey == "k1")
+        #expect(Stub.authorization == nil)
     }
 
     @Test("An address with no configured source carries no credential")

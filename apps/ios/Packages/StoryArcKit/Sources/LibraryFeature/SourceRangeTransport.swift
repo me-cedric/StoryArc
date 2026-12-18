@@ -104,7 +104,7 @@ public struct SourceRangeTransport: RangeTransport {
         var request = URLRequest(url: url)
         request.cachePolicy = .reloadIgnoringLocalCacheData
         if let origin, let credential = credential(for: origin), origin.admits(url) {
-            request.setValue(credential.header, forHTTPHeaderField: "Authorization")
+            request.setValue(credential.header, forHTTPHeaderField: credential.headerName)
         }
         return request
     }

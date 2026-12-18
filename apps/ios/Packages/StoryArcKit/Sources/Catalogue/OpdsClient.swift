@@ -202,7 +202,7 @@ public actor OpdsClient {
 
         var request = URLRequest(url: url)
         if let credential, origin?.admits(url) == true {
-            request.setValue(credential.header, forHTTPHeaderField: "Authorization")
+            request.setValue(credential.header, forHTTPHeaderField: credential.headerName)
         }
 
         let data: Data
