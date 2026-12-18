@@ -588,6 +588,7 @@ Take the next free number, and add the row here in the same commit.
 | 5001 | Kavita server, for the UI walks that add one through the real form | `node scripts/kavita-server.mjs <corpus> --port 5001` |
 | 5003 | Komga server, in-memory fixture | `node scripts/komga-server.mjs` |
 | 5002 | KOReader sync server (kosync) | `node scripts/kosync-server.mjs` |
+| 5004 | Audiobookshelf server, in-memory fixture | `node scripts/audiobookshelf-server.mjs <corpus>` |
 
 - **iOS:** `StoryArcKit` builds with `InternalImportsByDefault`. Public API that
   exposes a Foundation or SwiftUI type needs `public import`, not `import`.
