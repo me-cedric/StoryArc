@@ -181,6 +181,9 @@ public struct OpdsEntry: Sendable, Equatable, Identifiable {
     /// Every way this entry can be obtained, in the order the feed listed them.
     public let acquisitions: [OpdsAcquisition]
 
+    /// The page stream the entry offers, when it offers one. OPDS-PSE.
+    public let pageStream: OpdsPageStream?
+
     public init(
         id: String,
         title: String,
@@ -191,7 +194,8 @@ public struct OpdsEntry: Sendable, Equatable, Identifiable {
         updated: Date? = nil,
         cover: URL? = nil,
         thumbnail: URL? = nil,
-        acquisitions: [OpdsAcquisition] = []
+        acquisitions: [OpdsAcquisition] = [],
+        pageStream: OpdsPageStream? = nil
     ) {
         self.id = id
         self.title = title
@@ -203,6 +207,45 @@ public struct OpdsEntry: Sendable, Equatable, Identifiable {
         self.cover = cover
         self.thumbnail = thumbnail
         self.acquisitions = acquisitions
+        self.pageStream = pageStream
+    }
+}
+
+/// A comic offered one page at a time: OPDS-PSE.
+///
+/// `opds-catalog`, *Page streaming*. The template stays a string because a `URL` percent-encodes
+/// the braces, and the only things that ever enter the address are two integers.
+public struct OpdsPageStream: Sendable, Equatable {
+    /// The link relation both dialects use.
+    public static let relation = "http://vaemendis.net/opds-pse/stream"
+
+    /// More pages than any comic has. A count is a hint from a stranger; this keeps one that
+    /// is absurd from becoming a page list.
+    public static let maxCount = 10_000
+
+    public let template: String
+    public let count: Int
+
+    /// Nil when the link cannot be used: no `{pageNumber}`, a count outside 1...``maxCount``, or
+    /// an address that is not `http` or `https`.
+    public init?(template: String, count: Int) {
+        guard template.contains("{pageNumber}"), (1...Self.maxCount).contains(count),
+              let probe = URL(string: template.replacingOccurrences(of: "{", with: "%7B")
+                  .replacingOccurrences(of: "}", with: "%7D")),
+              OpdsOrigin.isFetchable(probe)
+        else { return nil }
+        self.template = template
+        self.count = count
+    }
+
+    /// The address of one page, counted from zero. Nil outside the count.
+    public func pageURL(index: Int, maxWidth: Int) -> URL? {
+        guard (0..<count).contains(index) else { return nil }
+        return URL(
+            string: template
+                .replacingOccurrences(of: "{pageNumber}", with: String(index))
+                .replacingOccurrences(of: "{maxWidth}", with: String(maxWidth))
+        )
     }
 }
 

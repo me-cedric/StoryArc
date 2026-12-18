@@ -183,6 +183,14 @@ enum OpdsAtom {
             let count = Self.attribute("count", in: attributes).flatMap(Int.init)
 
             if entry != nil {
+                if relation == OpdsPageStream.relation {
+                    // `pse:count`: `attribute` finds a prefixed name. A link that is not usable
+                    // leaves the entry as it was.
+                    entry?.pageStream = OpdsDocument.resolveTemplate(raw, relativeTo: baseURL).flatMap {
+                        OpdsPageStream(template: $0, count: Self.attribute("count", in: attributes).flatMap(Int.init) ?? 0)
+                    }
+                    return
+                }
                 // 11.1: the one link an OPDS 1.2 section entry carries, not an acquisition
                 // and not the entry's own permalink.
                 if type.contains("application/atom+xml"), !["self", "up", "start"].contains(relation) {
@@ -304,6 +312,7 @@ enum OpdsAtom {
         var cover: URL?
         var thumbnail: URL?
         var acquisitions: [OpdsAcquisition] = []
+        var pageStream: OpdsPageStream?
 
         /// The entry's `application/atom+xml` link, when it has exactly the shape an OPDS
         /// 1.2 section entry does. See ``asSection()``.
@@ -321,7 +330,8 @@ enum OpdsAtom {
                 updated: updated,
                 cover: cover,
                 thumbnail: thumbnail,
-                acquisitions: acquisitions
+                acquisitions: acquisitions,
+                pageStream: pageStream
             )
         }
 

@@ -21,6 +21,23 @@ extension ComicArchiveOpener {
         remote.withLock { $0[scheme] = opener }
     }
 
+    /// Archives that are not bytes at all, such as a page stream. Same rules as the sources above.
+    private static let archives = Mutex<[String: @Sendable (URL) async throws -> any ComicArchiveReading]>([:])
+
+    /// Registers how to open a URL of the given scheme straight to an archive.
+    public static func registerArchive(
+        scheme: String,
+        opener: @escaping @Sendable (URL) async throws -> any ComicArchiveReading
+    ) {
+        archives.withLock { $0[scheme] = opener }
+    }
+
+    /// The archive behind a URL whose scheme has one registered.
+    static func archive(for url: URL) async throws -> (any ComicArchiveReading)? {
+        guard let scheme = url.scheme, let opener = archives.withLock({ $0[scheme] }) else { return nil }
+        return try await opener(url)
+    }
+
     /// Whether a URL belongs to a registered remote scheme.
     public static func isRemote(_ url: URL) -> Bool {
         guard let scheme = url.scheme else { return false }

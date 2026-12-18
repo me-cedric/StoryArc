@@ -119,7 +119,13 @@ enum OpdsJson {
             updated: wire.metadata.modified.flatMap(OpdsDates.parse),
             cover: images.first.flatMap { resolve($0.href) },
             thumbnail: images.last.flatMap { resolve($0.href) },
-            acquisitions: (wire.links ?? []).compactMap { acquisition($0, resolve: resolve) }
+            acquisitions: (wire.links ?? []).compactMap { acquisition($0, resolve: resolve) },
+            pageStream: (wire.links ?? []).first { $0.rel?.contains(OpdsPageStream.relation) == true }
+                .flatMap { link in
+                    resolve(link.href).flatMap {
+                        OpdsPageStream(template: OpdsDocument.template(of: $0), count: link.properties?.pseCount ?? 0)
+                    }
+                }
         )
     }
 

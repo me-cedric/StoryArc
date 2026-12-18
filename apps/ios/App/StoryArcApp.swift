@@ -136,13 +136,14 @@ struct StoryArcApp: App {
         // same credential and trust the same certificates the download queue does, or a
         // catalogue behind Basic, Bearer or a pinned self-signed certificate answers 401 or
         // fails TLS the moment a reader opens a book while it is still arriving — dl-core 1.6.
-        HttpSource.register(
-            transport: SourceRangeTransport(
-                pins: .app,
-                credentials: CredentialStore(),
-                sources: { SourceStore().registry().sources }
-            )
+        let sourceTransport = SourceRangeTransport(
+            pins: .app,
+            credentials: CredentialStore(),
+            sources: { SourceStore().registry().sources }
         )
+        HttpSource.register(transport: sourceTransport)
+        // `opds-catalog`'s *Page streaming*: the same credential and pins, one request a page.
+        PageStreamAddress.register(transport: sourceTransport)
 
         // dl-core 1.3: the queue used to come to life only when a reader opened a catalogue
         // page, so a background completion arriving before that had no queue to adopt it —

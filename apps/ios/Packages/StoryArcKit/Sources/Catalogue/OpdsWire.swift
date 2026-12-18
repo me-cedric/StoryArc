@@ -76,6 +76,15 @@ struct OpdsWireLink: Decodable {
 struct OpdsWireProperties: Decodable {
     let numberOfItems: Int?
 
+    /// OPDS-PSE's page count. A count typed as a string fails the link's `properties`, which
+    /// the link decoder reads with `try?`, so the link keeps no hints.
+    let pseCount: Int?
+
+    private enum CodingKeys: String, CodingKey {
+        case numberOfItems, indirectAcquisition
+        case pseCount = "pse:count"
+    }
+
     /// Present, non-empty, when the standard's `indirectAcquisition` names another step
     /// between this link and an openable file. Its own content is never read — the outer
     /// link's `type` is what `publication-formats` already shows the reader as "offered

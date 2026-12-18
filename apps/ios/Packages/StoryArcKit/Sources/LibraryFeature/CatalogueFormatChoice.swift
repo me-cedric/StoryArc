@@ -25,10 +25,23 @@ struct CatalogueFormatChoice: View {
 
     let onRemove: () -> Void
 
+    /// Read the pages one at a time, with no download. Used only when the entry has a stream.
+    let onStream: () -> Void
+
     var body: some View {
         let offered = CatalogueAcquisition.readable(in: entry)
 
         VStack(alignment: .leading, spacing: StoryArcSpace.md) {
+            if entry.pageStream != nil {
+                Button(action: onStream) {
+                    Text("catalogue.detail.readStreamed", bundle: .module)
+                        .frame(maxWidth: .infinity)
+                        .padding(.vertical, StoryArcSpace.xs)
+                }
+                .buttonStyle(.bordered)
+                .tint(theme.accent)
+            }
+
             if !offered.isEmpty {
                 Button(action: onRead) {
                     Text("catalogue.detail.read", bundle: .module)
@@ -125,7 +138,7 @@ struct CatalogueFormatChoice: View {
                     .foregroundStyle(theme.palette.textSecondary)
             }
 
-            if unreadable.isEmpty, unsupported.isEmpty,
+            if unreadable.isEmpty, unsupported.isEmpty, entry.pageStream == nil,
                CatalogueAcquisition.readable(in: entry).isEmpty {
                 Text("catalogue.entry.noDownload", bundle: .module)
                     .textRole(.footnote)

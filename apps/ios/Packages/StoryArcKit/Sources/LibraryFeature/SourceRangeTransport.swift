@@ -57,16 +57,8 @@ public struct SourceRangeTransport: RangeTransport {
     }
 
     public func fetch(_ url: URL, from: Int64, through: Int64) async throws -> HttpAnswer {
-        guard OpdsOrigin.isFetchable(url) else { throw SourceRangeTransportError.unfetchable }
-        let origin = OpdsOrigin(url: url)
-        if origin?.downgrades(url) == true { throw SourceRangeTransportError.downgraded }
-
-        var request = URLRequest(url: url)
+        var request = try authorised(url)
         request.setValue("bytes=\(from)-\(through)", forHTTPHeaderField: "Range")
-        request.cachePolicy = .reloadIgnoringLocalCacheData
-        if let origin, let credential = credential(for: origin), origin.admits(url) {
-            request.setValue(credential.header, forHTTPHeaderField: "Authorization")
-        }
 
         let (body, response) = try await session.data(for: request)
         guard let http = response as? HTTPURLResponse else { throw SourceError.unreadable }
@@ -79,6 +71,42 @@ public struct SourceRangeTransport: RangeTransport {
             // reports where it ended up, which is how `HttpSource` notices it was moved.
             url: http.url ?? url
         )
+    }
+
+    /// One page of an OPDS-PSE stream: a plain GET under the rules of every other request here.
+    ///
+    /// The body is read a byte at a time and refused at the first byte over `maxBytes`, so a
+    /// server cannot choose how much memory the app holds: neither the status line nor
+    /// `Content-Length` sizes anything.
+    public func page(_ url: URL, maxBytes: Int = PageStreamArchive.maxPageBytes) async throws -> Data {
+        let (bytes, response) = try await session.bytes(for: authorised(url))
+        guard let http = response as? HTTPURLResponse else { throw SourceError.unreadable }
+        guard http.statusCode == 200 else { throw PageStreamError.refused(status: http.statusCode) }
+        if let origin = OpdsOrigin(url: url), let landed = http.url, origin.downgrades(landed) {
+            throw SourceRangeTransportError.downgraded
+        }
+        guard http.expectedContentLength <= Int64(maxBytes) else { throw PageStreamError.tooLarge }
+        var body = Data()
+        for try await byte in bytes {
+            guard body.count < maxBytes else { throw PageStreamError.tooLarge }
+            body.append(byte)
+        }
+        return body
+    }
+
+    /// A request for `url` that has passed the origin rules, with the credential when the
+    /// address is the configured source's own origin.
+    private func authorised(_ url: URL) throws -> URLRequest {
+        guard OpdsOrigin.isFetchable(url) else { throw SourceRangeTransportError.unfetchable }
+        let origin = OpdsOrigin(url: url)
+        if origin?.downgrades(url) == true { throw SourceRangeTransportError.downgraded }
+
+        var request = URLRequest(url: url)
+        request.cachePolicy = .reloadIgnoringLocalCacheData
+        if let origin, let credential = credential(for: origin), origin.admits(url) {
+            request.setValue(credential.header, forHTTPHeaderField: "Authorization")
+        }
+        return request
     }
 
     /// The credential of the one registered source whose own address is this origin, or

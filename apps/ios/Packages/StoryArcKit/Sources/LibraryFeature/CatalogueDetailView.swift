@@ -49,7 +49,8 @@ struct CatalogueDetailView: View {
                     isDownloaded: onDevice,
                     onTake: { link in Task { await take(using: link) } },
                     onRead: { Task { await read() } },
-                    onRemove: { confirmingRemoval = true }
+                    onRemove: { confirmingRemoval = true },
+                    onStream: readStreamed
                 )
 
                 if let summary = entry.summary, !summary.isEmpty {
@@ -137,6 +138,25 @@ struct CatalogueDetailView: View {
     private func read() async {
         guard let best = CatalogueAcquisition.best(of: entry) else { return }
         await take(using: best)
+    }
+
+    /// Opens the comic page by page from the catalogue's OPDS-PSE stream. Nothing is queued
+    /// and nothing is written to disk; the identity is the stream's own address.
+    private func readStreamed() {
+        guard let stream = entry.pageStream, let address = PageStreamAddress.make(stream) else { return }
+        onOpen(
+            Publication(
+                identity: PublicationIdentity(normalizedPath: address.absoluteString),
+                format: .cbz,
+                displayTitle: entry.title,
+                series: entry.series,
+                authors: entry.authors,
+                summary: entry.summary,
+                origin: .inferred,
+                pageCount: stream.count
+            ),
+            address
+        )
     }
 
     /// Fetches one acquisition and hands what came back to the reader.

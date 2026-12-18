@@ -697,6 +697,35 @@
         }
       }
     },
+    "catalogue.detail.readStreamed": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ohne Download lesen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Read without downloading"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Leer sin descargar"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lire sans télécharger"
+          }
+        }
+      }
+    },
     "catalogue.detail.unsupported %@": {
       "extractionState": "manual",
       "localizations": {

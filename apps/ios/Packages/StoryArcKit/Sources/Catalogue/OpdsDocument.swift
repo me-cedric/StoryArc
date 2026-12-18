@@ -70,8 +70,12 @@ public enum OpdsDocument {
     /// are put back and the result stays a string — there is nothing to fetch until a term
     /// is substituted in.
     static func resolveTemplate(_ href: String, relativeTo base: URL) -> String? {
-        guard let url = resolve(href, relativeTo: base) else { return nil }
-        return url.absoluteString
+        resolve(href, relativeTo: base).map(template(of:))
+    }
+
+    /// An address resolved by ``resolve(_:relativeTo:)``, with its braces put back.
+    static func template(of url: URL) -> String {
+        url.absoluteString
             .replacingOccurrences(of: "%7B", with: "{")
             .replacingOccurrences(of: "%7D", with: "}")
     }
