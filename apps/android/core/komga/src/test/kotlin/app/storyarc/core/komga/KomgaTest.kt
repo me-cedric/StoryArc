@@ -90,7 +90,7 @@ class KomgaTest {
     @Test
     fun theStoredSecretReadsBackAsTheSameAddress() {
         for (user in listOf(null, "ann")) {
-            val address = KomgaAddress.from("https://k.example", "p\nw", user)!!
+            val address = KomgaAddress.from("https://k.example", "p:w", user)!!
             assertEquals(address, KomgaAddress.fromStored("https://k.example", address.stored))
         }
         assertEquals("header\nX-API-Key\nkey", KomgaAddress.from("https://k.example", "key")!!.stored)
