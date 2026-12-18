@@ -17,50 +17,54 @@ only. Play shows the first two groups; the GitHub release shows all three.
 - Download progress shows on the lock screen.
 - iOS: Siri and Shortcuts continue your book or audiobook.
 - Look up or translate selected words in books and PDFs.
-- See your reading time and days in a row under Settings, Privacy.
+- See your reading time and days in a row in Settings.
 - Add a Kavita server that has a private certificate.
-- Read comics page by page from OPDS catalogues, with no download.
-- Android: a setting for e-ink screens.
+- Read OPDS comics page by page, with no download.
 - Add a WebDAV folder.
+- Sync your place with a KOReader sync server.
+- Android: a setting for e-ink screens.
 
 ### de-DE
 
 #### Phones and tablets
 
-- Der Download-Fortschritt erscheint auf dem Sperrbildschirm.
-- iOS: Siri und Kurzbefehle setzen dein Buch oder Hörbuch fort.
-- Markierte Wörter in Büchern und PDFs nachschlagen oder übersetzen.
-- Lesezeit und Tage in Folge unter Einstellungen, Datenschutz.
+- Download-Fortschritt auf dem Sperrbildschirm.
+- iOS: Siri und Kurzbefehle setzen Buch oder Hörbuch fort.
+- Markierte Wörter nachschlagen oder übersetzen.
+- Lesezeit und Tage in Folge in den Einstellungen.
 - Kavita-Server mit privatem Zertifikat hinzufügen.
-- Comics aus OPDS-Katalogen Seite für Seite lesen, ohne Download.
-- Android: eine Einstellung für E-Ink-Bildschirme.
+- OPDS-Comics Seite für Seite lesen, ohne Download.
 - WebDAV-Ordner hinzufügen.
+- Lesestand mit einem KOReader-Sync-Server abgleichen.
+- Android: Einstellung für E-Ink-Bildschirme.
 
 ### es-ES
 
 #### Phones and tablets
 
-- El progreso de las descargas aparece en la pantalla de bloqueo.
+- Progreso de descargas en la pantalla de bloqueo.
 - iOS: Siri y Atajos siguen tu libro o audiolibro.
-- Consulta o traduce las palabras seleccionadas en libros y PDF.
-- Tu tiempo de lectura y los días seguidos en Ajustes, Privacidad.
+- Consulta o traduce las palabras seleccionadas.
+- Tiempo de lectura y días seguidos en Ajustes.
 - Añade un servidor Kavita con certificado privado.
-- Lee cómics página a página desde catálogos OPDS, sin descargar.
-- Android: un ajuste para pantallas e-ink.
+- Lee cómics OPDS página a página, sin descargar.
 - Añade una carpeta WebDAV.
+- Sincroniza tu posición con un servidor KOReader.
+- Android: un ajuste para pantallas e-ink.
 
 ### fr-FR
 
 #### Phones and tablets
 
-- La progression des téléchargements s’affiche sur l’écran verrouillé.
-- iOS : Siri et Raccourcis reprennent votre livre ou votre livre audio.
-- Recherchez ou traduisez les mots sélectionnés dans les livres et les PDF.
-- Votre temps de lecture et vos jours d’affilée dans Réglages, Confidentialité.
+- Progression des téléchargements sur l’écran verrouillé.
+- iOS : Siri et Raccourcis reprennent votre livre ou livre audio.
+- Recherchez ou traduisez les mots sélectionnés.
+- Temps de lecture et jours d’affilée dans Réglages.
 - Ajoutez un serveur Kavita à certificat privé.
-- Lisez des BD page par page depuis les catalogues OPDS, sans téléchargement.
-- Android : un réglage pour écran e-ink.
+- Lisez des BD OPDS page par page, sans téléchargement.
 - Ajoutez un dossier WebDAV.
+- Synchronisez votre position avec un serveur KOReader.
+- Android : un réglage pour écran e-ink.
 
 ## 0.2.4
 
