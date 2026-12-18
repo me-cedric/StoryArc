@@ -1702,6 +1702,90 @@
     <value>Kavita-Bibliothek</value>
     <comment>kavita.title</comment>
   </data>
+  <data name="komga_address_hint" xml:space="preserve">
+    <value>Die Adresse des Servers, ohne /api.</value>
+    <comment>komga.address.hint</comment>
+  </data>
+  <data name="komga_address_prompt" xml:space="preserve">
+    <value>komga.example.com</value>
+    <comment>komga.address.prompt</comment>
+  </data>
+  <data name="komga_book_pages__lld" xml:space="preserve">
+    <value>{0} Seiten</value>
+    <comment>komga.book.pages %lld</comment>
+  </data>
+  <data name="komga_book_unservable" xml:space="preserve">
+    <value>Der Server kann diese Datei nicht lesen.</value>
+    <comment>komga.book.unservable</comment>
+  </data>
+  <data name="komga_collections" xml:space="preserve">
+    <value>Sammlungen</value>
+    <comment>komga.collections</comment>
+  </data>
+  <data name="komga_error_clearText" xml:space="preserve">
+    <value>StoryArc sendet kein Passwort unverschlüsselt an einen Server außerhalb deines Netzwerks. Verwende https.</value>
+    <comment>komga.error.clearText</comment>
+  </data>
+  <data name="komga_error_notKomga" xml:space="preserve">
+    <value>Diese Adresse hat geantwortet, aber nicht wie ein Komga-Server.</value>
+    <comment>komga.error.notKomga</comment>
+  </data>
+  <data name="komga_error_rejected" xml:space="preserve">
+    <value>Komga hat diesen Schlüssel oder dieses Passwort abgelehnt. Prüfe ihn in deinen Komga-Kontoeinstellungen.</value>
+    <comment>komga.error.rejected</comment>
+  </data>
+  <data name="komga_error_secretNotStored" xml:space="preserve">
+    <value>Dieses Gerät hat die Zugangsdaten nicht gespeichert, daher wurde der Server nicht hinzugefügt. Es wurde nichts halb gespeichert.</value>
+    <comment>komga.error.secretNotStored</comment>
+  </data>
+  <data name="komga_libraries" xml:space="preserve">
+    <value>Bibliotheken</value>
+    <comment>komga.libraries</comment>
+  </data>
+  <data name="komga_library_unavailable" xml:space="preserve">
+    <value>Nicht verfügbar</value>
+    <comment>komga.library.unavailable</comment>
+  </data>
+  <data name="komga_lists_unsupported" xml:space="preserve">
+    <value>Dieser Server kann sie nicht auflisten.</value>
+    <comment>komga.lists.unsupported</comment>
+  </data>
+  <data name="komga_markRead" xml:space="preserve">
+    <value>Als gelesen markieren</value>
+    <comment>komga.markRead</comment>
+  </data>
+  <data name="komga_markUnread" xml:space="preserve">
+    <value>Als ungelesen markieren</value>
+    <comment>komga.markUnread</comment>
+  </data>
+  <data name="komga_readLists" xml:space="preserve">
+    <value>Leselisten</value>
+    <comment>komga.readLists</comment>
+  </data>
+  <data name="komga_secret_hint" xml:space="preserve">
+    <value>Er wird im sicheren Speicher dieses Geräts abgelegt.</value>
+    <comment>komga.secret.hint</comment>
+  </data>
+  <data name="komga_secret_label" xml:space="preserve">
+    <value>API-Schlüssel oder Passwort</value>
+    <comment>komga.secret.label</comment>
+  </data>
+  <data name="komga_series_read__lld__lld" xml:space="preserve">
+    <value>{0} von {1} gelesen</value>
+    <comment>komga.series.read %lld %lld</comment>
+  </data>
+  <data name="komga_title" xml:space="preserve">
+    <value>Komga-Server</value>
+    <comment>komga.title</comment>
+  </data>
+  <data name="komga_user_hint" xml:space="preserve">
+    <value>Leer lassen, um sich mit einem API-Schlüssel anzumelden.</value>
+    <comment>komga.user.hint</comment>
+  </data>
+  <data name="komga_user_label" xml:space="preserve">
+    <value>Benutzername (optional)</value>
+    <comment>komga.user.label</comment>
+  </data>
   <data name="kosync_about" xml:space="preserve">
     <value>Behalte in jedem Buch eine Stelle, in dieser App und auf KOReader-Geräten mit demselben Sync-Server.</value>
     <comment>kosync.about</comment>
@@ -3994,6 +4078,14 @@
     <value>Kavita-Bibliothek</value>
     <comment>source.kind.kavitaServer.title</comment>
   </data>
+  <data name="source_kind_komgaServer_explanation" xml:space="preserve">
+    <value>Bibliotheken, Leselisten und synchronisierter Fortschritt</value>
+    <comment>source.kind.komgaServer.explanation</comment>
+  </data>
+  <data name="source_kind_komgaServer_title" xml:space="preserve">
+    <value>Komga-Server</value>
+    <comment>source.kind.komgaServer.title</comment>
+  </data>
   <data name="source_kind_localFolder_explanation" xml:space="preserve">
     <value>Auf diesem Gerät, in iCloud Drive oder überall in Dateien</value>
     <comment>source.kind.localFolder.explanation</comment>
@@ -4125,6 +4217,10 @@
   <data name="sources_add_kavita" xml:space="preserve">
     <value>Kavita-Bibliothek</value>
     <comment>sources.add.kavita</comment>
+  </data>
+  <data name="sources_add_komga" xml:space="preserve">
+    <value>Komga-Server</value>
+    <comment>sources.add.komga</comment>
   </data>
   <data name="sources_add_share" xml:space="preserve">
     <value>Ein Computer in Ihrem Netzwerk</value>

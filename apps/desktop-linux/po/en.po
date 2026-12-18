@@ -1361,6 +1361,71 @@ msgstr "Ongoing"
 msgid "kavita.title"
 msgstr "Kavita library"
 
+msgid "komga.address.hint"
+msgstr "The server’s address. Leave out /api."
+
+msgid "komga.address.prompt"
+msgstr "komga.example.com"
+
+#, c-format
+msgid "komga.book.pages %d"
+msgstr "%d pages"
+
+msgid "komga.book.unservable"
+msgstr "The server cannot read this file."
+
+msgid "komga.collections"
+msgstr "Collections"
+
+msgid "komga.error.clearText"
+msgstr "StoryArc will not send a password over an unencrypted connection to a server outside your network. Use https."
+
+msgid "komga.error.notKomga"
+msgstr "That address answered, but not like a Komga server."
+
+msgid "komga.error.rejected"
+msgstr "Komga refused that key or password. Check it in your Komga account settings."
+
+msgid "komga.error.secretNotStored"
+msgstr "This device would not store the credentials, so the server was not added. Nothing was saved half-finished."
+
+msgid "komga.libraries"
+msgstr "Libraries"
+
+msgid "komga.library.unavailable"
+msgstr "Unavailable"
+
+msgid "komga.lists.unsupported"
+msgstr "This server cannot list them."
+
+msgid "komga.markRead"
+msgstr "Mark as read"
+
+msgid "komga.markUnread"
+msgstr "Mark as unread"
+
+msgid "komga.readLists"
+msgstr "Read lists"
+
+msgid "komga.secret.hint"
+msgstr "It is kept in this device’s secure storage."
+
+msgid "komga.secret.label"
+msgstr "API key or password"
+
+#, c-format
+msgid "komga.series.read %d %d"
+msgstr "%1$d of %2$d read"
+
+msgid "komga.title"
+msgstr "Komga server"
+
+msgid "komga.user.hint"
+msgstr "Leave it empty to sign in with an API key."
+
+msgid "komga.user.label"
+msgstr "User name (optional)"
+
 msgid "kosync.about"
 msgstr "Keep one place in each book across this app and KOReader devices that use the same sync server."
 
@@ -3162,6 +3227,12 @@ msgstr "Collections, reading lists and synced progress"
 msgid "source.kind.kavitaServer.title"
 msgstr "Kavita library"
 
+msgid "source.kind.komgaServer.explanation"
+msgstr "Libraries, read lists and synced progress"
+
+msgid "source.kind.komgaServer.title"
+msgstr "Komga server"
+
 msgid "source.kind.localFolder.explanation"
 msgstr "On this device, in iCloud Drive, or anywhere in Files"
 
@@ -3265,6 +3336,9 @@ msgstr "Open a file"
 
 msgid "sources.add.kavita"
 msgstr "Kavita library"
+
+msgid "sources.add.komga"
+msgstr "Komga server"
 
 msgid "sources.add.share"
 msgstr "A computer on your network"

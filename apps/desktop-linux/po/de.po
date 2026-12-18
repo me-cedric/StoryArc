@@ -1361,6 +1361,71 @@ msgstr "Laufend"
 msgid "kavita.title"
 msgstr "Kavita-Bibliothek"
 
+msgid "komga.address.hint"
+msgstr "Die Adresse des Servers, ohne /api."
+
+msgid "komga.address.prompt"
+msgstr "komga.example.com"
+
+#, c-format
+msgid "komga.book.pages %d"
+msgstr "%d Seiten"
+
+msgid "komga.book.unservable"
+msgstr "Der Server kann diese Datei nicht lesen."
+
+msgid "komga.collections"
+msgstr "Sammlungen"
+
+msgid "komga.error.clearText"
+msgstr "StoryArc sendet kein Passwort unverschlüsselt an einen Server außerhalb deines Netzwerks. Verwende https."
+
+msgid "komga.error.notKomga"
+msgstr "Diese Adresse hat geantwortet, aber nicht wie ein Komga-Server."
+
+msgid "komga.error.rejected"
+msgstr "Komga hat diesen Schlüssel oder dieses Passwort abgelehnt. Prüfe ihn in deinen Komga-Kontoeinstellungen."
+
+msgid "komga.error.secretNotStored"
+msgstr "Dieses Gerät hat die Zugangsdaten nicht gespeichert, daher wurde der Server nicht hinzugefügt. Es wurde nichts halb gespeichert."
+
+msgid "komga.libraries"
+msgstr "Bibliotheken"
+
+msgid "komga.library.unavailable"
+msgstr "Nicht verfügbar"
+
+msgid "komga.lists.unsupported"
+msgstr "Dieser Server kann sie nicht auflisten."
+
+msgid "komga.markRead"
+msgstr "Als gelesen markieren"
+
+msgid "komga.markUnread"
+msgstr "Als ungelesen markieren"
+
+msgid "komga.readLists"
+msgstr "Leselisten"
+
+msgid "komga.secret.hint"
+msgstr "Er wird im sicheren Speicher dieses Geräts abgelegt."
+
+msgid "komga.secret.label"
+msgstr "API-Schlüssel oder Passwort"
+
+#, c-format
+msgid "komga.series.read %d %d"
+msgstr "%1$d von %2$d gelesen"
+
+msgid "komga.title"
+msgstr "Komga-Server"
+
+msgid "komga.user.hint"
+msgstr "Leer lassen, um sich mit einem API-Schlüssel anzumelden."
+
+msgid "komga.user.label"
+msgstr "Benutzername (optional)"
+
 msgid "kosync.about"
 msgstr "Behalte in jedem Buch eine Stelle, in dieser App und auf KOReader-Geräten mit demselben Sync-Server."
 
@@ -3162,6 +3227,12 @@ msgstr "Sammlungen, Leselisten und synchronisierter Fortschritt"
 msgid "source.kind.kavitaServer.title"
 msgstr "Kavita-Bibliothek"
 
+msgid "source.kind.komgaServer.explanation"
+msgstr "Bibliotheken, Leselisten und synchronisierter Fortschritt"
+
+msgid "source.kind.komgaServer.title"
+msgstr "Komga-Server"
+
 msgid "source.kind.localFolder.explanation"
 msgstr "Auf diesem Gerät, in iCloud Drive oder überall in Dateien"
 
@@ -3265,6 +3336,9 @@ msgstr "Datei öffnen"
 
 msgid "sources.add.kavita"
 msgstr "Kavita-Bibliothek"
+
+msgid "sources.add.komga"
+msgstr "Komga-Server"
 
 msgid "sources.add.share"
 msgstr "Ein Computer in Ihrem Netzwerk"

@@ -21,6 +21,7 @@ only. Play shows the first two groups; the GitHub release shows all three.
 - Add a Kavita server that has a private certificate.
 - Read OPDS comics page by page, with no download.
 - Add a WebDAV folder.
+- Add a Komga server.
 - Sync your place with a KOReader sync server.
 - Android: a setting for e-ink screens.
 
@@ -35,6 +36,7 @@ only. Play shows the first two groups; the GitHub release shows all three.
 - Kavita-Server mit privatem Zertifikat hinzufügen.
 - OPDS-Comics Seite für Seite lesen, ohne Download.
 - WebDAV-Ordner hinzufügen.
+- Komga-Server hinzufügen.
 - Lesestand mit einem KOReader-Sync-Server abgleichen.
 - Android: Einstellung für E-Ink-Bildschirme.
 
@@ -49,6 +51,7 @@ only. Play shows the first two groups; the GitHub release shows all three.
 - Añade un servidor Kavita con certificado privado.
 - Lee cómics OPDS página a página, sin descargar.
 - Añade una carpeta WebDAV.
+- Añade un servidor Komga.
 - Sincroniza tu posición con un servidor KOReader.
 - Android: un ajuste para pantallas e-ink.
 
@@ -63,6 +66,7 @@ only. Play shows the first two groups; the GitHub release shows all three.
 - Ajoutez un serveur Kavita à certificat privé.
 - Lisez des BD OPDS page par page, sans téléchargement.
 - Ajoutez un dossier WebDAV.
+- Ajoutez un serveur Komga.
 - Synchronisez votre position avec un serveur KOReader.
 - Android : un réglage pour écran e-ink.
 
