@@ -75,4 +75,69 @@ class KosyncClientTest {
             runBlocking { KosyncClient(KosyncAccount("http://127.0.0.1:$port", "ada", "key", "d")).authorize() }
         }
     }
+
+    @Test
+    fun `a pull gives up after four seconds on a server that stalls`() {
+        server.removeContext("/")
+        server.createContext("/") { exchange ->
+            Thread.sleep(6_000)
+            exchange.sendResponseHeaders(200, -1)
+            exchange.close()
+        }
+        val started = System.nanoTime()
+
+        assertThrows(KosyncError.Unreachable::class.java) { runBlocking { client().progress("abc") } }
+
+        assertEquals(true, (System.nanoTime() - started) / 1_000_000 < 5_500)
+    }
+
+    @Test
+    fun `a redirect is not followed and sends no key to the other origin`() {
+        val other = HttpServer.create(InetSocketAddress("127.0.0.1", 0), 0)
+        var reached = 0
+        other.createContext("/") { exchange ->
+            reached++
+            exchange.sendResponseHeaders(200, -1)
+            exchange.close()
+        }
+        other.start()
+        try {
+            server.removeContext("/")
+            server.createContext("/") { exchange ->
+                exchange.responseHeaders.add("Location", "http://127.0.0.1:${other.address.port}/syncs/progress/abc")
+                exchange.sendResponseHeaders(302, -1)
+                exchange.close()
+            }
+
+            assertThrows(KosyncError.Unreachable::class.java) { runBlocking { client().progress("abc") } }
+            assertEquals(0, reached)
+        } finally {
+            other.stop(0)
+        }
+    }
+
+    @Test
+    fun `an address that is not http or https, or sends the key in clear to a public host, is unreachable and no crash`() {
+        for (address in listOf("file:///etc/hosts", "ftp://sync.example.test", "http://sync.example.test", "sync.example.test", "")) {
+            assertEquals(address, false, KosyncAddress.accepts(address))
+            assertThrows(KosyncError.Unreachable::class.java) {
+                runBlocking { KosyncClient(KosyncAccount(address, "ada", "key", "d")).push("abc", "1", 0.1) }
+            }
+        }
+        for (address in listOf("https://sync.example.test", "http://192.168.1.4:5002", "http://nas.local", "HTTP://localhost:5002")) {
+            assertEquals(address, true, KosyncAddress.accepts(address))
+        }
+    }
+
+    @Test
+    fun `an answer over one mebibyte is no answer`() {
+        server.removeContext("/")
+        server.createContext("/") { exchange ->
+            val body = ByteArray(1024 * 1024 + 1) { ' '.code.toByte() }
+            exchange.sendResponseHeaders(200, body.size.toLong())
+            exchange.responseBody.use { it.write(body) }
+        }
+
+        assertThrows(KosyncError.Unreachable::class.java) { runBlocking { client().progress("abc") } }
+    }
 }

@@ -23,6 +23,7 @@ import app.storyarc.core.catalogue.UntrustedCertificate
 import app.storyarc.core.designsystem.control.TextButton
 import app.storyarc.core.designsystem.theme.LocalStoryArcPalette
 import app.storyarc.core.designsystem.tokens.StoryArcSpace
+import app.storyarc.core.kosync.KosyncAddress
 import app.storyarc.core.kosync.KosyncError
 import app.storyarc.core.kosync.KosyncStatus
 import app.storyarc.core.kosync.KosyncSync
@@ -97,7 +98,7 @@ internal fun KosyncRows(
                     val made = KosyncAccount(address.trim(), user.trim(), KosyncAccount.key(password), UUID.randomUUID().toString())
                     // Nothing happens until all three are typed. Not a disabled button: it would
                     // read as a contrast fault, and a tap with an empty field says nothing useful.
-                    if (made.address.isNotEmpty() && made.user.isNotEmpty() && password.isNotEmpty() && store.save(made)) {
+                    if (KosyncAddress.accepts(made.address) && made.user.isNotEmpty() && password.isNotEmpty() && store.save(made)) {
                         account = made
                         password = ""
                         scope.launch { test(made) }

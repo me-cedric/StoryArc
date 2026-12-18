@@ -3,6 +3,7 @@ package app.storyarc.core.kosync
 import app.storyarc.core.catalogue.CertificatePins
 import app.storyarc.core.catalogue.OpdsTrust
 import app.storyarc.core.catalogue.UntrustedCertificate
+import app.storyarc.core.catalogue.WebDavAddress
 import app.storyarc.core.model.KosyncAccount
 import java.net.HttpURLConnection
 import java.net.URL
@@ -19,12 +20,13 @@ data class KosyncRequest(
     val url: String,
     val headers: Map<String, String>,
     val body: String? = null,
+    val timeoutMillis: Int = 15_000,
 ) {
     companion object {
         fun authorize(account: KosyncAccount) = request("users/auth", "GET", account)
 
         fun progress(document: String, account: KosyncAccount) =
-            request("syncs/progress/$document", "GET", account)
+            request("syncs/progress/$document", "GET", account).copy(timeoutMillis = PULL_TIMEOUT_MILLIS)
 
         fun push(document: String, progress: String, percentage: Double, account: KosyncAccount, device: String): KosyncRequest {
             val body = buildJsonObject {
@@ -37,6 +39,9 @@ data class KosyncRequest(
             val base = request("syncs/progress", "PUT", account)
             return base.copy(headers = base.headers + ("Content-Type" to "application/json"), body = body.toString())
         }
+
+        /** A pull holds the opening of a book, so a server that stalls is given four seconds. */
+        const val PULL_TIMEOUT_MILLIS = 4_000
 
         private fun request(path: String, method: String, account: KosyncAccount) = KosyncRequest(
             method = method,
@@ -61,6 +66,16 @@ sealed class KosyncError(message: String) : Exception(message) {
     class Untrusted(val certificate: UntrustedCertificate) : KosyncError("untrusted certificate")
 }
 
+/** Which addresses a kosync account may name: `http` or `https`, and the key never in clear text to a public host. */
+object KosyncAddress {
+    fun accepts(address: String): Boolean {
+        val scheme = address.substringBefore("://", "").lowercase()
+        // A user name makes the address one that carries credentials, which is what the rule asks about.
+        return (scheme == "http" || scheme == "https") &&
+            WebDavAddress.parse(address, "user")?.refusesClearTextCredentials == false
+    }
+}
+
 /** Talks to the server the reader configured, and to no other. */
 class KosyncClient(private val account: KosyncAccount, private val pins: CertificatePins = CertificatePins()) {
 
@@ -78,6 +93,8 @@ class KosyncClient(private val account: KosyncAccount, private val pins: Certifi
     }
 
     private suspend fun send(request: KosyncRequest): String = withContext(Dispatchers.IO) {
+        // Any other scheme would not even be an HttpURLConnection.
+        if (!KosyncAddress.accepts(account.address)) throw KosyncError.Unreachable()
         val connection = try {
             URL(request.url).openConnection() as HttpURLConnection
         } catch (_: java.io.IOException) {
@@ -85,8 +102,10 @@ class KosyncClient(private val account: KosyncAccount, private val pins: Certifi
         }
         try {
             connection.requestMethod = request.method
-            connection.connectTimeout = TIMEOUT_MILLIS
-            connection.readTimeout = TIMEOUT_MILLIS
+            connection.connectTimeout = request.timeoutMillis
+            connection.readTimeout = request.timeoutMillis
+            // A redirect would carry the key headers to another origin: it counts as unreachable.
+            connection.instanceFollowRedirects = false
             request.headers.forEach { (name, value) -> connection.setRequestProperty(name, value) }
             // Installed before anything connects: writing a body opens the socket.
             val untrusted = (connection as? HttpsURLConnection)?.let { OpdsTrust.install(it, pins) }
@@ -105,7 +124,9 @@ class KosyncClient(private val account: KosyncAccount, private val pins: Certifi
                 401 -> throw KosyncError.Refused()
                 // A book the server has never seen can answer 404 on some servers; that is no record.
                 404 -> "{}"
-                in 200..299 -> connection.inputStream.use { it.readBytes().decodeToString() }
+                in 200..299 -> connection.inputStream.use { stream ->
+                    stream.readNBytes(MAX_BODY_BYTES + 1).also { if (it.size > MAX_BODY_BYTES) throw KosyncError.Unreachable() }.decodeToString()
+                }
                 else -> throw KosyncError.Unreachable()
             }
         } catch (_: java.io.IOException) {
@@ -116,6 +137,6 @@ class KosyncClient(private val account: KosyncAccount, private val pins: Certifi
     }
 
     private companion object {
-        const val TIMEOUT_MILLIS = 15_000
+        const val MAX_BODY_BYTES = 1024 * 1024
     }
 }

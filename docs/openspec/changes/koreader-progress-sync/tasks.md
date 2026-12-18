@@ -24,6 +24,7 @@ A tick means the code exists and a host check asserts it. It does not mean anyon
 - [ ] 3.4a The iOS snapshot of `KosyncSettingsSection` needs a simulator: record it with `pnpm snap:ios:record` and look at it.
 - [x] 3.5 `scripts/kosync-server.mjs` on port 5002, row in AGENTS.md section 7. Self-test in `pnpm lint`. Client tests: `KosyncClientTest` (local server) and `KosyncClientTests` (stubbed transport).
 - [x] 3.5a Certificate pins: the Android client installs `OpdsTrust` before anything connects (`KosyncTrustTest`, with a body request); the iOS client uses `OpdsTrustDelegate`. Settings describe an untrusted certificate and offer to trust it.
+- [x] 3.5b Review fixes, both platforms, case for case: a pull has a 4 second connect and read timeout (`KosyncClientTest`, `KosyncClientTests`); a book is not pushed in a session until its pull was answered or a local record existed (`KosyncSyncTest`, `KosyncSyncTests`); no redirect is followed; only `http` and `https`, clear text only to a local host (`KosyncAddress`); a body over 1 MiB is unreachable. Each test was seen to fail with its fix removed.
 - [ ] 3.6 Device check against a real KOReader sync server.
 
 ## 4. Release notes and gates
@@ -35,7 +36,8 @@ A tick means the code exists and a host check asserts it. It does not mean anyon
 
 - Pull is capped at four seconds and runs just before the reader reads its recorded position.
   Push waits half a second on iOS and runs on its own scope, so a burst of page turns sends the
-  last one. Neither blocks reading. A failed push is not queued: the next save sends the place.
+  last one. A book sends nothing until its pull was answered, or a local record existed when it
+  opened, so a pull that failed cannot be followed by a push of position 0. Neither blocks reading. A failed push is not queued: the next save sends the place.
 - shortcut: a book with no file on the device (SMB, HTTP streams) is not named, so not synced.
 - shortcut: a book never opened here has no local record. The pull reads the server against a
   start-of-book stand-in and saves only when the server is ahead.

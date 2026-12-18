@@ -33,6 +33,17 @@ SHALL stay the authority. The server SHALL be a place the reader configured.
 - **AND** the server shows as unreachable in the grey style, not red
 - **AND** a failed push is sent again on the next save
 
+#### Scenario: A pull that failed does not overwrite the server
+- **WHEN** the pull of a book failed or timed out, and the book had no local record before it opened
+- **THEN** the app sends no position for that book in this session
+- **AND** a pull that the server answered, with "no record" too, lets the book send positions again
+
+#### Scenario: The server address is safe to send a key to
+- **WHEN** the reader enters a server address
+- **THEN** the app accepts only `http` and `https`, and `http` only for a host on the local network
+- **AND** a request follows no redirect, and a redirect counts as an unreachable server
+- **AND** an answer over one mebibyte counts as an unreachable server
+
 #### Scenario: No server
 - **WHEN** no server is configured
 - **THEN** the app makes no request and nothing changes
