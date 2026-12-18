@@ -45,6 +45,6 @@ watched it work on a device or against a real Komga server.
 
 ## 7. Fixture and release notes
 
-- [ ] 7.1 `scripts/komga-server.mjs` on port 5003, with a `--self-test`, and its row in `AGENTS.md` section 7.
+- [x] 7.1 `scripts/komga-server.mjs` on port 5003, with a `--self-test` (seen to fail when the progress write was broken), and its row in `AGENTS.md` section 7.
 - [ ] 7.2 One line in `RELEASE_NOTES.md` under `## Unreleased`, four languages, when the add flow works for a reader.
 - [ ] 7.3 Device check on API 36 and on a simulator against the mock and a real Komga.
