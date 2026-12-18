@@ -26,6 +26,9 @@ data class AbsRequest(
     val body: String? = null,
     val limit: Int = JSON_LIMIT,
 ) {
+    /** The route only: the headers hold the token and the login body holds the password. */
+    override fun toString(): String = "AbsRequest($method $url)"
+
     companion object {
         const val JSON_LIMIT = 4 * 1024 * 1024
         const val COVER_LIMIT = 8 * 1024 * 1024

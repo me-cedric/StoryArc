@@ -5,7 +5,7 @@ public import Persistence
 
 /// A configured Audiobookshelf server. The token is the login's bearer token; the password is
 /// used once and never kept. Android's `AudiobookshelfAccount` is the same value.
-public struct AudiobookshelfAccount: Sendable, Equatable {
+public struct AudiobookshelfAccount: Sendable, Equatable, CustomStringConvertible, CustomDebugStringConvertible {
     public let address: URL
     public let user: String
     public let token: String
@@ -15,6 +15,11 @@ public struct AudiobookshelfAccount: Sendable, Equatable {
         self.user = user
         self.token = token
     }
+
+    /// The server and the user, never the token.
+    public var description: String { "AudiobookshelfAccount(address: \(address), user: \(user), token: redacted)" }
+
+    public var debugDescription: String { description }
 
     /// Whether a server may be at the address: `http` or `https`, and `http` only to a host on
     /// the local network, as for WebDAV. The token goes in a header and must not cross the open web.

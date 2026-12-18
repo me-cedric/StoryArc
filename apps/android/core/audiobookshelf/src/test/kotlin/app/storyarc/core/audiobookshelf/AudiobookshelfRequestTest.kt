@@ -39,6 +39,17 @@ class AudiobookshelfRequestTest {
     }
 
     @Test
+    fun `no printed form holds the token or the password`() {
+        val printed = listOf(
+            account.toString(), AbsRequest.item(account, "li_1").toString(),
+            AbsRequest.login("https://abs.example.test/", "ann", "hunter2").toString(),
+        )
+        for (text in printed) {
+            assertFalse(text, "SECRET-TOKEN-VALUE" in text || "hunter2" in text)
+        }
+    }
+
+    @Test
     fun `login posts the user and password as JSON and sends no token`() {
         val request = AbsRequest.login("https://abs.example.test/", "ann", "p\"w")
 

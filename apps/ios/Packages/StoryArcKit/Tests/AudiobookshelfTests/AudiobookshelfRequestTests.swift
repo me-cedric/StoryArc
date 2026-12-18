@@ -32,6 +32,12 @@ struct AudiobookshelfRequestTests {
             == "https://abs.example.test/api/items/a%2Fb?expanded=1")
     }
 
+    @Test func theAccountPrintsNoToken() {
+        for text in [account.description, account.debugDescription, "\(account)", String(reflecting: account)] {
+            #expect(!text.contains("SECRET-TOKEN-VALUE"))
+        }
+    }
+
     @Test func anIdThatNamesADirectoryIsRefused() {
         for id in ["", ".", ".."] {
             #expect(throws: AbsError.badId) { try AbsRequest.item(account, id: id) }
