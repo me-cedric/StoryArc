@@ -318,6 +318,10 @@
     <value>Lire</value>
     <comment>catalogue.detail.read</comment>
   </data>
+  <data name="catalogue_detail_readStreamed" xml:space="preserve">
+    <value>Lire sans télécharger</value>
+    <comment>catalogue.detail.readStreamed</comment>
+  </data>
   <data name="catalogue_detail_unsupported___" xml:space="preserve">
     <value>Proposé sous forme de {0}, ce que StoryArc ne peut pas suivre.</value>
     <comment>catalogue.detail.unsupported %@</comment>

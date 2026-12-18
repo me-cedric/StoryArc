@@ -251,6 +251,9 @@ msgstr "Formats proposés"
 msgid "catalogue.detail.read"
 msgstr "Lire"
 
+msgid "catalogue.detail.readStreamed"
+msgstr "Lire sans télécharger"
+
 #, c-format
 msgid "catalogue.detail.unsupported %s"
 msgstr "Proposé sous forme de %s, ce que StoryArc ne peut pas suivre."
