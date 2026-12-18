@@ -239,6 +239,7 @@ internal fun EpubReaderViewModel.transitions(reduceMotion: Boolean, inBookPostur
         canFade = true,
         canCurlOverText = true,
         isReflowable = true,
+        eInk = eInk,
     )
 
 /**

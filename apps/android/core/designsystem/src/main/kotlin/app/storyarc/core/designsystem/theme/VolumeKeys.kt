@@ -42,3 +42,6 @@ val LocalVolumeTurns = staticCompositionLocalOf { VolumeTurns() }
  * composition that has no shell above it -- a preview, or a test of the reader alone.
  */
 val LocalTapTurnsPages = staticCompositionLocalOf { true }
+
+/** Whether the reader is on an e-ink screen (`AppSettings.eInkReading`): no fades in the chrome. */
+val LocalEInkReading = staticCompositionLocalOf { false }

@@ -45,6 +45,7 @@ internal data class ReaderAppearance(
     val chrome: AppearanceMode,
     val useDynamicColor: Boolean,
     val linkedPreset: ThemePreset?,
+    val eInk: Boolean = false,
 ) {
     companion object {
         /**
@@ -57,7 +58,11 @@ internal data class ReaderAppearance(
             ReaderAppearance(
                 chrome = settings.appearance,
                 useDynamicColor = settings.useDynamicColor,
-                linkedPreset = if (settings.linkReadingThemeToAppearance) {
+                eInk = settings.eInkReading,
+                // E-ink wins: Bold is held without being stored, like a followed appearance.
+                linkedPreset = if (settings.eInkReading) {
+                    ThemePreset.BOLD
+                } else if (settings.linkReadingThemeToAppearance) {
                     presetMatching(
                         device,
                         light = settings.lightReadingTheme,

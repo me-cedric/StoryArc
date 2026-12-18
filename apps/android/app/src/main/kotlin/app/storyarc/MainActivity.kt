@@ -14,6 +14,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import app.storyarc.core.designsystem.theme.LocalEInkReading
 import app.storyarc.core.designsystem.theme.LocalTapTurnsPages
 import app.storyarc.core.designsystem.theme.LocalVolumeTurns
 import app.storyarc.core.designsystem.theme.NaturalTheme
@@ -177,6 +178,7 @@ class MainActivity : ComponentActivity() {
                     // `page-transitions` makes the turn zones a setting, and the reader
                     // is a feature module that does not read the settings store.
                     LocalTapTurnsPages provides settings.turnPagesByTappingTheEdges,
+                    LocalEInkReading provides settings.eInkReading,
                 ) {
                     AppShell(
                         activity = this,

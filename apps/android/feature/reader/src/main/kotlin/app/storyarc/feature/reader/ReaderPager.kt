@@ -40,6 +40,7 @@ import app.storyarc.core.designsystem.navigation.currentPosture
 import app.storyarc.core.designsystem.navigation.tabletopFold
 import app.storyarc.core.designsystem.navigation.StoryArcSupportingPanes
 import app.storyarc.core.designsystem.theme.rememberWindowClass
+import app.storyarc.core.designsystem.theme.LocalEInkReading
 import app.storyarc.core.designsystem.theme.LocalTapTurnsPages
 import app.storyarc.core.designsystem.theme.LocalVolumeTurns
 import app.storyarc.core.designsystem.tokens.StoryArcSpace
@@ -79,13 +80,14 @@ internal fun Pager(
     val direction = viewModel.readingDirection(settings)
     val isRightToLeft = direction == ReadingDirection.RIGHT_TO_LEFT
     val reduceMotion by viewModel.reduceMotionFlow.collectAsStateWithLifecycle()
+    val eInk = LocalEInkReading.current
 
     // `native-experience`, *Foldable devices*: tabletop splits the reader at the fold (D3), and
     // book posture forces the spread and withholds the curl (D4). Anything else is flat (2.7).
     val posture = currentPosture()
     val isBookPosture = ReaderPosture.of(posture) == ReaderPosture.BOOK
     val tabletopFold = posture.tabletopFold()?.takeIf { ReaderPosture.of(posture) == ReaderPosture.TABLETOP }
-    val choices = viewModel.transitions(settings, reduceMotion, inBookPosture = isBookPosture)
+    val choices = viewModel.transitions(settings, reduceMotion, inBookPosture = isBookPosture, eInk = eInk)
 
     /**
      * Whether two pages can share the screen.
@@ -400,7 +402,7 @@ internal fun Pager(
         // exactly like taps that do nothing.
         val slots = layout.count
         if (target in 0 until slots) {
-            scope.launch { paging.goTo(target) }
+            scope.launch { paging.goTo(target, animate = !eInk) }
             return
         }
         // `comic-reader`: turning past the last page reaches an end screen rather than

@@ -1,6 +1,8 @@
 package app.storyarc.feature.epubreader
 
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.background
@@ -71,6 +73,8 @@ internal fun EpubChrome(
     modifier: Modifier = Modifier,
     /** The fold the capsule keeps off (`native-experience`, 1.4): it moves to the wider side. */
     hinge: SurfaceHinge? = null,
+    /** E-ink screen: the controls appear and disappear with no fade. */
+    eInk: Boolean = false,
 ) {
     val palette = LocalStoryArcPalette.current
 
@@ -99,7 +103,11 @@ internal fun EpubChrome(
     // nothing unless Natural is on, contrast is standard, and the device is API 33 or later.
     PaperGrainOverlay()
 
-    AnimatedVisibility(visible = isVisible, enter = fadeIn(), exit = fadeOut()) { HingeInsetPage(hinge) {
+    AnimatedVisibility(
+        visible = isVisible,
+        enter = if (eInk) EnterTransition.None else fadeIn(),
+        exit = if (eInk) ExitTransition.None else fadeOut(),
+    ) { HingeInsetPage(hinge) {
         Box(modifier = modifier.fillMaxSize().safeDrawingPadding()) {
             HorizontalFloatingToolbar(
                 expanded = true,

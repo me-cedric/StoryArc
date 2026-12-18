@@ -162,10 +162,10 @@ class ReaderViewModel(
      * [reduceMotionFlow] recomputes this too. The next device may also be able to curl,
      * which `page-transitions` requires a stored Curl to survive.
      */
-    fun transitions(settings: ShelfSettings, reduceMotion: Boolean, inBookPosture: Boolean = false) = TransitionChoices(
+    fun transitions(settings: ShelfSettings, reduceMotion: Boolean, inBookPosture: Boolean = false, eInk: Boolean = false) = TransitionChoices(
         chosen = settings.transition,
         axis = settings.scrollAxis ?: impliedAxis,
-        reduceMotion = reduceMotion,
+        reduceMotion = reduceMotion, eInk = eInk,
         canCurl = canCurl && !inBookPosture, // D4: a curl across a fold draws a crease the shader cannot model.
     )
 

@@ -88,6 +88,8 @@ class EpubReaderViewModel(
      * the only thing that can answer it.
      */
     linkedPreset: ThemePreset? = null,
+    /** `AppSettings.eInkReading`: every paged turn is an instant Slide. */
+    internal val eInk: Boolean = false,
 ) {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
 

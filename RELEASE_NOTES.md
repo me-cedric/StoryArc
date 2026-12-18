@@ -19,6 +19,7 @@ only. Play shows the first two groups; the GitHub release shows all three.
 - A Kavita server with a private certificate can be added: check the certificate, then trust it.
 - Look up or translate selected words in books and PDFs with the system dictionary and translator.
 - See your reading time, books finished this year and days in a row under Settings, Privacy.
+- Android: a setting for e-ink screens turns off page animations and fades.
 
 ### de-DE
 
@@ -29,6 +30,7 @@ only. Play shows the first two groups; the GitHub release shows all three.
 - Ein Kavita-Server mit privatem Zertifikat lässt sich hinzufügen: Zertifikat prüfen, dann vertrauen.
 - Markierte Wörter in Büchern und PDFs mit dem System-Wörterbuch und der Übersetzung nachschlagen oder übersetzen.
 - Lesezeit, in diesem Jahr beendete Bücher und Tage in Folge findest du unter Einstellungen, Datenschutz.
+- Android: Eine Einstellung für E-Ink-Bildschirme schaltet Animationen und Überblendungen ab.
 
 ### es-ES
 
@@ -39,6 +41,7 @@ only. Play shows the first two groups; the GitHub release shows all three.
 - Se puede añadir un servidor Kavita con certificado privado: comprueba el certificado y confía en él.
 - Consulta o traduce las palabras seleccionadas en libros y PDF con el diccionario y el traductor del sistema.
 - Consulta tu tiempo de lectura, los libros terminados este año y los días seguidos en Ajustes, Privacidad.
+- Android: un ajuste para pantallas e-ink quita las animaciones y los fundidos.
 
 ### fr-FR
 
@@ -48,6 +51,7 @@ only. Play shows the first two groups; the GitHub release shows all three.
 - iOS : Siri, Raccourcis et Spotlight reprennent votre livre, votre livre audio, et ouvrent la bibliothèque ou les téléchargements.
 - Un serveur Kavita à certificat privé peut être ajouté : vérifiez le certificat, puis approuvez-le.
 - Recherchez ou traduisez les mots sélectionnés dans les livres et les PDF avec le dictionnaire et le traducteur du système.
+- Android : un réglage pour écran e-ink supprime les animations et les fondus.
 
 - Retrouve ton temps de lecture, les livres terminés cette année et les jours d'affilée dans Réglages, Confidentialité.
 ## 0.2.4

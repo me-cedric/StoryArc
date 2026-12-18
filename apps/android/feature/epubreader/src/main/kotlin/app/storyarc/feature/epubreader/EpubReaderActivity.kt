@@ -202,6 +202,7 @@ class EpubReaderActivity : FragmentActivity(), EpubNavigatorFragment.Listener {
             annotationStore = AnnotationStore.open(applicationContext),
             series = intent.getStringExtra(EXTRA_SERIES),
             linkedPreset = appearance.linkedPreset,
+            eInk = appearance.eInk,
         )
     }
 
@@ -252,7 +253,7 @@ class EpubReaderActivity : FragmentActivity(), EpubNavigatorFragment.Listener {
             dipHost = { root },
             dipIndex = DIP_INDEX,
             pageColour = { AndroidColor.parseColor(model.theme.value.background) },
-            reduceMotion = { model.reduceMotionFlow.value },
+            reduceMotion = { model.reduceMotionFlow.value || model.eInk },
             drawnTurn = { model.transitions(model.reduceMotionFlow.value, inBookPosture).drawnTurn },
         )
     }

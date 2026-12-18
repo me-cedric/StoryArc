@@ -2,10 +2,13 @@ package app.storyarc.feature.reader
 
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
+import app.storyarc.core.designsystem.theme.LocalEInkReading
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.aspectRatio
@@ -324,8 +327,8 @@ internal fun ReaderPageSurface(
             // Never over the end screen, which is a screen of its own and answers for itself.
             AnimatedVisibility(
                 visible = isChromeVisible && !hasReachedEnd,
-                enter = fadeIn(),
-                exit = fadeOut(),
+                enter = if (LocalEInkReading.current) EnterTransition.None else fadeIn(),
+                exit = if (LocalEInkReading.current) ExitTransition.None else fadeOut(),
             ) {
                 // Two controls, and everything the other nine used to do is one tap behind
                 // the second of them. See `ReaderChrome.kt` and `ReaderMenuSheet.kt`.

@@ -297,6 +297,7 @@ internal fun EpubReaderActivity.EpubReaderContent() {
             onClose = { finish() },
             onOpenMenu = { isShowingMenu = true },
             hinge = hinge,
+            eInk = model.eInk,
         )
 
         // Not the chrome, and on screen on their own terms: `EpubReaderOverlays.kt`.

@@ -49,6 +49,14 @@ internal fun ReadingGroup(
             onChange = { onChange(settings.copy(turnPagesByTappingTheEdges = it)) },
         )
 
+        // Off by default and set by hand: no documented Android API reports an e-ink screen.
+        SettingsSwitchRow(
+            title = stringResource(R.string.reading_eink),
+            note = stringResource(R.string.reading_eink_note),
+            checked = settings.eInkReading,
+            onChange = { onChange(settings.copy(eInkReading = it)) },
+        )
+
         // The whole block, not its first row: the reading defaults are one setting to a
         // reader and several sections to the layout, and a tint that covered only the first
         // would point at "Books" rather than at the defaults.

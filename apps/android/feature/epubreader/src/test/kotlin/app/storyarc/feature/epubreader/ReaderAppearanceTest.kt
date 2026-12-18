@@ -119,4 +119,11 @@ class ReaderAppearanceTest {
         // used to be called "does not darken the page", which read as a promise that nothing
         // on the page moved at all.
     }
+
+    @Test
+    fun `the e-ink setting puts Bold in force, and off leaves the shelf's own theme`() {
+        assertEquals(ThemePreset.BOLD, of(AppSettings(eInkReading = true)).linkedPreset)
+        assertTrue(of(AppSettings(eInkReading = true)).eInk)
+        assertNull(of(AppSettings()).linkedPreset)
+    }
 }

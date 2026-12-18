@@ -114,6 +114,13 @@ data class AppSettings(
      * means: off, which is never consent.
      */
     val lookUpMissingCovers: Boolean = false,
+    /**
+     * Whether this device has an e-ink screen: no page-turn animation, no fade in the reader
+     * chrome, and the Bold reading theme. A manual switch, off by default; no documented
+     * Android API reports an e-ink display. Android-only (iOS has no e-ink device) and not
+     * synced, because it describes one screen.
+     */
+    val eInkReading: Boolean = false,
 ) {
     companion object {
         /**

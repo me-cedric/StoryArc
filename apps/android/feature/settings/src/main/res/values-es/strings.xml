@@ -38,6 +38,8 @@
     <string name="appearance_link_theme_note">Desactivado por defecto. Una app oscura con una página blanca es una preferencia legítima.</string>
     <string name="reading_volume_buttons">Los botones de volumen cambian de página</string>
     <string name="reading_volume_buttons_note">Desactivado por defecto: al leer, los botones de volumen dejarían de ajustar el volumen.</string>
+    <string name="reading_eink">Pantalla e-ink</string>
+    <string name="reading_eink_note">Las páginas cambian sin animación y los controles no se desvanecen; los EPUB usan el tema Marcado. Actívelo si este dispositivo tiene pantalla e-ink.</string>
     <string name="reading_tap_zones">Tocar la página la pasa</string>
     <string name="reading_tap_zones_note">Activado por defecto: toque el tercio izquierdo o derecho de la página para pasarla, y el tercio central para mostrar los controles.</string>
     <string name="privacy_statement">StoryArc no tiene cuenta, ni backend, ni analítica, ni informes de errores.</string>

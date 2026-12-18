@@ -200,6 +200,11 @@ class TransitionChoices(
      * read.
      */
     isReflowable: Boolean = false,
+    /**
+     * Whether the reader turned on the e-ink setting. Every paged mode then runs as Slide,
+     * which the readers draw as an instant swap. A scroll choice stays.
+     */
+    eInk: Boolean = false,
 ) {
     /** The rows to draw, in order. */
     /** The axis the publication implies, which is the scroll row shown first. */
@@ -246,6 +251,11 @@ class TransitionChoices(
             offered.filter { it.isAnimatedTransition }
                 .forEach { put(it, TransitionUnavailability.REDUCE_MOTION) }
         }
+        if (eInk) {
+            // Same reason, same string: both settings say "no animation".
+            offered.filter { it.isAnimatedTransition || it == PageTransition.FAST_FADE }
+                .forEach { put(it, TransitionUnavailability.REDUCE_MOTION) }
+        }
     }
 
     /**
@@ -274,6 +284,7 @@ class TransitionChoices(
                 (it == PageTransition.FAST_FADE && !canFade)
             if (isReflowable && refused) PageTransition.SLIDE else it
         }
+        .let { if (eInk && !it.isScroll) PageTransition.SLIDE else it }
 
     /** Whether a row can be picked. */
     fun isAvailable(mode: PageTransition): Boolean = !unavailable.containsKey(mode)
