@@ -18,6 +18,6 @@
 ## 4. Close
 
 - [x] 4.1 Reader line in `RELEASE_NOTES.md`, four languages, Play text within 500 characters
-- [ ] 4.2 `pnpm spec:validate && pnpm spec:guard && pnpm lint`
+- [x] 4.2 `pnpm spec:validate && pnpm spec:guard && pnpm lint`
 - [ ] 4.3 Device check, iOS: start a download, lock the phone, see the activity and the Dynamic Island; it ends with the queue. Needs a device or simulator; not run here
 - [ ] 4.4 Device check, Android API 36: the notification is promoted and the bar moves. Needs an emulator; not run here
