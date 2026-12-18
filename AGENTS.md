@@ -585,6 +585,7 @@ Take the next free number, and add the row here in the same commit.
 | 4999 | Nothing, by design — a refused connection is what *Not answering* means | nobody |
 | 5000 | Kavita server | `node scripts/kavita-server.mjs <corpus>` |
 | 5001 | Kavita server, for the UI walks that add one through the real form | `node scripts/kavita-server.mjs <corpus> --port 5001` |
+| 5002 | KOReader sync server (kosync) | `node scripts/kosync-server.mjs` |
 
 - **iOS:** `StoryArcKit` builds with `InternalImportsByDefault`. Public API that
   exposes a Foundation or SwiftUI type needs `public import`, not `import`.
