@@ -18,7 +18,7 @@ watched it work on a device or against a real Komga server.
 
 ### iOS (`Komga` target)
 
-- [x] 2.5 `KomgaClientTests` and `KomgaModelsTests`: the same cases as 2.3, through a `URLProtocol` stub.
+- [x] 2.5 `KomgaClientTests`: the same cases as 2.3, through a `URLProtocol` stub. Its decode cases cover the models, as `KomgaTest` does on Android.
 - [x] 2.6 `KomgaAddress.swift`, `KomgaClient.swift`, `KomgaModels.swift`; target `Komga` in `Package.swift`.
 - [x] 2.7 Untrusted certificate refused before any request, on both platforms (`KomgaTrustTest`, `KomgaTrustTests`).
 
