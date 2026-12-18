@@ -210,6 +210,58 @@
     <value>Système</value>
     <comment>appearance.system</comment>
   </data>
+  <data name="audiobookshelf_address_hint" xml:space="preserve">
+    <value>L’adresse du serveur.</value>
+    <comment>audiobookshelf.address.hint</comment>
+  </data>
+  <data name="audiobookshelf_address_prompt" xml:space="preserve">
+    <value>audiobookshelf.example.com</value>
+    <comment>audiobookshelf.address.prompt</comment>
+  </data>
+  <data name="audiobookshelf_error_notAudiobookshelf" xml:space="preserve">
+    <value>Cette adresse a répondu, mais pas comme un serveur Audiobookshelf.</value>
+    <comment>audiobookshelf.error.notAudiobookshelf</comment>
+  </data>
+  <data name="audiobookshelf_error_rejected" xml:space="preserve">
+    <value>Audiobookshelf a refusé ce nom d’utilisateur ou ce mot de passe.</value>
+    <comment>audiobookshelf.error.rejected</comment>
+  </data>
+  <data name="audiobookshelf_error_secretNotStored" xml:space="preserve">
+    <value>Cet appareil n’a pas conservé la connexion, le serveur n’a donc pas été ajouté. Rien n’a été enregistré à moitié.</value>
+    <comment>audiobookshelf.error.secretNotStored</comment>
+  </data>
+  <data name="audiobookshelf_libraries_empty" xml:space="preserve">
+    <value>Ce serveur n’a aucune bibliothèque de livres audio.</value>
+    <comment>audiobookshelf.libraries.empty</comment>
+  </data>
+  <data name="audiobookshelf_listen" xml:space="preserve">
+    <value>Télécharger et écouter</value>
+    <comment>audiobookshelf.listen</comment>
+  </data>
+  <data name="audiobookshelf_narrator___" xml:space="preserve">
+    <value>Lu par {0}</value>
+    <comment>audiobookshelf.narrator %@</comment>
+  </data>
+  <data name="audiobookshelf_password_hint" xml:space="preserve">
+    <value>Il sert une fois à se connecter et n’est pas conservé. Le jeton de connexion reste dans le stockage sécurisé de cet appareil.</value>
+    <comment>audiobookshelf.password.hint</comment>
+  </data>
+  <data name="audiobookshelf_password_label" xml:space="preserve">
+    <value>Mot de passe</value>
+    <comment>audiobookshelf.password.label</comment>
+  </data>
+  <data name="audiobookshelf_title" xml:space="preserve">
+    <value>Serveur Audiobookshelf</value>
+    <comment>audiobookshelf.title</comment>
+  </data>
+  <data name="audiobookshelf_user_hint" xml:space="preserve">
+    <value>Le nom avec lequel vous vous connectez.</value>
+    <comment>audiobookshelf.user.hint</comment>
+  </data>
+  <data name="audiobookshelf_user_label" xml:space="preserve">
+    <value>Nom d’utilisateur</value>
+    <comment>audiobookshelf.user.label</comment>
+  </data>
   <data name="bookmarks_add" xml:space="preserve">
     <value>Marquer cette page</value>
     <comment>bookmarks.add</comment>
@@ -4118,6 +4170,14 @@
     <value>Nom d’utilisateur</value>
     <comment>smb.user.label</comment>
   </data>
+  <data name="source_kind_audiobookshelfServer_explanation" xml:space="preserve">
+    <value>Livres audio et progression synchronisée</value>
+    <comment>source.kind.audiobookshelfServer.explanation</comment>
+  </data>
+  <data name="source_kind_audiobookshelfServer_title" xml:space="preserve">
+    <value>Serveur Audiobookshelf</value>
+    <comment>source.kind.audiobookshelfServer.title</comment>
+  </data>
   <data name="source_kind_kavitaServer_explanation" xml:space="preserve">
     <value>Collections, listes de lecture et progression synchronisée</value>
     <comment>source.kind.kavitaServer.explanation</comment>
@@ -4245,6 +4305,10 @@
   <data name="sources_add" xml:space="preserve">
     <value>Ajouter une bibliothèque</value>
     <comment>sources.add</comment>
+  </data>
+  <data name="sources_add_audiobookshelf" xml:space="preserve">
+    <value>Serveur Audiobookshelf</value>
+    <comment>sources.add.audiobookshelf</comment>
   </data>
   <data name="sources_add_catalogue" xml:space="preserve">
     <value>Bibliothèque en ligne</value>

@@ -165,6 +165,46 @@ msgstr "True black chrome. The page itself stays just above black, because pure 
 msgid "appearance.system"
 msgstr "System"
 
+msgid "audiobookshelf.address.hint"
+msgstr "The server’s address."
+
+msgid "audiobookshelf.address.prompt"
+msgstr "audiobookshelf.example.com"
+
+msgid "audiobookshelf.error.notAudiobookshelf"
+msgstr "That address answered, but not like an Audiobookshelf server."
+
+msgid "audiobookshelf.error.rejected"
+msgstr "Audiobookshelf refused that user name or password."
+
+msgid "audiobookshelf.error.secretNotStored"
+msgstr "This device would not store the sign-in, so the server was not added. Nothing was saved half-finished."
+
+msgid "audiobookshelf.libraries.empty"
+msgstr "This server has no audiobook libraries."
+
+msgid "audiobookshelf.listen"
+msgstr "Download and listen"
+
+#, c-format
+msgid "audiobookshelf.narrator %s"
+msgstr "Narrated by %s"
+
+msgid "audiobookshelf.password.hint"
+msgstr "It is used once to sign in and is not kept. The sign-in token is kept in this device’s secure storage."
+
+msgid "audiobookshelf.password.label"
+msgstr "Password"
+
+msgid "audiobookshelf.title"
+msgstr "Audiobookshelf server"
+
+msgid "audiobookshelf.user.hint"
+msgstr "The name you sign in with."
+
+msgid "audiobookshelf.user.label"
+msgstr "User name"
+
 msgid "bookmarks.add"
 msgstr "Bookmark this page"
 
@@ -3257,6 +3297,12 @@ msgstr "Leave empty to connect as a guest."
 msgid "smb.user.label"
 msgstr "User name"
 
+msgid "source.kind.audiobookshelfServer.explanation"
+msgstr "Audiobooks and synced progress"
+
+msgid "source.kind.audiobookshelfServer.title"
+msgstr "Audiobookshelf server"
+
 msgid "source.kind.kavitaServer.explanation"
 msgstr "Collections, reading lists and synced progress"
 
@@ -3356,6 +3402,9 @@ msgstr "Test connection"
 
 msgid "sources.add"
 msgstr "Add a library"
+
+msgid "sources.add.audiobookshelf"
+msgstr "Audiobookshelf server"
 
 msgid "sources.add.catalogue"
 msgstr "Online library"

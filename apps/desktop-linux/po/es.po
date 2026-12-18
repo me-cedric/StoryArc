@@ -165,6 +165,46 @@ msgstr "Interfaz en negro absoluto. La página se mantiene apenas por encima del
 msgid "appearance.system"
 msgstr "Sistema"
 
+msgid "audiobookshelf.address.hint"
+msgstr "La dirección del servidor."
+
+msgid "audiobookshelf.address.prompt"
+msgstr "audiobookshelf.example.com"
+
+msgid "audiobookshelf.error.notAudiobookshelf"
+msgstr "Esa dirección respondió, pero no como un servidor Audiobookshelf."
+
+msgid "audiobookshelf.error.rejected"
+msgstr "Audiobookshelf rechazó ese nombre de usuario o esa contraseña."
+
+msgid "audiobookshelf.error.secretNotStored"
+msgstr "Este dispositivo no guardó el acceso, así que no se añadió el servidor. No se guardó nada a medias."
+
+msgid "audiobookshelf.libraries.empty"
+msgstr "Este servidor no tiene bibliotecas de audiolibros."
+
+msgid "audiobookshelf.listen"
+msgstr "Descargar y escuchar"
+
+#, c-format
+msgid "audiobookshelf.narrator %s"
+msgstr "Narrado por %s"
+
+msgid "audiobookshelf.password.hint"
+msgstr "Se usa una vez para iniciar sesión y no se guarda. El token de acceso se guarda en el almacenamiento seguro de este dispositivo."
+
+msgid "audiobookshelf.password.label"
+msgstr "Contraseña"
+
+msgid "audiobookshelf.title"
+msgstr "Servidor Audiobookshelf"
+
+msgid "audiobookshelf.user.hint"
+msgstr "El nombre con el que inicias sesión."
+
+msgid "audiobookshelf.user.label"
+msgstr "Nombre de usuario"
+
 msgid "bookmarks.add"
 msgstr "Marcar esta página"
 
@@ -3257,6 +3297,12 @@ msgstr "Déjalo vacío para conectar como invitado."
 msgid "smb.user.label"
 msgstr "Nombre de usuario"
 
+msgid "source.kind.audiobookshelfServer.explanation"
+msgstr "Audiolibros y progreso sincronizado"
+
+msgid "source.kind.audiobookshelfServer.title"
+msgstr "Servidor Audiobookshelf"
+
 msgid "source.kind.kavitaServer.explanation"
 msgstr "Colecciones, listas de lectura y progreso sincronizado"
 
@@ -3356,6 +3402,9 @@ msgstr "Probar la conexión"
 
 msgid "sources.add"
 msgstr "Añadir biblioteca"
+
+msgid "sources.add.audiobookshelf"
+msgstr "Servidor Audiobookshelf"
 
 msgid "sources.add.catalogue"
 msgstr "Biblioteca en línea"

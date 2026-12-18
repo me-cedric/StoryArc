@@ -165,6 +165,46 @@ msgstr "Interface en noir absolu. La page reste juste au-dessus du noir : le noi
 msgid "appearance.system"
 msgstr "Système"
 
+msgid "audiobookshelf.address.hint"
+msgstr "L’adresse du serveur."
+
+msgid "audiobookshelf.address.prompt"
+msgstr "audiobookshelf.example.com"
+
+msgid "audiobookshelf.error.notAudiobookshelf"
+msgstr "Cette adresse a répondu, mais pas comme un serveur Audiobookshelf."
+
+msgid "audiobookshelf.error.rejected"
+msgstr "Audiobookshelf a refusé ce nom d’utilisateur ou ce mot de passe."
+
+msgid "audiobookshelf.error.secretNotStored"
+msgstr "Cet appareil n’a pas conservé la connexion, le serveur n’a donc pas été ajouté. Rien n’a été enregistré à moitié."
+
+msgid "audiobookshelf.libraries.empty"
+msgstr "Ce serveur n’a aucune bibliothèque de livres audio."
+
+msgid "audiobookshelf.listen"
+msgstr "Télécharger et écouter"
+
+#, c-format
+msgid "audiobookshelf.narrator %s"
+msgstr "Lu par %s"
+
+msgid "audiobookshelf.password.hint"
+msgstr "Il sert une fois à se connecter et n’est pas conservé. Le jeton de connexion reste dans le stockage sécurisé de cet appareil."
+
+msgid "audiobookshelf.password.label"
+msgstr "Mot de passe"
+
+msgid "audiobookshelf.title"
+msgstr "Serveur Audiobookshelf"
+
+msgid "audiobookshelf.user.hint"
+msgstr "Le nom avec lequel vous vous connectez."
+
+msgid "audiobookshelf.user.label"
+msgstr "Nom d’utilisateur"
+
 msgid "bookmarks.add"
 msgstr "Marquer cette page"
 
@@ -3257,6 +3297,12 @@ msgstr "Laissez vide pour vous connecter en invité."
 msgid "smb.user.label"
 msgstr "Nom d’utilisateur"
 
+msgid "source.kind.audiobookshelfServer.explanation"
+msgstr "Livres audio et progression synchronisée"
+
+msgid "source.kind.audiobookshelfServer.title"
+msgstr "Serveur Audiobookshelf"
+
 msgid "source.kind.kavitaServer.explanation"
 msgstr "Collections, listes de lecture et progression synchronisée"
 
@@ -3356,6 +3402,9 @@ msgstr "Tester la connexion"
 
 msgid "sources.add"
 msgstr "Ajouter une bibliothèque"
+
+msgid "sources.add.audiobookshelf"
+msgstr "Serveur Audiobookshelf"
 
 msgid "sources.add.catalogue"
 msgstr "Bibliothèque en ligne"
