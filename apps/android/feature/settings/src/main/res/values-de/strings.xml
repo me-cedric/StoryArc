@@ -345,4 +345,17 @@
     <string name="sources_other_device_loopback">Auf einem anderen Gerät hinzugefügt. Ihre Adresse bezeichnet jenes Gerät, daher versucht dieses Gerät sie nicht.</string>
     <string name="sources_detail_transport_webdav_encrypted">StoryArc liest diesen Ordner über WebDAV. Die Verbindung ist verschlüsselt.</string>
     <string name="sources_detail_transport_webdav_plain">StoryArc liest diesen Ordner über WebDAV. Die Verbindung ist nicht verschlüsselt.</string>
+    <string name="kosync_title">KOReader-Sync</string>
+    <string name="kosync_about">Behalte in jedem Buch eine Stelle, in dieser App und auf KOReader-Geräten mit demselben Sync-Server.</string>
+    <string name="kosync_address">Serveradresse</string>
+    <string name="kosync_user">Benutzername</string>
+    <string name="kosync_password">Passwort</string>
+    <string name="kosync_save">Speichern und testen</string>
+    <string name="kosync_test">Verbindung testen</string>
+    <string name="kosync_remove">Ausschalten</string>
+    <string name="kosync_status_reachable">Der Server hat dieses Konto angenommen.</string>
+    <string name="kosync_status_unreachable">Der Server antwortet nicht. Das Lesen geht ohne ihn weiter.</string>
+    <string name="kosync_status_refused">Der Server hat Benutzername und Passwort nicht angenommen.</string>
+    <string name="kosync_untrusted">Dem Zertifikat von %1$s wird nicht vertraut. Sein Fingerabdruck lautet %2$s. Vertraue ihm nur, wenn er mit dem Fingerabdruck deines Servers übereinstimmt.</string>
+    <string name="kosync_trust">Diesem Zertifikat vertrauen</string>
 </resources>

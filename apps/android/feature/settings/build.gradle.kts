@@ -99,6 +99,7 @@ roborazzi { outputDir.set(layout.projectDirectory.dir("src/test/snapshots")) }
 
 dependencies {
     implementation(project(":core:designsystem"))
+    implementation(project(":core:kosync"))
     implementation(project(":core:model"))
     implementation(project(":core:persistence"))
 

@@ -34,6 +34,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import app.storyarc.core.designsystem.theme.LocalStoryArcPalette
 import app.storyarc.core.designsystem.tokens.StoryArcSpace
+import app.storyarc.core.kosync.KosyncSync
 import app.storyarc.core.model.Source
 import app.storyarc.core.persistence.ImportedCopies
 import app.storyarc.core.persistence.LibraryImportOutcome
@@ -193,6 +194,9 @@ internal fun SourcesGroup(
         }
 
         if (syncRunner != null) SyncRows(runner = syncRunner, sources = sources, highlight = highlight)
+
+        // Null in a test, and before the app has opened the store.
+        KosyncSync.accountStore?.let { KosyncRows(store = it) }
 
         if (sources.isEmpty()) {
             Text(
