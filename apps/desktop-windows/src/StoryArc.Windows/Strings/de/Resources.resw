@@ -3370,6 +3370,14 @@
     <value>Weiß</value>
     <comment>reading.matte.white</comment>
   </data>
+  <data name="reading_panelByPanel" xml:space="preserve">
+    <value>Panel für Panel</value>
+    <comment>reading.panelByPanel</comment>
+  </data>
+  <data name="reading_panelByPanel_note" xml:space="preserve">
+    <value>Comicseiten wechseln Panel für Panel in Leserichtung, jedes so groß wie der Bildschirm erlaubt. Seiten ohne erkannte Panels bleiben ganz.</value>
+    <comment>reading.panelByPanel.note</comment>
+  </data>
   <data name="reading_tapZones" xml:space="preserve">
     <value>Tippen auf die Seite blättert um</value>
     <comment>reading.tapZones</comment>

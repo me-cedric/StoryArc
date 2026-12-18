@@ -3370,6 +3370,14 @@
     <value>White</value>
     <comment>reading.matte.white</comment>
   </data>
+  <data name="reading_panelByPanel" xml:space="preserve">
+    <value>Panel by panel</value>
+    <comment>reading.panelByPanel</comment>
+  </data>
+  <data name="reading_panelByPanel_note" xml:space="preserve">
+    <value>Comic pages move one panel at a time, in reading order, each as large as the screen allows. Pages that show no panels stay whole.</value>
+    <comment>reading.panelByPanel.note</comment>
+  </data>
   <data name="reading_tapZones" xml:space="preserve">
     <value>Tapping the page turns it</value>
     <comment>reading.tapZones</comment>

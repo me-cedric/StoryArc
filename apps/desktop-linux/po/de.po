@@ -2673,6 +2673,12 @@ msgstr "Reinschwarz"
 msgid "reading.matte.white"
 msgstr "Weiß"
 
+msgid "reading.panelByPanel"
+msgstr "Panel für Panel"
+
+msgid "reading.panelByPanel.note"
+msgstr "Comicseiten wechseln Panel für Panel in Leserichtung, jedes so groß wie der Bildschirm erlaubt. Seiten ohne erkannte Panels bleiben ganz."
+
 msgid "reading.tapZones"
 msgstr "Tippen auf die Seite blättert um"
 

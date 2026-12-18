@@ -3370,6 +3370,14 @@
     <value>Blanc</value>
     <comment>reading.matte.white</comment>
   </data>
+  <data name="reading_panelByPanel" xml:space="preserve">
+    <value>Case par case</value>
+    <comment>reading.panelByPanel</comment>
+  </data>
+  <data name="reading_panelByPanel_note" xml:space="preserve">
+    <value>Les pages de BD avancent une case à la fois, dans le sens de lecture, chacune aussi grande que l’écran le permet. Les pages sans case détectée restent entières.</value>
+    <comment>reading.panelByPanel.note</comment>
+  </data>
   <data name="reading_tapZones" xml:space="preserve">
     <value>Toucher la page la tourne</value>
     <comment>reading.tapZones</comment>

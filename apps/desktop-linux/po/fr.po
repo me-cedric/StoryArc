@@ -2673,6 +2673,12 @@ msgstr "Noir absolu"
 msgid "reading.matte.white"
 msgstr "Blanc"
 
+msgid "reading.panelByPanel"
+msgstr "Case par case"
+
+msgid "reading.panelByPanel.note"
+msgstr "Les pages de BD avancent une case à la fois, dans le sens de lecture, chacune aussi grande que l’écran le permet. Les pages sans case détectée restent entières."
+
 msgid "reading.tapZones"
 msgstr "Toucher la page la tourne"
 

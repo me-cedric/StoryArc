@@ -2673,6 +2673,12 @@ msgstr "True black"
 msgid "reading.matte.white"
 msgstr "White"
 
+msgid "reading.panelByPanel"
+msgstr "Panel by panel"
+
+msgid "reading.panelByPanel.note"
+msgstr "Comic pages move one panel at a time, in reading order, each as large as the screen allows. Pages that show no panels stay whole."
+
 msgid "reading.tapZones"
 msgstr "Tapping the page turns it"
 

@@ -2673,6 +2673,12 @@ msgstr "Negro puro"
 msgid "reading.matte.white"
 msgstr "Blanco"
 
+msgid "reading.panelByPanel"
+msgstr "Viñeta a viñeta"
+
+msgid "reading.panelByPanel.note"
+msgstr "Las páginas de cómic avanzan una viñeta cada vez, en orden de lectura, cada una tan grande como permita la pantalla. Las páginas sin viñetas detectadas se quedan enteras."
+
 msgid "reading.tapZones"
 msgstr "Tocar la página la pasa"
 

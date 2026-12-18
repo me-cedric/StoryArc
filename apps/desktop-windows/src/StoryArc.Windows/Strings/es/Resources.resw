@@ -3370,6 +3370,14 @@
     <value>Blanco</value>
     <comment>reading.matte.white</comment>
   </data>
+  <data name="reading_panelByPanel" xml:space="preserve">
+    <value>Viñeta a viñeta</value>
+    <comment>reading.panelByPanel</comment>
+  </data>
+  <data name="reading_panelByPanel_note" xml:space="preserve">
+    <value>Las páginas de cómic avanzan una viñeta cada vez, en orden de lectura, cada una tan grande como permita la pantalla. Las páginas sin viñetas detectadas se quedan enteras.</value>
+    <comment>reading.panelByPanel.note</comment>
+  </data>
   <data name="reading_tapZones" xml:space="preserve">
     <value>Tocar la página la pasa</value>
     <comment>reading.tapZones</comment>
