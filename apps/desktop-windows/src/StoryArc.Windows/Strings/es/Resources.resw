@@ -1702,6 +1702,58 @@
     <value>Biblioteca Kavita</value>
     <comment>kavita.title</comment>
   </data>
+  <data name="kosync_about" xml:space="preserve">
+    <value>Mantén un solo punto de lectura por libro en esta app y en los dispositivos KOReader que usan el mismo servidor.</value>
+    <comment>kosync.about</comment>
+  </data>
+  <data name="kosync_address" xml:space="preserve">
+    <value>Dirección del servidor</value>
+    <comment>kosync.address</comment>
+  </data>
+  <data name="kosync_password" xml:space="preserve">
+    <value>Contraseña</value>
+    <comment>kosync.password</comment>
+  </data>
+  <data name="kosync_remove" xml:space="preserve">
+    <value>Desactivar</value>
+    <comment>kosync.remove</comment>
+  </data>
+  <data name="kosync_save" xml:space="preserve">
+    <value>Guardar y probar</value>
+    <comment>kosync.save</comment>
+  </data>
+  <data name="kosync_status_reachable" xml:space="preserve">
+    <value>El servidor aceptó esta cuenta.</value>
+    <comment>kosync.status.reachable</comment>
+  </data>
+  <data name="kosync_status_refused" xml:space="preserve">
+    <value>El servidor no aceptó este usuario y contraseña.</value>
+    <comment>kosync.status.refused</comment>
+  </data>
+  <data name="kosync_status_unreachable" xml:space="preserve">
+    <value>El servidor no responde. La lectura sigue sin él.</value>
+    <comment>kosync.status.unreachable</comment>
+  </data>
+  <data name="kosync_test" xml:space="preserve">
+    <value>Probar la conexión</value>
+    <comment>kosync.test</comment>
+  </data>
+  <data name="kosync_title" xml:space="preserve">
+    <value>Sincronización con KOReader</value>
+    <comment>kosync.title</comment>
+  </data>
+  <data name="kosync_trust" xml:space="preserve">
+    <value>Confiar en este certificado</value>
+    <comment>kosync.trust</comment>
+  </data>
+  <data name="kosync_untrusted______" xml:space="preserve">
+    <value>No se confía en el certificado de {0}. Su huella es {1}. Confía solo si coincide con la que muestra tu servidor.</value>
+    <comment>kosync.untrusted %@ %@</comment>
+  </data>
+  <data name="kosync_user" xml:space="preserve">
+    <value>Nombre de usuario</value>
+    <comment>kosync.user</comment>
+  </data>
   <data name="library_action_open" xml:space="preserve">
     <value>Abrir</value>
     <comment>library.action.open</comment>

@@ -1361,6 +1361,46 @@ msgstr "Ongoing"
 msgid "kavita.title"
 msgstr "Kavita library"
 
+msgid "kosync.about"
+msgstr "Keep one place in each book across this app and KOReader devices that use the same sync server."
+
+msgid "kosync.address"
+msgstr "Server address"
+
+msgid "kosync.password"
+msgstr "Password"
+
+msgid "kosync.remove"
+msgstr "Turn off"
+
+msgid "kosync.save"
+msgstr "Save and test"
+
+msgid "kosync.status.reachable"
+msgstr "The server accepted this account."
+
+msgid "kosync.status.refused"
+msgstr "The server did not accept this user name and password."
+
+msgid "kosync.status.unreachable"
+msgstr "The server did not answer. Reading carries on without it."
+
+msgid "kosync.test"
+msgstr "Test connection"
+
+msgid "kosync.title"
+msgstr "KOReader sync"
+
+msgid "kosync.trust"
+msgstr "Trust this certificate"
+
+#, c-format
+msgid "kosync.untrusted %s %s"
+msgstr "The certificate of %1$s is not trusted. Its fingerprint is %2$s. Trust it only if it matches the one your server shows."
+
+msgid "kosync.user"
+msgstr "User name"
+
 msgid "library.action.open"
 msgstr "Open"
 

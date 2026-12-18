@@ -1361,6 +1361,46 @@ msgstr "En curso"
 msgid "kavita.title"
 msgstr "Biblioteca Kavita"
 
+msgid "kosync.about"
+msgstr "Mantén un solo punto de lectura por libro en esta app y en los dispositivos KOReader que usan el mismo servidor."
+
+msgid "kosync.address"
+msgstr "Dirección del servidor"
+
+msgid "kosync.password"
+msgstr "Contraseña"
+
+msgid "kosync.remove"
+msgstr "Desactivar"
+
+msgid "kosync.save"
+msgstr "Guardar y probar"
+
+msgid "kosync.status.reachable"
+msgstr "El servidor aceptó esta cuenta."
+
+msgid "kosync.status.refused"
+msgstr "El servidor no aceptó este usuario y contraseña."
+
+msgid "kosync.status.unreachable"
+msgstr "El servidor no responde. La lectura sigue sin él."
+
+msgid "kosync.test"
+msgstr "Probar la conexión"
+
+msgid "kosync.title"
+msgstr "Sincronización con KOReader"
+
+msgid "kosync.trust"
+msgstr "Confiar en este certificado"
+
+#, c-format
+msgid "kosync.untrusted %s %s"
+msgstr "No se confía en el certificado de %1$s. Su huella es %2$s. Confía solo si coincide con la que muestra tu servidor."
+
+msgid "kosync.user"
+msgstr "Nombre de usuario"
+
 msgid "library.action.open"
 msgstr "Abrir"
 

@@ -107,6 +107,8 @@ struct SourcesSettings: View {
                 SyncSettingsSection(runner: syncRunner, sources: sources, highlight: highlight)
             }
 
+            KosyncSettingsSection()
+
             if sources.isEmpty {
                 Text("sources.none", bundle: .module)
                     .textRole(.footnote)
