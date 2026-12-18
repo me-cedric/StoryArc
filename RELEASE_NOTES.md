@@ -14,46 +14,50 @@ only. Play shows the first two groups; the GitHub release shows all three.
 
 #### Phones and tablets
 
-- Download progress shows on the lock screen and, on Android 16, as a Live Update.
-- iOS: Siri, Shortcuts and Spotlight continue your book, resume your audiobook, and open the library or downloads.
-- A Kavita server with a private certificate can be added: check the certificate, then trust it.
-- Look up or translate selected words in books and PDFs with the system dictionary and translator.
-- See your reading time, books finished this year and days in a row under Settings, Privacy.
-- Android: a setting for e-ink screens turns off page animations and fades.
+- Download progress shows on the lock screen.
+- iOS: Siri and Shortcuts continue your book or audiobook.
+- Look up or translate selected words in books and PDFs.
+- See your reading time and days in a row under Settings, Privacy.
+- Add a Kavita server that has a private certificate.
+- Read comics page by page from OPDS catalogues, with no download.
+- Android: a setting for e-ink screens.
 
 ### de-DE
 
 #### Phones and tablets
 
-- Der Download-Fortschritt erscheint auf dem Sperrbildschirm und unter Android 16 als Live-Update.
-- iOS: Siri, Kurzbefehle und Spotlight setzen dein Buch fort, spielen dein Hörbuch weiter und öffnen Bibliothek oder Downloads.
-- Ein Kavita-Server mit privatem Zertifikat lässt sich hinzufügen: Zertifikat prüfen, dann vertrauen.
-- Markierte Wörter in Büchern und PDFs mit dem System-Wörterbuch und der Übersetzung nachschlagen oder übersetzen.
-- Lesezeit, in diesem Jahr beendete Bücher und Tage in Folge findest du unter Einstellungen, Datenschutz.
-- Android: Eine Einstellung für E-Ink-Bildschirme schaltet Animationen und Überblendungen ab.
+- Der Download-Fortschritt erscheint auf dem Sperrbildschirm.
+- iOS: Siri und Kurzbefehle setzen dein Buch oder Hörbuch fort.
+- Markierte Wörter in Büchern und PDFs nachschlagen oder übersetzen.
+- Lesezeit und Tage in Folge unter Einstellungen, Datenschutz.
+- Kavita-Server mit privatem Zertifikat hinzufügen.
+- Comics aus OPDS-Katalogen Seite für Seite lesen, ohne Download.
+- Android: eine Einstellung für E-Ink-Bildschirme.
 
 ### es-ES
 
 #### Phones and tablets
 
-- El progreso de las descargas aparece en la pantalla de bloqueo y, en Android 16, como Live Update.
-- iOS: Siri, Atajos y Spotlight siguen tu libro, reanudan tu audiolibro y abren la biblioteca o las descargas.
-- Se puede añadir un servidor Kavita con certificado privado: comprueba el certificado y confía en él.
-- Consulta o traduce las palabras seleccionadas en libros y PDF con el diccionario y el traductor del sistema.
-- Consulta tu tiempo de lectura, los libros terminados este año y los días seguidos en Ajustes, Privacidad.
-- Android: un ajuste para pantallas e-ink quita las animaciones y los fundidos.
+- El progreso de las descargas aparece en la pantalla de bloqueo.
+- iOS: Siri y Atajos siguen tu libro o audiolibro.
+- Consulta o traduce las palabras seleccionadas en libros y PDF.
+- Tu tiempo de lectura y los días seguidos en Ajustes, Privacidad.
+- Añade un servidor Kavita con certificado privado.
+- Lee cómics página a página desde catálogos OPDS, sin descargar.
+- Android: un ajuste para pantallas e-ink.
 
 ### fr-FR
 
 #### Phones and tablets
 
-- La progression des téléchargements s’affiche sur l’écran verrouillé et, sous Android 16, en Live Update.
-- iOS : Siri, Raccourcis et Spotlight reprennent votre livre, votre livre audio, et ouvrent la bibliothèque ou les téléchargements.
-- Un serveur Kavita à certificat privé peut être ajouté : vérifiez le certificat, puis approuvez-le.
-- Recherchez ou traduisez les mots sélectionnés dans les livres et les PDF avec le dictionnaire et le traducteur du système.
-- Android : un réglage pour écran e-ink supprime les animations et les fondus.
+- La progression des téléchargements s’affiche sur l’écran verrouillé.
+- iOS : Siri et Raccourcis reprennent votre livre ou votre livre audio.
+- Recherchez ou traduisez les mots sélectionnés dans les livres et les PDF.
+- Votre temps de lecture et vos jours d’affilée dans Réglages, Confidentialité.
+- Ajoutez un serveur Kavita à certificat privé.
+- Lisez des BD page par page depuis les catalogues OPDS, sans téléchargement.
+- Android : un réglage pour écran e-ink.
 
-- Retrouve ton temps de lecture, les livres terminés cette année et les jours d'affilée dans Réglages, Confidentialité.
 ## 0.2.4
 
 ### en-US
