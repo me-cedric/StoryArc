@@ -101,7 +101,6 @@
     <string name="sources_menu_rename">Renombrar</string>
     <string name="sources_remove_title">¿Quitar %1$s?</string>
     <string name="sources_state_connected">Disponible</string>
-    <string name="sources_kavita_system_trust">Necesita un certificado en el que su dispositivo ya confíe.</string>
     <string name="sources_state_connecting">Conectando</string>
     <string name="sources_state_unreachable">Sin respuesta</string>
     <string name="sources_state_not_tried">No se intenta en este dispositivo</string>

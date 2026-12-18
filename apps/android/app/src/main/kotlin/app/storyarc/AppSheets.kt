@@ -53,7 +53,9 @@ internal fun AppSheets(host: AppHost, sheet: AppSheet?) {
         }
 
         AppSheet.AddKavita -> {
-            val connection = remember { KavitaConnection(context, dependencies.credentials) }
+            val connection = remember {
+                KavitaConnection(context, dependencies.credentials, dependencies.pins, dependencies.pinStore)
+            }
             KavitaSheet(
                 connection = connection,
                 onAdd = { host.library.addSource(it); host.library.readServers(dependencies.pins) },
@@ -100,7 +102,8 @@ private fun ReconnectSheet(host: AppHost, source: Source) {
     when (source.kind) {
         SourceKind.KAVITA_SERVER -> {
             val connection = remember(source.id) {
-                KavitaConnection(context, dependencies.credentials).apply { prefill(source) }
+                KavitaConnection(context, dependencies.credentials, dependencies.pins, dependencies.pinStore)
+                    .apply { prefill(source) }
             }
             KavitaSheet(connection, onAdd = done, onDismiss = dismiss)
         }

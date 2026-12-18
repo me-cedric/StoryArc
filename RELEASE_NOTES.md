@@ -16,6 +16,7 @@ only. Play shows the first two groups; the GitHub release shows all three.
 
 - Download progress shows on the lock screen and, on Android 16, as a Live Update.
 - iOS: Siri, Shortcuts and Spotlight continue your book, resume your audiobook, and open the library or downloads.
+- A Kavita server with a private certificate can be added: check the certificate, then trust it.
 
 ### de-DE
 
@@ -23,6 +24,7 @@ only. Play shows the first two groups; the GitHub release shows all three.
 
 - Der Download-Fortschritt erscheint auf dem Sperrbildschirm und unter Android 16 als Live-Update.
 - iOS: Siri, Kurzbefehle und Spotlight setzen dein Buch fort, spielen dein Hörbuch weiter und öffnen Bibliothek oder Downloads.
+- Ein Kavita-Server mit privatem Zertifikat lässt sich hinzufügen: Zertifikat prüfen, dann vertrauen.
 
 ### es-ES
 
@@ -30,6 +32,7 @@ only. Play shows the first two groups; the GitHub release shows all three.
 
 - El progreso de las descargas aparece en la pantalla de bloqueo y, en Android 16, como Live Update.
 - iOS: Siri, Atajos y Spotlight siguen tu libro, reanudan tu audiolibro y abren la biblioteca o las descargas.
+- Se puede añadir un servidor Kavita con certificado privado: comprueba el certificado y confía en él.
 
 ### fr-FR
 
@@ -37,6 +40,7 @@ only. Play shows the first two groups; the GitHub release shows all three.
 
 - La progression des téléchargements s’affiche sur l’écran verrouillé et, sous Android 16, en Live Update.
 - iOS : Siri, Raccourcis et Spotlight reprennent votre livre, votre livre audio, et ouvrent la bibliothèque ou les téléchargements.
+- Un serveur Kavita à certificat privé peut être ajouté : vérifiez le certificat, puis approuvez-le.
 
 ## 0.2.4
 

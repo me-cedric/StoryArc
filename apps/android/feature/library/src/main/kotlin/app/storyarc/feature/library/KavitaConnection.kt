@@ -3,6 +3,8 @@ package app.storyarc.feature.library
 import android.content.Context
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import app.storyarc.core.catalogue.CertificatePins
+import app.storyarc.core.catalogue.UntrustedCertificate
 import app.storyarc.core.kavita.KavitaAddress
 import app.storyarc.core.kavita.KavitaClient
 import app.storyarc.core.kavita.KavitaError
@@ -11,6 +13,7 @@ import app.storyarc.core.model.Source
 import app.storyarc.core.model.SourceConnectionState
 import app.storyarc.core.model.SourceKind
 import app.storyarc.core.model.reachesOnlyAnotherDevice
+import app.storyarc.core.persistence.CertificatePinStore
 import app.storyarc.core.persistence.CredentialStore
 import java.io.IOException
 import java.util.UUID
@@ -28,11 +31,16 @@ import kotlinx.coroutines.launch
 class KavitaConnection(
     private val context: Context,
     private val credentials: CredentialStore?,
+    private val pins: CertificatePins = CertificatePins(),
+    private val pinStore: CertificatePinStore? = null,
 ) : ViewModel() {
 
     sealed interface Step {
         data object Entering : Step
         data object Connecting : Step
+        /** The server's certificate is not one the system vouches for. */
+        data class Untrusted(val certificate: UntrustedCertificate) : Step
+
         data class Confirmed(val identity: KavitaIdentity) : Step
         data class Failed(val message: String) : Step
     }
@@ -122,12 +130,27 @@ class KavitaConnection(
                 val identity = KavitaClient(target).connect()
                 resolved = target
                 _step.value = Step.Confirmed(identity)
+            } catch (error: KavitaError.Untrusted) {
+                _step.value = Step.Untrusted(error.certificate)
             } catch (error: KavitaError) {
                 _step.value = Step.Failed(describe(error))
             } catch (error: IOException) {
                 _step.value = Step.Failed(CatalogueMessages.reachability(readersLanguage, error))
             }
         }
+    }
+
+    /**
+     * Accepts one certificate, then tries again. Only reachable from [Step.Untrusted], the
+     * step that shows the fingerprint: the warning comes before the offer.
+     */
+    fun trustCertificate() {
+        val current = _step.value as? Step.Untrusted ?: return
+        pins.pin(current.certificate.fingerprint, current.certificate.host)
+        // Written now, as `CatalogueConnection` does: a reader who accepts and then abandons
+        // the flow has still decided.
+        pinStore?.save(pins.all)
+        connect()
     }
 
     /**
@@ -213,6 +236,8 @@ internal fun describeKavita(context: Context, error: KavitaError): String = when
     is KavitaError.ImageTooLarge, is KavitaError.ImageRejected ->
         context.getString(R.string.kavita_error_cover_refused)
     is KavitaError.Http -> context.getString(R.string.catalogue_error_http, error.status)
+    // Normally caught before it gets here, and answered with the pin offer.
+    is KavitaError.Untrusted -> context.getString(R.string.catalogue_untrusted_title)
 }
 
 /** What is needed to open a saved Kavita source. */

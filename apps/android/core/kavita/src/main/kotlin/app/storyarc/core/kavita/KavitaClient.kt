@@ -1,11 +1,16 @@
 package app.storyarc.core.kavita
 
+import app.storyarc.core.catalogue.CertificatePins
 import app.storyarc.core.catalogue.MAX_RESPONSE_BYTES
+import app.storyarc.core.catalogue.OpdsTrust
+import app.storyarc.core.catalogue.UntrustedCertificate
 import app.storyarc.core.catalogue.readAtMost
 import app.storyarc.core.model.KavitaHit
 import java.io.IOException
 import java.net.HttpURLConnection
 import java.net.URL
+import javax.net.ssl.HttpsURLConnection
+import javax.net.ssl.SSLHandshakeException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.Serializable
@@ -23,7 +28,16 @@ import kotlinx.serialization.json.Json
  * Kavita should expect to correct something, and the mock is where a correction gets
  * recorded. iOS's `KavitaClient` makes the same requests.
  */
-class KavitaClient(val address: KavitaAddress) {
+class KavitaClient(
+    val address: KavitaAddress,
+    /**
+     * The certificates a reader has pinned, applied by the same rule as an OPDS catalogue.
+     *
+     * Defaults to [defaultPins] so the many call sites that build a client from an address
+     * stay as they are.
+     */
+    private val pins: CertificatePins = defaultPins,
+) {
 
     /**
      * The session token, held only in memory.
@@ -49,6 +63,16 @@ class KavitaClient(val address: KavitaAddress) {
         private set
 
     companion object {
+        /**
+         * The app's one pin set, handed in by `AppDependencies`. Empty until then, so a client
+         * built in a test pins nothing.
+         *
+         * shortcut: a process-wide default, not a parameter on every call site; make it a
+         * parameter when a second pin set can exist.
+         */
+        @Volatile
+        var defaultPins: CertificatePins = CertificatePins()
+
         /**
          * The largest picture this client will send, in bytes of image.
          *
@@ -591,8 +615,15 @@ class KavitaClient(val address: KavitaAddress) {
                 connection.setRequestProperty("Content-Type", "application/json")
                 connection.outputStream.use { it.write(body.toByteArray()) }
             }
+            val untrusted = (connection as? HttpsURLConnection)?.let { OpdsTrust.install(it, pins) }
             try {
-                val status = connection.responseCode
+                val status = try {
+                    connection.responseCode
+                } catch (error: SSLHandshakeException) {
+                    // The certificate is the story, and the handshake exception is not.
+                    untrusted?.get()?.let { throw KavitaError.Untrusted(it) }
+                    throw error
+                }
                 val stream = if (status in 200..299) {
                     connection.inputStream
                 } else {
@@ -658,6 +689,9 @@ sealed class KavitaError(message: String) : IOException(message) {
     data object ImageRejected : KavitaError("image rejected") {
         private fun readResolve(): Any = ImageRejected
     }
+
+    /** The server's certificate is not one the system trusts and the reader has not pinned. */
+    data class Untrusted(val certificate: UntrustedCertificate) : KavitaError("untrusted certificate")
 
     data class Http(val status: Int) : KavitaError("http $status")
 }

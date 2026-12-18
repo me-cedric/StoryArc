@@ -48,7 +48,6 @@ import app.storyarc.core.designsystem.control.MIN_TOUCH_TARGET
 import app.storyarc.core.designsystem.theme.LocalStoryArcPalette
 import app.storyarc.core.designsystem.tokens.StoryArcSpace
 import app.storyarc.core.model.Source
-import app.storyarc.core.model.SourceKind
 import app.storyarc.core.persistence.ImportedCopies
 import java.util.UUID
 
@@ -156,13 +155,6 @@ internal fun SourceRow(
                 style = MaterialTheme.typography.labelLarge,
                 color = palette.textTertiary,
             )
-            if (source.kind == SourceKind.KAVITA_SERVER) {
-                Text(
-                    text = stringResource(R.string.sources_kavita_system_trust),
-                    style = MaterialTheme.typography.labelLarge,
-                    color = palette.textTertiary,
-                )
-            }
             otherDeviceMark(source)?.let { mark ->
                 Text(
                     text = stringResource(mark),

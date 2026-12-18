@@ -101,7 +101,6 @@
     <string name="sources_menu_rename">Umbenennen</string>
     <string name="sources_remove_title">%1$s entfernen?</string>
     <string name="sources_state_connected">Verfügbar</string>
-    <string name="sources_kavita_system_trust">Benötigt ein Zertifikat, dem Ihr Gerät bereits vertraut.</string>
     <string name="sources_state_connecting">Verbinden</string>
     <string name="sources_state_unreachable">Keine Antwort</string>
     <string name="sources_state_not_tried">Auf diesem Gerät nicht versucht</string>

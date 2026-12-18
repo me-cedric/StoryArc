@@ -144,6 +144,9 @@ fun KavitaSheet(
                 is KavitaConnection.Step.Connecting ->
                     StoryArcLoadingIndicator(modifier = Modifier.padding(2.dp))
 
+                is KavitaConnection.Step.Untrusted ->
+                    CatalogueCertificateWarning(current.certificate, onTrust = connection::trustCertificate)
+
                 is KavitaConnection.Step.Confirmed -> {
                     Text(
                         text = stringResource(

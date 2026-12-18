@@ -8,6 +8,7 @@ import app.storyarc.core.catalogue.OpdsCredential
 import app.storyarc.core.catalogue.OpdsOrigin
 import app.storyarc.core.format.HttpSource
 import app.storyarc.core.format.PublicationAccess
+import app.storyarc.core.kavita.KavitaClient
 import app.storyarc.core.model.Source
 import app.storyarc.core.persistence.CertificatePinStore
 import app.storyarc.core.persistence.CleanupChoices
@@ -66,7 +67,7 @@ internal class AppDependencies private constructor(private val context: Context)
      * browsing one on purpose: a certificate the reader accepted while adding a server has
      * to still be accepted when its covers load.
      */
-    val pins: CertificatePins = CertificatePins(pinStore.pins())
+    val pins: CertificatePins = CertificatePins(pinStore.pins()).also { KavitaClient.defaultPins = it }
 
     val downloads: DownloadStore = DownloadStore.open(context)
     /** D7's "Keep" action on the end screen. */

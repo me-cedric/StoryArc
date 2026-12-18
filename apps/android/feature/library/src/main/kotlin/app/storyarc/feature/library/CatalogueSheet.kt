@@ -257,7 +257,7 @@ private fun CatalogueSignIn(
  * press.
  */
 @Composable
-private fun CatalogueCertificateWarning(
+internal fun CatalogueCertificateWarning(
     certificate: app.storyarc.core.catalogue.UntrustedCertificate,
     onTrust: () -> Unit,
 ) {

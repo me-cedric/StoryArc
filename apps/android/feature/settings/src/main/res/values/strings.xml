@@ -112,7 +112,6 @@
          iOS (sources.remove.title, sources.removeDownloads.title). -->
     <string name="sources_remove_title">Remove %1$s?</string>
     <string name="sources_state_connected">Available</string>
-    <string name="sources_kavita_system_trust">Needs a certificate your device already trusts.</string>
     <string name="sources_state_connecting">Connecting</string>
     <string name="sources_state_unreachable">Not answering</string>
     <string name="sources_state_not_tried">Not tried on this device</string>
