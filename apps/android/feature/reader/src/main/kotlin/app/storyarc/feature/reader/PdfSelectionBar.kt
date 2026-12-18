@@ -15,7 +15,9 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.material.icons.filled.EditNote
+import androidx.compose.material.icons.automirrored.filled.MenuBook
 import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.filled.Translate
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -32,6 +34,7 @@ import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import app.storyarc.core.designsystem.control.SystemTextAction
 import app.storyarc.core.designsystem.theme.LocalStoryArcPalette
 import app.storyarc.core.designsystem.theme.swatch
 import app.storyarc.core.designsystem.tokens.StoryArcRadius
@@ -59,6 +62,7 @@ internal fun PdfSelectionBar(
     onNote: () -> Unit,
     onCopy: () -> Unit,
     onSearch: () -> Unit,
+    onSystemAction: (SystemTextAction) -> Unit,
     onDismiss: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -110,6 +114,12 @@ internal fun PdfSelectionBar(
                     Action(Icons.Filled.EditNote, R.string.reader_pdf_note, onNote)
                     Action(Icons.Filled.ContentCopy, R.string.reader_pdf_copy, onCopy)
                     Action(Icons.Filled.Search, R.string.reader_pdf_search_selection, onSearch)
+                    Action(Icons.AutoMirrored.Filled.MenuBook, R.string.reader_pdf_look_up) {
+                        onSystemAction(SystemTextAction.LOOK_UP)
+                    }
+                    Action(Icons.Filled.Translate, R.string.reader_pdf_translate) {
+                        onSystemAction(SystemTextAction.TRANSLATE)
+                    }
                     Action(Icons.Filled.Close, R.string.reader_pdf_deselect, onDismiss)
                 }
             }

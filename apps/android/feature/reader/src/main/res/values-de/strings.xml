@@ -124,4 +124,6 @@
     <string name="reader_pdf_colour_blue">Blau</string>
     <string name="reader_pdf_colour_pink">Rosa</string>
     <string name="reader_pdf_colour_purple">Violett</string>
+    <string name="reader_pdf_look_up">Nachschlagen</string>
+    <string name="reader_pdf_translate">Übersetzen</string>
 </resources>

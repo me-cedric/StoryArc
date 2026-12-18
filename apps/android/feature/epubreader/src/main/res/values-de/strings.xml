@@ -136,4 +136,6 @@
     <string name="readaloud_pause">Vorlesen anhalten</string>
     <string name="readaloud_next">Nächster Satz</string>
     <string name="readaloud_previous">Vorheriger Satz</string>
+    <string name="epub_look_up">Nachschlagen</string>
+    <string name="epub_translate">Übersetzen</string>
 </resources>

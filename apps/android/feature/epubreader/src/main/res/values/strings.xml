@@ -140,4 +140,6 @@
     <string name="readaloud_pause">Pause reading aloud</string>
     <string name="readaloud_next">Next sentence</string>
     <string name="readaloud_previous">Previous sentence</string>
+    <string name="epub_look_up">Look up</string>
+    <string name="epub_translate">Translate</string>
 </resources>

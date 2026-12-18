@@ -22,6 +22,8 @@ import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.res.stringResource
 import androidx.fragment.app.Fragment
+import app.storyarc.core.designsystem.control.SystemTextAction
+import app.storyarc.core.designsystem.control.sendToSystem
 import androidx.fragment.app.FragmentActivity
 import androidx.fragment.app.FragmentContainerView
 import androidx.fragment.app.FragmentManager
@@ -386,6 +388,7 @@ class EpubReaderActivity : FragmentActivity(), EpubNavigatorFragment.Listener {
                     onHighlight = { colour -> markSelection(colour) },
                     onNote = { markSelection(HighlightColour.YELLOW, thenWrite = true) },
                     onSearch = { searchSelection() },
+                    onSystemAction = { sendSelectionToSystem(it) },
                 )
             },
             // The only report that can say the last page is on screen. See `isLastPage`.
@@ -490,6 +493,18 @@ class EpubReaderActivity : FragmentActivity(), EpubNavigatorFragment.Listener {
             navigator.clearSelection()
             drawAnnotations()
             if (thenWrite) writingNote.value = mark
+        }
+    }
+
+    /** Hands the selection to the system's look-up or translate handler. */
+    @OptIn(ExperimentalReadiumApi::class)
+    private fun sendSelectionToSystem(action: SystemTextAction) {
+        val navigator =
+            supportFragmentManager.findFragmentByTag(NAVIGATOR_TAG) as? EpubNavigatorFragment
+                ?: return
+        lifecycleScope.launch {
+            val words = navigator.currentSelection()?.locator?.text?.highlight ?: return@launch
+            sendToSystem(action, words)
         }
     }
 

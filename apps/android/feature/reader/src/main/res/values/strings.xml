@@ -141,4 +141,6 @@
     <string name="reader_pdf_colour_blue">Blue</string>
     <string name="reader_pdf_colour_pink">Pink</string>
     <string name="reader_pdf_colour_purple">Purple</string>
+    <string name="reader_pdf_look_up">Look up</string>
+    <string name="reader_pdf_translate">Translate</string>
 </resources>

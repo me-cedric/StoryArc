@@ -3,6 +3,7 @@ package app.storyarc.feature.epubreader
 import android.view.ActionMode
 import android.view.Menu
 import android.view.MenuItem
+import app.storyarc.core.designsystem.control.SystemTextAction
 import app.storyarc.core.model.HighlightColour
 
 /**
@@ -26,6 +27,7 @@ internal class SelectionActions(
     private val onHighlight: (HighlightColour) -> Unit,
     private val onNote: () -> Unit,
     private val onSearch: () -> Unit,
+    private val onSystemAction: (SystemTextAction) -> Unit,
 ) : ActionMode.Callback {
 
     override fun onCreateActionMode(mode: ActionMode, menu: Menu): Boolean = true
@@ -43,6 +45,9 @@ internal class SelectionActions(
         }
         menu.add(Menu.NONE, NOTE, Menu.NONE, R.string.annotations_note)
         menu.add(Menu.NONE, SEARCH, Menu.NONE, R.string.epub_search)
+        // The system's own dictionary and translator, not a sheet of ours.
+        menu.add(Menu.NONE, LOOK_UP, Menu.NONE, R.string.epub_look_up)
+        menu.add(Menu.NONE, TRANSLATE, Menu.NONE, R.string.epub_translate)
         return true
     }
 
@@ -54,6 +59,11 @@ internal class SelectionActions(
         }
         item.itemId == SEARCH -> {
             onSearch()
+            mode.finish()
+            true
+        }
+        item.itemId == LOOK_UP || item.itemId == TRANSLATE -> {
+            onSystemAction(if (item.itemId == LOOK_UP) SystemTextAction.LOOK_UP else SystemTextAction.TRANSLATE)
             mode.finish()
             true
         }
@@ -80,5 +90,7 @@ internal class SelectionActions(
         const val COLOUR = 0x5704_0000
         const val NOTE = COLOUR + 100
         const val SEARCH = COLOUR + 101
+        const val LOOK_UP = COLOUR + 102
+        const val TRANSLATE = COLOUR + 103
     }
 }

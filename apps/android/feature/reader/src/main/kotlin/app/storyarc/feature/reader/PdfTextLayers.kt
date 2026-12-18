@@ -15,6 +15,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.ClipEntry
 import androidx.compose.ui.platform.LocalClipboard
 import androidx.compose.ui.platform.LocalContext
+import app.storyarc.core.designsystem.control.sendToSystem
 import app.storyarc.core.designsystem.navigation.sheetOffFold
 import app.storyarc.core.format.PdfTextSelection
 import app.storyarc.core.model.Annotation
@@ -88,6 +89,10 @@ internal fun PdfTextLayers(
                     pdfTextTab = PdfTextTab.SEARCH
                     isFindingText = true
                     scope.launch { text.search(words, pageLabel) }
+                },
+                onSystemAction = { action ->
+                    context.sendToSystem(action, selected.text)
+                    text.clearSelection()
                 },
                 onDismiss = { text.clearSelection() },
             )

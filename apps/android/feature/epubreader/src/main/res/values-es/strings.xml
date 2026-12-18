@@ -136,4 +136,6 @@
     <string name="readaloud_pause">Pausar la lectura en voz alta</string>
     <string name="readaloud_next">Frase siguiente</string>
     <string name="readaloud_previous">Frase anterior</string>
+    <string name="epub_look_up">Consultar</string>
+    <string name="epub_translate">Traducir</string>
 </resources>
