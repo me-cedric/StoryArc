@@ -28,6 +28,7 @@ let package = Package(
         .library(name: "Komga", targets: ["Komga"]),
         .library(name: "Smb", targets: ["Smb"]),
         .library(name: "Kosync", targets: ["Kosync"]),
+        .library(name: "Audiobookshelf", targets: ["Audiobookshelf"]),
     ],
     dependencies: [
         // The vendored libarchive RAR readers. A path dependency rather than a
@@ -144,6 +145,8 @@ let package = Package(
         .target(name: "Komga", dependencies: ["StoryArcCore", "Catalogue"]),
         // KOReader sync server. `Persistence` only for `CredentialStore`, which holds the key.
         .target(name: "Kosync", dependencies: ["StoryArcCore", "Persistence", "Catalogue"]),
+        // Audiobookshelf server. `Persistence` only for `CredentialStore`, which holds the token.
+        .target(name: "Audiobookshelf", dependencies: ["StoryArcCore", "Persistence", "Catalogue"]),
         // Depends on `Kavita` for one reason: `KavitaOrigin` lives here, and turning a
         // reflowable position into the page number Kavita's `progress` route wants is
         // `KavitaExchange.pageNumber`'s job, not a second copy of its arithmetic.
@@ -179,6 +182,10 @@ let package = Package(
         .testTarget(name: "KavitaTests", dependencies: ["Kavita", "Catalogue"]),
         .testTarget(name: "KomgaTests", dependencies: ["Komga", "Catalogue"]),
         .testTarget(name: "KosyncTests", dependencies: ["Kosync", "StoryArcCore", "Persistence", "Catalogue"]),
+        .testTarget(
+            name: "AudiobookshelfTests",
+            dependencies: ["Audiobookshelf", "StoryArcCore", "Persistence", "Catalogue"]
+        ),
         // `Playback`, for `ReaderVoiceHandoverTests`: D18 needs a `PlaybackSource` double and
         // a `PlayerCentre` of the suite's own to assert the comic and PDF reader's handover.
         .testTarget(name: "ReaderFeatureTests", dependencies: ["ReaderFeature", "Playback", "StoryArcCore"]),

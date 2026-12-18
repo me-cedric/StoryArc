@@ -16,7 +16,10 @@ on a device.
 - [x] 2.3 Pure position mapping and merge, both platforms, asserted case for case.
 - [x] 2.4 Account store: token in the secure store, address and user in preferences. Both platforms.
 - [x] 2.5 Trust tests: pin installed before connect, redirect not followed, clear text to a
-      public host refused, body capped.
+      public host refused, body capped. Android has all four, with a real TLS handshake
+      (`AudiobookshelfTrustTest`). iOS tests the last three; the pin is `OpdsTrustDelegate`, which
+      the kosync tests already drive, and a TLS handshake needs a simulator-free server that does
+      not exist for iOS yet. Open: 6.5.
 
 ## 3. Add a server and browse
 
@@ -39,5 +42,6 @@ on a device.
 - [ ] 6.1 Mock server `scripts/audiobookshelf-server.mjs` on port 5004, row in AGENTS.md section 7.
 - [ ] 6.2 Run against a real Audiobookshelf server: login, browse, download, play, progress.
 - [ ] 6.3 `pnpm snap:ios:record` for the new screens on a simulator.
+- [ ] 6.5 iOS pin test against a self-signed server.
 - [ ] 6.4 `RELEASE_NOTES.md` line in four languages, when the source screens land (a line now
       would announce a feature the reader cannot use).

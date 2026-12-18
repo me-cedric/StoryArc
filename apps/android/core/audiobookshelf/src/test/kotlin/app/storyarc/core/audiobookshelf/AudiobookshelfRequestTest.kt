@@ -7,7 +7,7 @@ import org.junit.Test
 
 /** The requests are data: the token travels in a header and never in a URL. */
 class AudiobookshelfRequestTest {
-    private val account = AudiobookshelfAccount("https://abs.example.test/", "ann", "tok")
+    private val account = AudiobookshelfAccount("https://abs.example.test/", "ann", "SECRET-TOKEN-VALUE")
 
     @Test
     fun `every call after login carries the bearer token in a header`() {
@@ -17,8 +17,8 @@ class AudiobookshelfRequestTest {
             AbsRequest.progress(account, "li_1"), AbsRequest.push(account, "li_1", 1.0, 2.0, false),
         )
         for (request in requests) {
-            assertEquals("Bearer tok", request.headers["Authorization"])
-            assertFalse(request.url, request.url.contains("tok"))
+            assertEquals("Bearer SECRET-TOKEN-VALUE", request.headers["Authorization"])
+            assertFalse(request.url, request.url.contains("SECRET-TOKEN-VALUE"))
         }
     }
 
