@@ -1,0 +1,25 @@
+# Tasks
+
+Test first. A tick means the code exists and a check asserts it. It does not mean anyone
+watched it work on a device.
+
+## 1. Android
+
+- [x] 1.1 `SystemTextActionTest`: look-up is `ACTION_DEFINE`, translate is `ACTION_TRANSLATE`, the fallback is a read-only `ACTION_PROCESS_TEXT` chooser. `core/designsystem`.
+- [x] 1.2 `SystemTextAction.kt` and the two `ActionMode` items in `SelectionActions`, wired in `EpubReaderActivity`.
+- [x] 1.3 `PdfSelectionBar` buttons and `PdfTextLayers` wiring.
+- [x] 1.4 Four-language strings in `feature/epubreader` and `feature/reader`.
+- [ ] 1.5 Re-record the Android snapshot of the PDF selection bar, if one exists: `pnpm snap:android:record`. No snapshot of `PdfSelectionBar` or `SelectionActions` existed at the start of this change.
+- [ ] 1.6 Device check on API 36: both items appear in the EPUB selection bar and the PDF bar, and open the system handler.
+
+## 2. iOS
+
+- [x] 2.1 `SystemTextActions.swift` (`SystemText`, `systemTextSheets`) in `DesignSystem`.
+- [x] 2.2 `SelectionMenu` and `PdfSelectionMenu` actions; state and modifiers in `EpubReaderView` and `PdfTextControls`.
+- [x] 2.3 Four-language strings in both catalogues.
+- [ ] 2.4 Re-record the iOS snapshots of the selection menus on a simulator: `pnpm snap:ios:record`.
+- [ ] 2.5 Device check on iOS 26: Look Up opens the dictionary, Translate opens the translation sheet, from the EPUB popover and from the PDF menu.
+
+## 3. Release notes
+
+- [x] 3.1 One line in `RELEASE_NOTES.md` under `## Unreleased`, four languages.
