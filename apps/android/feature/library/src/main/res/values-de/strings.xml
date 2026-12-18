@@ -172,6 +172,7 @@
     <string name="catalogue_acquire_download">Herunterladen</string>
     <string name="catalogue_group_more">Alle anzeigen</string>
     <string name="catalogue_detail_read">Lesen</string>
+    <string name="catalogue_detail_read_streamed">Ohne Download lesen</string>
     <string name="catalogue_detail_formats">Angebotene Formate</string>
     <string name="catalogue_detail_default">Wird standardmäßig geöffnet</string>
     <string name="catalogue_detail_updated">Aktualisiert am %1$s</string>

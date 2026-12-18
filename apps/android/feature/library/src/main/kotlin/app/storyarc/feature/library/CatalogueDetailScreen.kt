@@ -52,11 +52,13 @@ import app.storyarc.core.catalogue.OpdsAcquisition
 import app.storyarc.core.catalogue.OpdsClient
 import app.storyarc.core.catalogue.OpdsCredential
 import app.storyarc.core.catalogue.OpdsEntry
+import app.storyarc.core.catalogue.OpdsPageStream
 import app.storyarc.core.designsystem.theme.LocalStoryArcPalette
 import app.storyarc.core.designsystem.tokens.StoryArcRadius
 import app.storyarc.core.designsystem.tokens.StoryArcSpace
 import app.storyarc.core.format.PublicationAccess
 import app.storyarc.core.format.PublicationIndexer
+import app.storyarc.core.model.MetadataOrigin
 import app.storyarc.core.model.Publication
 import app.storyarc.core.model.PublicationFormat
 import app.storyarc.core.model.PublicationIdentity
@@ -175,6 +177,11 @@ fun CatalogueDetailScreen(
                     isDownloaded = isDownloaded,
                     onTake = take,
                     onRead = { CatalogueAcquisition.best(entry)?.let(take) },
+                    onStream = {
+                        entry.pageStream?.let { stream ->
+                            onOpen(streamedPublication(entry, stream), PageStreamAddress.make(stream))
+                        }
+                    },
                     onRemove = { queue.remove(queue.downloadId(entry.id, sourceId)) },
                 )
 
@@ -317,11 +324,12 @@ private fun Headline(entry: OpdsEntry, isDownloaded: Boolean) {
  * on offer rather than leaving a dead screen.
  */
 @Composable
-private fun CatalogueFormatChoice(
+internal fun CatalogueFormatChoice(
     entry: OpdsEntry,
     isDownloaded: Boolean,
     onTake: (OpdsAcquisition) -> Unit,
     onRead: () -> Unit,
+    onStream: () -> Unit,
     onRemove: () -> Unit,
 ) {
     val palette = LocalStoryArcPalette.current
@@ -355,6 +363,12 @@ private fun CatalogueFormatChoice(
     }
 
     Column(verticalArrangement = Arrangement.spacedBy(StoryArcSpace.md)) {
+        if (entry.pageStream != null) {
+            OutlinedButton(onClick = onStream, modifier = Modifier.fillMaxWidth()) {
+                Text(stringResource(R.string.catalogue_detail_read_streamed))
+            }
+        }
+
         if (offered.isNotEmpty()) {
             Button(onClick = onRead, modifier = Modifier.fillMaxWidth()) {
                 Text(stringResource(R.string.catalogue_detail_read))
@@ -404,7 +418,9 @@ private fun CatalogueFormatChoice(
                 )
             }
 
-            if (offered.isEmpty() && unreadable.isEmpty() && unsupported.isEmpty()) {
+            if (offered.isEmpty() && unreadable.isEmpty() && unsupported.isEmpty() &&
+                entry.pageStream == null
+            ) {
                 Text(
                     text = stringResource(R.string.catalogue_entry_no_download),
                     style = MaterialTheme.typography.labelMedium,
@@ -528,6 +544,21 @@ private suspend fun openStreamed(
     onOpen(publication, address)
     return true
 }
+
+/**
+ * The publication a page stream opens as. Nothing is queued and nothing is written to disk; the
+ * identity is the stream's own address.
+ */
+private fun streamedPublication(entry: OpdsEntry, stream: OpdsPageStream) = Publication(
+    identity = PublicationIdentity(normalizedPath = PageStreamAddress.make(stream)),
+    format = PublicationFormat.CBZ,
+    displayTitle = entry.title,
+    series = entry.series,
+    authors = entry.authors,
+    summary = entry.summary,
+    origin = MetadataOrigin.INFERRED,
+    pageCount = stream.count,
+)
 
 /** How wide the artwork is drawn; the cover is decoded for this and no more. */
 private val ARTWORK_WIDTH = 240.dp

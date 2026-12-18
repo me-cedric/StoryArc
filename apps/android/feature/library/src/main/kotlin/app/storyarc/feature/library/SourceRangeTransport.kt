@@ -5,9 +5,12 @@ import app.storyarc.core.catalogue.OpdsCredential
 import app.storyarc.core.catalogue.OpdsOrigin
 import app.storyarc.core.catalogue.OpdsTrust
 import app.storyarc.core.format.HttpAnswer
+import app.storyarc.core.format.PageStreamArchive
+import app.storyarc.core.format.PageStreamException
 import app.storyarc.core.format.RangeTransport
 import app.storyarc.core.model.Source
 import app.storyarc.core.persistence.CredentialStore
+import java.io.ByteArrayOutputStream
 import java.io.IOException
 import java.net.HttpURLConnection
 import java.net.URI
@@ -44,23 +47,9 @@ class SourceRangeTransport(
 
     override suspend fun fetch(url: String, from: Long, through: Long): HttpAnswer =
         withContext(Dispatchers.IO) {
-            if (!OpdsOrigin.isFetchable(url)) throw SourceRangeTransportException.Unfetchable
-            val origin = OpdsOrigin.of(url)
-            if (origin?.downgrades(url) == true) throw SourceRangeTransportException.Downgraded
-
-            val connection = URI(url).toURL().openConnection() as HttpURLConnection
+            val connection = connect(url)
             try {
-                connection.requestMethod = "GET"
                 connection.setRequestProperty("Range", "bytes=$from-$through")
-                connection.useCaches = false
-                connection.connectTimeout = TIMEOUT_MILLIS
-                connection.readTimeout = TIMEOUT_MILLIS
-                val credential = origin?.let(::credentialFor)
-                if (credential != null) {
-                    connection.setRequestProperty("Authorization", credential.header)
-                }
-                if (connection is HttpsURLConnection) OpdsTrust.install(connection, pins)
-
                 val status = connection.responseCode
                 val stream = if (status >= 400) connection.errorStream else connection.inputStream
                 HttpAnswer(
@@ -73,6 +62,60 @@ class SourceRangeTransport(
                 connection.disconnect()
             }
         }
+
+    /**
+     * One page of an OPDS-PSE stream: a plain GET under the rules of every other request here.
+     *
+     * Redirects are not followed: `HttpURLConnection` would carry the `Authorization` header to
+     * wherever it was sent. The body is read in chunks and refused at the first byte over
+     * [maxBytes], so a server cannot choose how much memory the app holds: neither the status
+     * line nor `Content-Length` sizes anything.
+     */
+    suspend fun page(url: String, maxBytes: Int = PageStreamArchive.MAX_PAGE_BYTES): ByteArray =
+        withContext(Dispatchers.IO) {
+            val connection = connect(url)
+            try {
+                connection.instanceFollowRedirects = false
+                val status = connection.responseCode
+                if (status != 200) throw PageStreamException.Refused(status)
+                if (connection.contentLengthLong > maxBytes) throw PageStreamException.TooLarge()
+                val body = ByteArrayOutputStream()
+                connection.inputStream.use { input ->
+                    val chunk = ByteArray(CHUNK_BYTES)
+                    while (true) {
+                        val read = input.read(chunk)
+                        if (read < 0) break
+                        if (body.size() + read > maxBytes) throw PageStreamException.TooLarge()
+                        body.write(chunk, 0, read)
+                    }
+                }
+                body.toByteArray()
+            } finally {
+                connection.disconnect()
+            }
+        }
+
+    /**
+     * A connection to `url` that has passed the origin rules, with the credential when the
+     * address is the configured source's own origin and the pins installed for `https`.
+     */
+    private fun connect(url: String): HttpURLConnection {
+        if (!OpdsOrigin.isFetchable(url)) throw SourceRangeTransportException.Unfetchable
+        val origin = OpdsOrigin.of(url)
+        if (origin?.downgrades(url) == true) throw SourceRangeTransportException.Downgraded
+
+        val connection = URI(url).toURL().openConnection() as HttpURLConnection
+        connection.requestMethod = "GET"
+        connection.useCaches = false
+        connection.connectTimeout = TIMEOUT_MILLIS
+        connection.readTimeout = TIMEOUT_MILLIS
+        val credential = origin?.let(::credentialFor)
+        if (credential != null) {
+            connection.setRequestProperty("Authorization", credential.header)
+        }
+        if (connection is HttpsURLConnection) OpdsTrust.install(connection, pins)
+        return connection
+    }
 
     /**
      * The credential of the one registered source whose own address is this origin, or null
@@ -97,6 +140,7 @@ class SourceRangeTransport(
 
     private companion object {
         const val TIMEOUT_MILLIS = 30_000
+        const val CHUNK_BYTES = 8 * 1024
     }
 }
 

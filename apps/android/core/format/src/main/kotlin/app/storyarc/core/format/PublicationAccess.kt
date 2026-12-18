@@ -29,6 +29,14 @@ object PublicationAccess {
      */
     private val remote = mutableMapOf<String, suspend (String) -> RandomAccessSource>()
 
+    /** Archives that are not bytes at all, such as a page stream. Keyed like [remote]. */
+    private val archives = mutableMapOf<String, suspend (String) -> ComicArchiveReading>()
+
+    /** Registers how to open a path of the given scheme straight to an archive. */
+    fun registerArchive(scheme: String, opener: suspend (String) -> ComicArchiveReading) {
+        archives["$scheme://"] = opener
+    }
+
     /**
      * Where a remote PDF gets the file descriptor `PdfRenderer` needs. The app sets it once,
      * because this object holds no `Context`. See [SourceDescriptor].
@@ -59,11 +67,16 @@ object PublicationAccess {
     suspend fun remoteSource(path: String): RandomAccessSource? =
         remote.entries.firstOrNull { path.startsWith(it.key) }?.value?.invoke(path)
 
+    /** The archive behind a path whose scheme has one registered, or null. */
+    suspend fun registeredArchive(path: String): ComicArchiveReading? =
+        archives.entries.firstOrNull { path.startsWith(it.key) }?.value?.invoke(path)
+
     /** The publication's pages, opened. */
     suspend fun openArchive(
         resolver: ContentResolver,
         path: String,
     ): ComicArchiveReading {
+        registeredArchive(path)?.let { return it }
         remote.entries.firstOrNull { path.startsWith(it.key) }?.let { (_, opener) ->
             // The whole point of `network-share`'s streaming requirement: the archive is
             // read where the reader is looking, not fetched first.

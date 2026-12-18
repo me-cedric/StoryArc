@@ -76,7 +76,10 @@ internal object OpdsAtom {
                                 val link = Link.of(parser, baseUrl)
                                 if (link != null) {
                                     val current = entry
-                                    if (current != null) {
+                                    if (current != null && link.rel == OpdsPageStream.RELATION) {
+                                        // A link that is not usable leaves the entry as it was.
+                                        current.pageStream = OpdsPageStream.of(link.href, link.count)
+                                    } else if (current != null) {
                                         // 11.1: the one link an OPDS 1.2 section entry
                                         // carries, not an acquisition and not the entry's
                                         // own permalink.
@@ -326,6 +329,7 @@ internal object OpdsAtom {
         var cover: String? = null
         var thumbnail: String? = null
         var acquisitions = mutableListOf<OpdsAcquisition>()
+        var pageStream: OpdsPageStream? = null
 
         /**
          * This entry's `application/atom+xml` link, when it has exactly the shape an OPDS
@@ -348,6 +352,7 @@ internal object OpdsAtom {
                 cover = cover,
                 thumbnail = thumbnail,
                 acquisitions = acquisitions.toList(),
+                pageStream = pageStream,
             )
         }
     }

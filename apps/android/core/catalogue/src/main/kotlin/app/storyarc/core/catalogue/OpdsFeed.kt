@@ -145,7 +145,52 @@ data class OpdsEntry(
     val thumbnail: String? = null,
     /** Every way this entry can be obtained, in the order the feed listed them. */
     val acquisitions: List<OpdsAcquisition> = emptyList(),
+    /** The page stream the entry offers, when it offers one. OPDS-PSE. */
+    val pageStream: OpdsPageStream? = null,
 )
+
+/**
+ * A comic offered one page at a time: OPDS-PSE.
+ *
+ * `opds-catalog`, *Page streaming*. The template stays a string, and the only things that ever
+ * enter the address are two integers. iOS's `OpdsPageStream` is the same type.
+ */
+class OpdsPageStream private constructor(val template: String, val count: Int) {
+
+    /** The address of one page, counted from zero. Null outside the count. */
+    fun pageUrl(index: Int, maxWidth: Int): String? =
+        if (index in 0 until count) {
+            template.replace("{pageNumber}", index.toString()).replace("{maxWidth}", maxWidth.toString())
+        } else {
+            null
+        }
+
+    override fun equals(other: Any?): Boolean =
+        other is OpdsPageStream && other.template == template && other.count == count
+
+    override fun hashCode(): Int = 31 * template.hashCode() + count
+
+    companion object {
+        /** The link relation both dialects use. */
+        const val RELATION = "http://vaemendis.net/opds-pse/stream"
+
+        /**
+         * More pages than any comic has. A count is a hint from a stranger; this keeps one that
+         * is absurd from becoming a page list.
+         */
+        const val MAX_COUNT = 10_000
+
+        /**
+         * Null when the link cannot be used: no `{pageNumber}`, a count outside 1..[MAX_COUNT],
+         * or an address that is not `http` or `https`.
+         */
+        fun of(template: String, count: Int?): OpdsPageStream? {
+            if (count == null || count !in 1..MAX_COUNT || !template.contains("{pageNumber}")) return null
+            if (!OpdsOrigin.isFetchable(template.replace("{", "%7B").replace("}", "%7D"))) return null
+            return OpdsPageStream(template, count)
+        }
+    }
+}
 
 /** One way to obtain a publication. iOS's `OpdsAcquisition` is the same four fields. */
 data class OpdsAcquisition(

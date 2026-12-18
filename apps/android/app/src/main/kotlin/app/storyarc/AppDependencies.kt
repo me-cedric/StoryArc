@@ -28,6 +28,7 @@ import app.storyarc.core.smb.SmbClient
 import app.storyarc.feature.library.DownloadQueue
 import app.storyarc.feature.library.SmbLocator
 import app.storyarc.feature.library.SmbPage
+import app.storyarc.feature.library.PageStreamAddress
 import app.storyarc.feature.library.SourceRangeTransport
 import app.storyarc.feature.library.migratingOpdsStrays
 import app.storyarc.feature.library.movingCatalogueKeys
@@ -189,6 +190,8 @@ internal class AppDependencies private constructor(private val context: Context)
         // catalogue behind Basic, Bearer or a pinned self-signed certificate answers 401 or
         // fails TLS the moment a reader opens a book while it is still arriving -- dl-core 1.6.
         HttpSource.register { SourceRangeTransport(pins, credentials) { sources.registry().sources } }
+        // `opds-catalog`'s *Page streaming*: the same credential and pins, one request a page.
+        PageStreamAddress.register(SourceRangeTransport(pins, credentials) { sources.registry().sources })
 
         // A remote PDF streams through a proxy descriptor (close-the-audited-gaps 14.15).
         context.getSystemService(StorageManager::class.java)?.let(PublicationAccess::streamPdfsThrough)

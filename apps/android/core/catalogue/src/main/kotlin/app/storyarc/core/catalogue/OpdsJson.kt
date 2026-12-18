@@ -178,6 +178,13 @@ internal object OpdsJson {
                 // rather than a feed to refuse.
                 OpdsAcquisition.of(href, type, kind, each["size"].asLong())
             },
+            pageStream = wire["links"]?.asArray().orEmpty().firstNotNullOfOrNull { link ->
+                val each = link.asObject()?.takeIf { OpdsPageStream.RELATION in it.relations() }
+                    ?: return@firstNotNullOfOrNull null
+                val href = each["href"].asString()?.let(resolve) ?: return@firstNotNullOfOrNull null
+                val count = each["properties"]?.asObject()?.get("pse:count")?.asInt()
+                OpdsPageStream.of(href, count)
+            },
         )
     }
 

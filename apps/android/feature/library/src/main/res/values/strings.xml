@@ -191,6 +191,7 @@
     <string name="catalogue_acquire_download">Download</string>
     <string name="catalogue_group_more">See all</string>
     <string name="catalogue_detail_read">Read</string>
+    <string name="catalogue_detail_read_streamed">Read without downloading</string>
     <string name="catalogue_detail_formats">Formats offered</string>
     <string name="catalogue_detail_default">Opens by default</string>
     <string name="catalogue_detail_updated">Updated %1$s</string>
