@@ -89,7 +89,7 @@ private final class TLSServer: @unchecked Sendable {
         var items: CFArray?
         let status = SecPKCS12Import(
             try Data(contentsOf: bundle) as CFData,
-            [kSecImportExportPassphrase as String: "x"] as CFDictionary,
+            [kSecImportExportPassphrase as String: "x", kSecImportToMemoryOnly as String: true] as CFDictionary,
             &items
         )
         #expect(status == errSecSuccess)
