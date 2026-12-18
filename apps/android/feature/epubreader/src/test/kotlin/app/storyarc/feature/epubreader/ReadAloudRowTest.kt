@@ -42,7 +42,9 @@ class ReadAloudRowTest {
     private var started = 0
     private var stopped = 0
 
-    private fun menu(canReadAloud: Boolean, isReadingAloud: Boolean = false) {
+    private var synthetic = 0
+
+    private fun menu(canReadAloud: Boolean, isReadingAloud: Boolean = false, hasNarration: Boolean = false) {
         val facts = EpubMenuFacts(
             chapter = "Chapter Two",
             progression = 0.4,
@@ -51,6 +53,7 @@ class ReadAloudRowTest {
             isContentsReady = true,
             canReadAloud = canReadAloud,
             isReadingAloud = isReadingAloud,
+            hasNarration = hasNarration,
         )
         val actions = EpubMenuActions(
             onDismiss = {},
@@ -59,6 +62,7 @@ class ReadAloudRowTest {
             onOpenTheme = {},
             onStartReadAloud = { started += 1 },
             onStopReadAloud = { stopped += 1 },
+            onStartSyntheticReadAloud = { synthetic += 1 },
         )
         compose.setContent { StoryArcTheme { EpubMenuBody(facts, actions) } }
         compose.waitForIdle()
@@ -92,5 +96,26 @@ class ReadAloudRowTest {
 
         assertEquals(1, stopped)
         assertEquals(0, started)
+    }
+
+    /** `ebook-reader`, *Narration from media overlays*: narration first, the voice one row away. */
+    @Test
+    fun `a narrated publication offers the narration first and the synthetic voice beside it`() {
+        menu(canReadAloud = true, hasNarration = true)
+
+        compose.onNodeWithText("Read aloud").assertDoesNotExist()
+        compose.onNodeWithText("Read with the synthetic voice").assertIsDisplayed().performClick()
+        compose.onNodeWithText("Listen to the narration").assertIsDisplayed().performClick()
+
+        assertEquals(1, synthetic)
+        assertEquals(1, started)
+    }
+
+    @Test
+    fun `while narration plays the menu offers only the row that stops it`() {
+        menu(canReadAloud = true, isReadingAloud = true, hasNarration = true)
+
+        compose.onNodeWithText("Read with the synthetic voice").assertDoesNotExist()
+        compose.onNodeWithText("Stop reading aloud").assertIsDisplayed()
     }
 }

@@ -265,6 +265,12 @@ class EpubReaderActivity : FragmentActivity(), EpubNavigatorFragment.Listener {
      */
     private var speakable: Publication? = null
 
+    /** The publication's own narration, when it carries media overlays. See [openNarration]. */
+    private var narration: Narration? = null
+
+    /** Whether read aloud has narration to offer first, with the synthetic voice beside it. */
+    internal val hasNarration = MutableStateFlow(false)
+
     /** Whether the device is held like a book (D4). `EpubReaderContent` keeps it current. */
     internal var inBookPosture = false
 
@@ -606,7 +612,10 @@ class EpubReaderActivity : FragmentActivity(), EpubNavigatorFragment.Listener {
         // holding a session can pick it up.
         val handover = SpokenAudio.shared.claim(bookId, by = ReadAloudHost)
 
-        canReadAloud.value = SpokenSentences.isSpeakable(publication)
+        narration = openNarration(applicationContext, requireNotNull(intent.getStringExtra(EXTRA_LOCATION)))
+        hasNarration.value = narration != null
+        // Narration needs no extractable text: the recording is the content.
+        canReadAloud.value = narration != null || SpokenSentences.isSpeakable(publication)
         if (!canReadAloud.value) return
         speakable = publication
 
@@ -645,7 +654,7 @@ class EpubReaderActivity : FragmentActivity(), EpubNavigatorFragment.Listener {
      * back to what they have already read.
      */
     @OptIn(ExperimentalReadiumApi::class)
-    internal fun startReadAloud() {
+    internal fun startReadAloud(synthetic: Boolean = false) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
             checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) !=
             PackageManager.PERMISSION_GRANTED
@@ -658,18 +667,33 @@ class EpubReaderActivity : FragmentActivity(), EpubNavigatorFragment.Listener {
         // Everything the session will need once this screen is gone goes across in this one
         // call — including where to write the position, because after it the activity is
         // free to be destroyed and the voice is not.
+        val book = SpokenBook(
+            id = bookId,
+            location = requireNotNull(intent.getStringExtra(EXTRA_LOCATION)),
+            title = intent.getStringExtra(EXTRA_TITLE).orEmpty(),
+            series = intent.getStringExtra(EXTRA_SERIES),
+            author = publication.metadata.authors.firstOrNull()?.name,
+        )
+        val recorded = narration
+        // Narration is the default where it exists, and the synthetic voice stays one row away.
+        if (recorded != null && !synthetic) {
+            ReadAloudHost.beginNarration(
+                context = applicationContext,
+                book = book,
+                publication = publication,
+                narration = recorded,
+                position = model.spokenPosition(),
+                from = navigator?.currentLocator?.value,
+                drawnBy = drawing,
+            )
+            return
+        }
         ReadAloudHost.begin(
             // The application context, not this activity: the session outlives both a
             // configuration change and this screen, and hands the same context to a
             // foreground service.
             context = applicationContext,
-            book = SpokenBook(
-                id = bookId,
-                location = requireNotNull(intent.getStringExtra(EXTRA_LOCATION)),
-                title = intent.getStringExtra(EXTRA_TITLE).orEmpty(),
-                series = intent.getStringExtra(EXTRA_SERIES),
-                author = publication.metadata.authors.firstOrNull()?.name,
-            ),
+            book = book,
             publication = publication,
             position = model.spokenPosition(),
             from = navigator?.currentLocator?.value,
@@ -727,6 +751,7 @@ class EpubReaderActivity : FragmentActivity(), EpubNavigatorFragment.Listener {
         ReadAloudHost.release(drawing)
         model.close()
         speakable = null
+        narration = null
         super.onDestroy()
     }
 

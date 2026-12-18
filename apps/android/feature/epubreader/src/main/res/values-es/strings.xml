@@ -131,6 +131,8 @@
     <string name="annotations_colour_pink">Rosa</string>
     <string name="annotations_colour_purple">Morado</string>
     <string name="readaloud_start">Leer en voz alta</string>
+    <string name="readaloud_narration_start">Escuchar la narración</string>
+    <string name="readaloud_synthetic_start">Leer con la voz sintética</string>
     <string name="readaloud_stop">Detener la lectura en voz alta</string>
     <string name="readaloud_play">Continuar la lectura en voz alta</string>
     <string name="readaloud_pause">Pausar la lectura en voz alta</string>

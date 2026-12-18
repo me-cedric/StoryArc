@@ -230,6 +230,37 @@ internal object ReadAloudHost : SpokenAudio.Speaker {
     }
 
     /**
+     * The same session, narrated from the publication's media overlay instead of spoken.
+     *
+     * `ebook-reader`, *Narration from media overlays*: one host, one source, one notification.
+     * Only the voice differs, so everything above this call is the synthetic voice's own.
+     */
+    fun beginNarration(
+        context: Context,
+        book: SpokenBook,
+        publication: Publication,
+        narration: Narration,
+        position: SpokenPosition,
+        from: Locator?,
+        drawnBy: SpokenSentenceFollower,
+    ) = begin(
+        book = book,
+        position = position,
+        from = from,
+        drawnBy = drawnBy,
+        parts = SpokenParts.of(position.readingOrder, SpokenParts.titles(publication.tableOfContents)),
+    ) { onSentence ->
+        NarrationController(
+            context = context.applicationContext,
+            publication = publication,
+            track = narration.track,
+            audioFor = narration.audioFor,
+            discard = narration.discard,
+            onSentence = onSentence,
+        )
+    }
+
+    /**
      * The same, over whatever [voice] builds — which is how `ReadAloudHostTest` reaches the
      * rules below without a speech engine.
      *

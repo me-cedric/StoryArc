@@ -72,6 +72,8 @@ internal data class EpubMenuFacts(
     /** Whether this publication has any text a voice could say. */
     val canReadAloud: Boolean,
     val isReadingAloud: Boolean,
+    /** Whether the publication carries narration, which then starts first. */
+    val hasNarration: Boolean = false,
 )
 
 /** What the menu does. */
@@ -82,6 +84,8 @@ internal data class EpubMenuActions(
     val onOpenTheme: () -> Unit,
     val onStartReadAloud: () -> Unit,
     val onStopReadAloud: () -> Unit,
+    /** Starts the synthetic voice, shown only beside narration. */
+    val onStartSyntheticReadAloud: () -> Unit = {},
 )
 
 /** The reader's menu. */
@@ -172,7 +176,11 @@ internal fun EpubMenuBody(facts: EpubMenuFacts, actions: EpubMenuActions) {
         if (facts.canReadAloud) {
             MenuRow(
                 label = stringResource(
-                    if (facts.isReadingAloud) R.string.readaloud_stop else R.string.readaloud_start,
+                    when {
+                        facts.isReadingAloud -> R.string.readaloud_stop
+                        facts.hasNarration -> R.string.readaloud_narration_start
+                        else -> R.string.readaloud_start
+                    },
                 ),
                 icon = Icons.AutoMirrored.Filled.VolumeUp,
                 onClick = if (facts.isReadingAloud) {
@@ -181,6 +189,15 @@ internal fun EpubMenuBody(facts: EpubMenuFacts, actions: EpubMenuActions) {
                     actions.onStartReadAloud
                 },
             )
+            // `ebook-reader`, *Narration from media overlays*: the synthetic voice stays
+            // reachable from the same place, as a row beside the narration rather than a setting.
+            if (facts.hasNarration && !facts.isReadingAloud) {
+                MenuRow(
+                    label = stringResource(R.string.readaloud_synthetic_start),
+                    icon = Icons.AutoMirrored.Filled.VolumeUp,
+                    onClick = actions.onStartSyntheticReadAloud,
+                )
+            }
         }
     }
 }

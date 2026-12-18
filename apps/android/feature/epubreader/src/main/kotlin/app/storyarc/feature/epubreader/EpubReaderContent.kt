@@ -61,6 +61,7 @@ internal fun EpubReaderActivity.EpubReaderContent() {
         val note by model.note.collectAsStateWithLifecycle()
         val returnPoint by model.returnPoint.collectAsStateWithLifecycle()
         val canSpeak by canReadAloud.collectAsStateWithLifecycle()
+        val narrated by hasNarration.collectAsStateWithLifecycle()
         // The session belongs to `ReadAloudHost`, and this screen only observes
         // it. Scoped to this book, because a listener looking at one book while
         // another is being spoken must not get a transport in this chrome that
@@ -269,6 +270,7 @@ internal fun EpubReaderActivity.EpubReaderContent() {
                     isContentsReady = contents != null,
                     canReadAloud = canSpeak,
                     isReadingAloud = isThisBook && spoken.isActive,
+                    hasNarration = narrated,
                 ),
                 actions = EpubMenuActions(
                     onDismiss = { isShowingMenu = false },
@@ -287,6 +289,10 @@ internal fun EpubReaderActivity.EpubReaderContent() {
                         startReadAloud()
                     },
                     onStopReadAloud = ReadAloudHost::end,
+                    onStartSyntheticReadAloud = {
+                        isShowingMenu = false
+                        startReadAloud(synthetic = true)
+                    },
                 ),
             )
         }
