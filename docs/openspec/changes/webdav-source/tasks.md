@@ -1,0 +1,32 @@
+# Tasks
+
+Test first. A tick means the code exists and a check asserts it. It does not mean anyone
+watched it work on a device or against a real WebDAV server.
+
+## 1. Android
+
+- [x] 1.1 `WebDavTest` (`core/catalogue`): address rules, the Basic rule, the multistatus parse (DOCTYPE, external entity, entry cap, depth cap, foreign and non-child hrefs), and the client against an in-process server (method, `Depth`, credential, 401, 404, not 207, redirect, size cap, chunked, unreachable).
+- [x] 1.2 `WebDavAddress.kt`, `WebDavListing.kt`, `WebDavClient.kt` in `core/catalogue`.
+- [x] 1.3 `WebDavSourceTest` (`feature/library`): an `http(s)` locator is WebDAV and never SMB, the walk, the probe states.
+- [x] 1.4 `WebDavSource.kt` (`WebDavPage`, `WebDavSourceState`); `SmbContributor` takes the file address from a closure; `ServerLibrary`, `SourceHealth` and `SmbContinuedRead` ask for a WebDAV page first; `SmbLocator.parse` refuses an `http` locator.
+- [x] 1.5 `WebDavConnection` and `WebDavSheet`; the share sheet links to it; `AppSheet.AddWebDav`; the re-enter-password sheet picks it by locator.
+- [x] 1.6 Four-language strings for the sheet and the source detail sentence; `WebDavTransportNoteTest`.
+- [ ] 1.7 Snapshot of `WebDavSheet` in light and dark, at the default and the largest text size. The existing add sheets have no snapshot harness, so this needs one for a `ModalBottomSheet`.
+- [ ] 1.8 A WebDAV folder browser screen, like the share browser. The library walk covers listing and reading; a tap on the source in the catalogue strip opens nothing yet.
+- [ ] 1.9 Device check on API 36 against `scripts/webdav-server.mjs` and a Nextcloud: add, read, stream, download, offline grey, rejected password.
+- [ ] 1.10 A pinned self-signed server over TLS, driven end to end. The unit tests cover the hostname rule, not a handshake.
+
+## 2. iOS
+
+- [x] 2.1 `WebDavTests` (`CatalogueTests`): the same cases as 1.1, through a `URLProtocol` stub.
+- [x] 2.2 `WebDavAddress.swift`, `WebDavListing.swift`, `WebDavClient.swift` in `Catalogue`.
+- [x] 2.3 `WebDavSourceTests` (`LibraryFeatureTests`): locator split, walk, probe states.
+- [x] 2.4 `WebDavSource.swift` and the dispatch in the library read, the health probe and the continuation.
+- [ ] 2.5 `WebDavConnection` and `WebDavSheet`, four-language strings, the transport sentence, and the snapshot. Needs a simulator to record.
+- [ ] 2.6 A WebDAV folder browser view.
+- [ ] 2.7 Simulator check against `scripts/webdav-server.mjs`.
+
+## 3. Fixture and release notes
+
+- [ ] 3.1 `scripts/webdav-server.mjs` on port 4450, and its row in the port table of `AGENTS.md` section 7.
+- [ ] 3.2 One line in `RELEASE_NOTES.md` under `## Unreleased`, four languages. Not added: the Play text of `## Unreleased` already passes 500 characters without it (en-US 562, measured with `playNotes`). Trim the section first. Suggested line: "Add a WebDAV folder (Nextcloud, a NAS) and read from it like a network share."
