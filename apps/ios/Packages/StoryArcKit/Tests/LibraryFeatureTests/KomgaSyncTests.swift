@@ -12,7 +12,7 @@ struct KomgaSyncTests {
     private let sourceId = UUID().uuidString
     private let origin: KomgaOrigin
     private let identity: PublicationIdentity
-    private let store = KomgaProgressStore(defaults: UserDefaults(suiteName: UUID().uuidString)!)
+    private let store = KomgaProgressStore(defaults: UserDefaults(suiteName: UUID().uuidString) ?? .standard)
 
     init() {
         origin = KomgaOrigin(sourceId: sourceId, bookId: "b1", pages: 60)
@@ -20,11 +20,14 @@ struct KomgaSyncTests {
     }
 
     private func book(page: Int) throws -> KomgaBook {
-        let json = #"{"id":"b1","name":"b1","media":{"status":"READY","pagesCount":60},"readProgress":{"page":\#(page),"completed":false}}"#
+        let media = #""media":{"status":"READY","pagesCount":60}"#
+        let json = #"{"id":"b1","name":"b1",\#(media),"readProgress":{"page":\#(page),"completed":false}}"#
         return try JSONDecoder().decode(KomgaBook.self, from: Data(json.utf8))
     }
 
-    private func pull(server page: Int, local index: Int) async throws -> (requests: [String], saved: ReadingProgress?) {
+    private func pull(
+        server page: Int, local index: Int
+    ) async throws -> (requests: [String], saved: ReadingProgress?) {
         let host = "\(UUID().uuidString.lowercased()).example"
         let sent = SyncStubLog()
         let configuration = SyncStub.session(host: host, log: sent)
@@ -36,7 +39,8 @@ struct KomgaSyncTests {
         ))
         store.hold(KomgaUnsent(origin: origin, page: index + 1, completed: false))
         await KomgaSync.pull(
-            [try book(page: page)], of: sourceId, to: address, in: store, into: progress, configuration: configuration
+            [try book(page: page)], of: sourceId, to: address, in: store, into: progress,
+            configuration: configuration
         )
         return (sent.all, try await progress.progress(forStableID: identity.stableID))
     }

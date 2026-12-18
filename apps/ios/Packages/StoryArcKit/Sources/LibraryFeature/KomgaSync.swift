@@ -86,6 +86,22 @@ public enum KomgaSync {
         try? await progress.save(KomgaExchange.settled(existing))
     }
 
+    /// Writes the merged records. A record still owed is written as it stands and stamped once
+    /// the server took it. For one the server won, the held write is stale: sending it would
+    /// move the server back, and the stamp would hide that.
+    private static func save(
+        _ pull: ProgressPull, origins: [String: KomgaOrigin], in store: KomgaProgressStore, into progress: ProgressStore
+    ) async {
+        let owing = Set(pull.toPush.map(\.identity.stableID))
+        for record in pull.toSave {
+            let stillOwed = owing.contains(record.identity.stableID)
+            try? await progress.save(stillOwed ? record : KomgaExchange.settled(record))
+            if !stillOwed, let origin = origins[record.identity.stableID] {
+                store.drop(KomgaUnsent(origin: origin).key)
+            }
+        }
+    }
+
     /// Takes what the server says other devices have read, for the books of one listing that
     /// this device has opened, and merges it in by ``ProgressPull``.
     ///
@@ -130,17 +146,7 @@ public enum KomgaSync {
         }
 
         let pull = ProgressPull.merging(remote: remote) { local[$0.stableID] }
-        let owing = Set(pull.toPush.map(\.identity.stableID))
-        for record in pull.toSave {
-            // A record still owed is written as it stands and stamped once the server took it.
-            let stillOwed = owing.contains(record.identity.stableID)
-            try? await progress.save(stillOwed ? record : KomgaExchange.settled(record))
-            // The server's position was kept, so an older held page is stale: sending it would
-            // move the server back, and the stamp above would hide that.
-            if !stillOwed, let origin = origins[record.identity.stableID] {
-                store.drop(KomgaUnsent(origin: origin).key)
-            }
-        }
+        await save(pull, origins: origins, in: store, into: progress)
         for record in pull.toPush {
             guard let origin = origins[record.identity.stableID],
                   let body = KomgaExchange.write(
