@@ -45,7 +45,11 @@ step down from `https` to `http`.
 
 ## Android
 
-`HttpURLConnection` rejects the method name `PROPFIND`, and the app has no HTTP library. The
+`HttpURLConnection` rejects the method name `PROPFIND`: its `requestMethod` setter throws
+`ProtocolException` for any name outside GET, POST, HEAD, OPTIONS, PUT, DELETE and TRACE.
+`WebDavTrustTest` asserts this, so the reason is checked and not remembered. `HttpSource` and
+`OpdsClient` are built on `HttpURLConnection` and send GET only, so neither can send it either.
+The app has no HTTP library, and one dependency for one request is not worth it. The
 client writes one HTTP/1.1 request on a socket (`SSLSocket` for `https`, with the same
 `PinAwareTrustManager` as `OpdsTrust`, and endpoint identification on), reads the status line,
 the headers and a body of `Content-Length` or chunked, and closes. `Connection: close`, no

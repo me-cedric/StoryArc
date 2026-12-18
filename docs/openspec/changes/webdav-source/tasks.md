@@ -14,7 +14,7 @@ watched it work on a device or against a real WebDAV server.
 - [ ] 1.7 Snapshot of `WebDavSheet` in light and dark, at the default and the largest text size. The existing add sheets have no snapshot harness, so this needs one for a `ModalBottomSheet`.
 - [x] 1.8 `WebDavBrowserScreen`, reached from the source tap (`Screen.WebDav`); `WebDavSourceTest` asserts the rows.
 - [ ] 1.9 Device check on API 36 against `scripts/webdav-server.mjs` and a Nextcloud: add, read, stream, download, offline grey, rejected password.
-- [ ] 1.10 A pinned self-signed server over TLS, driven end to end. The unit tests cover the hostname rule, not a handshake.
+- [x] 1.10 `WebDavTrustTest`: a self-signed server over TLS, driven end to end. The untrusted certificate is refused before any request or password reaches the server, the pinned one lists, a pin for another certificate does not. Seen to fail when the trust check was removed. The same file asserts that `HttpURLConnection` refuses `PROPFIND`, which is why the client is a socket client.
 
 ## 2. iOS
 
