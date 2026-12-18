@@ -54,7 +54,7 @@ public final class ReadAloudCentre {
     @ObservationIgnored weak var follower: (any SpokenSentenceFollower)?
 
     /// The voice, as the player sees it. `nil` when nothing is being read aloud.
-    @ObservationIgnored private var source: SpokenSource?
+    @ObservationIgnored private var source: (any SpokenVoiceSource)?
 
     /// Where the voice's position goes. Copied out of the reader when the session begins, so
     /// the write does not depend on a screen that may be long gone.
@@ -92,7 +92,7 @@ public final class ReadAloudCentre {
     /// belongs here afterwards.
     func begin(
         _ book: SpokenBook,
-        speaking source: SpokenSource,
+        speaking source: any SpokenVoiceSource,
         recording position: SpokenPosition,
         drawnBy follower: any SpokenSentenceFollower
     ) {

@@ -113,6 +113,11 @@ extension EpubReaderView {
         }
     }
 
+    private var readAloudKey: LocalizedStringKey {
+        if model.readAloud.isActive { return "readaloud.stop" }
+        return model.hasNarration ? "readaloud.narration.start" : "readaloud.start"
+    }
+
     /// Starting and stopping the voice.
     ///
     /// Absent, not disabled, when the publication has no text Readium can extract.
@@ -130,12 +135,24 @@ extension EpubReaderView {
                 }
             } label: {
                 Label {
-                    Text(model.readAloud.isActive ? "readaloud.stop" : "readaloud.start",
-                         bundle: .module)
+                    Text(readAloudKey, bundle: .module)
                 } icon: {
                     Image(systemName: model.readAloud.isActive
                         ? "speaker.wave.2.fill"
                         : "speaker.wave.2")
+                }
+            }
+            // The synthetic voice stays reachable from the same place, beside the narration.
+            if model.hasNarration, !model.readAloud.isActive {
+                Button {
+                    isShowingMenu = false
+                    model.startReadAloud(synthetic: true)
+                } label: {
+                    Label {
+                        Text("readaloud.synthetic.start", bundle: .module)
+                    } icon: {
+                        Image(systemName: "speaker.wave.2")
+                    }
                 }
             }
         }

@@ -284,7 +284,7 @@ final class SpokenSource: PlaybackSource, PublicationSpeechSynthesizerDelegate {
     /// `toc` collection is already parsed by the time the publication is open — so this
     /// reads it rather than opening the container a second time. What it means for a part is
     /// ``SpokenParts``'s decision, asserted on the host.
-    private static func navigation(of publication: ReadiumShared.Publication) -> [String: String] {
+    static func navigation(of publication: ReadiumShared.Publication) -> [String: String] {
         var titles: [String: String] = [:]
         func walk(_ links: [ReadiumShared.Link]) {
             for link in links {

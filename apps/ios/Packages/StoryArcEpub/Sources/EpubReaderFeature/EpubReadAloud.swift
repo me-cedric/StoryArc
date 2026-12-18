@@ -46,7 +46,22 @@ public extension EpubReaderModel {
     /// Everything the session will need once this screen is gone goes across in this one
     /// call — including where to write the position, because after it the reader is free to
     /// disappear and the voice is not.
-    func startReadAloud() {
+    func startReadAloud(synthetic: Bool = false) {
+        // `ebook-reader`, *Narration from media overlays*: narration is the default where it
+        // exists, and the synthetic voice stays one row away.
+        if let narration, !synthetic, let opened {
+            ReadAloudCentre.shared.begin(
+                SpokenBook(publication: publication, url: url, chapter: chapterTitle),
+                speaking: OverlaySource(narration: narration, in: opened, from: locator),
+                recording: SpokenPosition(
+                    identity: publication.identity,
+                    readingOrder: readingOrder,
+                    store: progress
+                ),
+                drawnBy: self
+            )
+            return
+        }
         guard let speech, let voice, let opened else { return }
         ReadAloudCentre.shared.begin(
             SpokenBook(publication: publication, url: url, chapter: chapterTitle),
@@ -133,6 +148,10 @@ extension EpubReaderModel {
         // `recordedLocator()` uses to hand Readium's publication to an async call
         // without carrying this method's actor isolation into it.
         canReadAloud = speech != nil ? await Self.isSpeakable(self.opened) : false
+        // The recording is the content, so a narrated book needs no extractable text.
+        narration = await Narration.open(url)
+        hasNarration = narration != nil
+        if hasNarration { canReadAloud = true }
 
         // Adopting is only ever adopting a *voice*: a narrated audiobook never reaches this
         // reader, and if one somehow did there would be no sentence for this screen to draw.
@@ -233,5 +252,6 @@ extension EpubReaderModel {
         ReadAloudCentre.shared.release(self)
         speech = nil
         voice = nil
+        narration = nil
     }
 }

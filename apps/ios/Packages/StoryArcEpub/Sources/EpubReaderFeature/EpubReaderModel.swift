@@ -173,6 +173,12 @@ public final class EpubReaderModel {
     /// appear only when something else happened to redraw the chrome.
     public internal(set) var canReadAloud = false
 
+    /// Whether the publication carries a media overlay, which read aloud then plays first.
+    public internal(set) var hasNarration = false
+
+    /// The recorded narration, when the publication has one. See ``Narration``.
+    @ObservationIgnored var narration: Narration?
+
     /// The cover's own colours, for the end of the book. D21. See ``deriveCoverColours()``.
     public internal(set) var coverColours: CoverColours?
 
