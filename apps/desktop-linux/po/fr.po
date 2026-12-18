@@ -74,6 +74,9 @@ msgstr "Partager en Markdown"
 msgid "annotations.export.text"
 msgstr "Partager en texte"
 
+msgid "annotations.lookUp"
+msgstr "Rechercher"
+
 msgid "annotations.note"
 msgstr "Note"
 
@@ -88,6 +91,9 @@ msgstr "Enregistrer"
 
 msgid "annotations.title"
 msgstr "Notes"
+
+msgid "annotations.translate"
+msgstr "Traduire"
 
 msgid "appIcon.arc"
 msgstr "Arc"
@@ -2332,6 +2338,9 @@ msgstr "Partager en texte"
 msgid "reader.pdf.find"
 msgstr "Rechercher dans le PDF"
 
+msgid "reader.pdf.lookUp"
+msgstr "Rechercher"
+
 msgid "reader.pdf.marks.empty"
 msgstr "Appuyez longuement sur un mot pour le surligner ou y ajouter une note."
 
@@ -2389,6 +2398,9 @@ msgstr "Surlignages"
 
 msgid "reader.pdf.tab.search"
 msgstr "Recherche"
+
+msgid "reader.pdf.translate"
+msgstr "Traduire"
 
 msgid "reader.retry"
 msgstr "Réessayer"

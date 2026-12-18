@@ -90,6 +90,10 @@
     <value>Partager en texte</value>
     <comment>annotations.export.text</comment>
   </data>
+  <data name="annotations_lookUp" xml:space="preserve">
+    <value>Rechercher</value>
+    <comment>annotations.lookUp</comment>
+  </data>
   <data name="annotations_note" xml:space="preserve">
     <value>Note</value>
     <comment>annotations.note</comment>
@@ -109,6 +113,10 @@
   <data name="annotations_title" xml:space="preserve">
     <value>Notes</value>
     <comment>annotations.title</comment>
+  </data>
+  <data name="annotations_translate" xml:space="preserve">
+    <value>Traduire</value>
+    <comment>annotations.translate</comment>
   </data>
   <data name="appIcon_arc" xml:space="preserve">
     <value>Arc</value>
@@ -2930,6 +2938,10 @@
     <value>Rechercher dans le PDF</value>
     <comment>reader.pdf.find</comment>
   </data>
+  <data name="reader_pdf_lookUp" xml:space="preserve">
+    <value>Rechercher</value>
+    <comment>reader.pdf.lookUp</comment>
+  </data>
   <data name="reader_pdf_marks_empty" xml:space="preserve">
     <value>Appuyez longuement sur un mot pour le surligner ou y ajouter une note.</value>
     <comment>reader.pdf.marks.empty</comment>
@@ -3005,6 +3017,10 @@
   <data name="reader_pdf_tab_search" xml:space="preserve">
     <value>Recherche</value>
     <comment>reader.pdf.tab.search</comment>
+  </data>
+  <data name="reader_pdf_translate" xml:space="preserve">
+    <value>Traduire</value>
+    <comment>reader.pdf.translate</comment>
   </data>
   <data name="reader_retry" xml:space="preserve">
     <value>Réessayer</value>

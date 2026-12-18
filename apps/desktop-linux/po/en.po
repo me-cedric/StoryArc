@@ -74,6 +74,9 @@ msgstr "Share as Markdown"
 msgid "annotations.export.text"
 msgstr "Share as text"
 
+msgid "annotations.lookUp"
+msgstr "Look up"
+
 msgid "annotations.note"
 msgstr "Note"
 
@@ -88,6 +91,9 @@ msgstr "Save"
 
 msgid "annotations.title"
 msgstr "Notes"
+
+msgid "annotations.translate"
+msgstr "Translate"
 
 msgid "appIcon.arc"
 msgstr "Arc"
@@ -2332,6 +2338,9 @@ msgstr "Share as text"
 msgid "reader.pdf.find"
 msgstr "Find in PDF"
 
+msgid "reader.pdf.lookUp"
+msgstr "Look up"
+
 msgid "reader.pdf.marks.empty"
 msgstr "Press and hold a word to highlight it or write a note on it."
 
@@ -2389,6 +2398,9 @@ msgstr "Highlights"
 
 msgid "reader.pdf.tab.search"
 msgstr "Search"
+
+msgid "reader.pdf.translate"
+msgstr "Translate"
 
 msgid "reader.retry"
 msgstr "Try again"

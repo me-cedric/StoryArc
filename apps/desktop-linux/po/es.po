@@ -74,6 +74,9 @@ msgstr "Compartir como Markdown"
 msgid "annotations.export.text"
 msgstr "Compartir como texto"
 
+msgid "annotations.lookUp"
+msgstr "Consultar"
+
 msgid "annotations.note"
 msgstr "Nota"
 
@@ -88,6 +91,9 @@ msgstr "Guardar"
 
 msgid "annotations.title"
 msgstr "Notas"
+
+msgid "annotations.translate"
+msgstr "Traducir"
 
 msgid "appIcon.arc"
 msgstr "Arco"
@@ -2332,6 +2338,9 @@ msgstr "Compartir como texto"
 msgid "reader.pdf.find"
 msgstr "Buscar en el PDF"
 
+msgid "reader.pdf.lookUp"
+msgstr "Consultar"
+
 msgid "reader.pdf.marks.empty"
 msgstr "Mantén pulsada una palabra para resaltarla o escribir una nota."
 
@@ -2389,6 +2398,9 @@ msgstr "Resaltados"
 
 msgid "reader.pdf.tab.search"
 msgstr "Búsqueda"
+
+msgid "reader.pdf.translate"
+msgstr "Traducir"
 
 msgid "reader.retry"
 msgstr "Reintentar"

@@ -74,6 +74,9 @@ msgstr "Als Markdown teilen"
 msgid "annotations.export.text"
 msgstr "Als Text teilen"
 
+msgid "annotations.lookUp"
+msgstr "Nachschlagen"
+
 msgid "annotations.note"
 msgstr "Notiz"
 
@@ -88,6 +91,9 @@ msgstr "Sichern"
 
 msgid "annotations.title"
 msgstr "Notizen"
+
+msgid "annotations.translate"
+msgstr "Übersetzen"
 
 msgid "appIcon.arc"
 msgstr "Bogen"
@@ -2332,6 +2338,9 @@ msgstr "Als Text teilen"
 msgid "reader.pdf.find"
 msgstr "Im PDF suchen"
 
+msgid "reader.pdf.lookUp"
+msgstr "Nachschlagen"
+
 msgid "reader.pdf.marks.empty"
 msgstr "Tippen und halten Sie ein Wort, um es zu markieren oder zu kommentieren."
 
@@ -2389,6 +2398,9 @@ msgstr "Markierungen"
 
 msgid "reader.pdf.tab.search"
 msgstr "Suche"
+
+msgid "reader.pdf.translate"
+msgstr "Übersetzen"
 
 msgid "reader.retry"
 msgstr "Erneut versuchen"
