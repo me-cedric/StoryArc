@@ -2,6 +2,8 @@ package app.storyarc.feature.library
 
 import app.storyarc.core.catalogue.CertificatePins
 import app.storyarc.core.catalogue.OpdsCredential
+import app.storyarc.core.catalogue.WebDavAddress
+import app.storyarc.core.catalogue.WebDavEntry
 import app.storyarc.core.catalogue.WebDavError
 import app.storyarc.core.model.Source
 import app.storyarc.core.model.SourceConnectionState
@@ -123,6 +125,24 @@ class WebDavSourceTest {
             SourceConnectionState.Unreachable(NOW),
             WebDavSourceState.of(WebDavError.NotFound, NOW, REFUSED),
         )
+    }
+
+    @Test
+    fun `the browser draws folders first and only publications as files`() {
+        val address = WebDavAddress.parse("https://nas.example.com/dav")!!
+        val id = UUID.randomUUID()
+        val entries = listOf(
+            WebDavEntry("Issue 10.cbz", "/dav/Issue 10.cbz", false, 5),
+            WebDavEntry("Notes.txt", "/dav/Notes.txt", false, 1),
+            WebDavEntry("Batman", "/dav/Batman", true, 0),
+            WebDavEntry("Issue 2.cbz", "/dav/Issue 2.cbz", false, 7),
+        )
+        val rows = WebDavBrowsing.rows(entries, id, address, "/dav")
+        assertEquals(listOf("/dav/Batman", "/dav/Issue 2.cbz", "/dav/Issue 10.cbz"), rows.map { it.entry.path })
+        val file = rows[1] as WebDavBrowsing.Row.File
+        assertEquals("https://nas.example.com/dav/Issue%202.cbz", file.url)
+        assertEquals(file.url, file.publication.identity.normalizedPath)
+        assertEquals(id, file.publication.sourceId)
     }
 
     private suspend fun probe(source: Source) =

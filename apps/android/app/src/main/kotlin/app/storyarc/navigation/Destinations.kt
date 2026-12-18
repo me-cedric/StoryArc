@@ -7,6 +7,7 @@ import app.storyarc.feature.library.KavitaLevel
 import app.storyarc.feature.library.KavitaPage
 import app.storyarc.feature.library.ServerShelf
 import app.storyarc.feature.library.SmbPage
+import app.storyarc.feature.library.WebDavPage
 import app.storyarc.core.catalogue.OpdsEntry
 import java.util.UUID
 
@@ -146,6 +147,9 @@ sealed interface Screen {
 
     /** One folder of a shared folder on another computer. Entering one pushes another. */
     data class Share(val page: SmbPage, val folder: String? = null) : Screen
+
+    /** One folder of a WebDAV source. Entering one pushes another. */
+    data class WebDav(val page: WebDavPage, val folder: String? = null) : Screen
 
     /** A source that is not answering, said plainly rather than as an empty list. */
     data class SourceAway(val source: Source) : Screen {

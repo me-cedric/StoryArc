@@ -36,6 +36,7 @@ import app.storyarc.feature.library.ReadingListDetailScreen
 import app.storyarc.feature.library.ServerShelf
 import app.storyarc.feature.library.ShelvesScreen
 import app.storyarc.feature.library.SmbBrowserScreen
+import app.storyarc.feature.library.WebDavBrowserScreen
 import app.storyarc.feature.library.SourceShelfScreen
 import app.storyarc.feature.library.UnauthorizedSourceScreen
 import app.storyarc.feature.library.promote
@@ -123,6 +124,15 @@ internal fun HostedScreen(
             path = screen.folder ?: screen.page.address.path,
             onEnter = { folder -> host.navigate { push(screen.copy(folder = folder)) } },
             onOpen = { publication, path -> host.open(screen.page.filing(publication), path) },
+            onBack = back,
+        )
+
+        is Screen.WebDav -> WebDavBrowserScreen(
+            page = screen.page,
+            path = screen.folder ?: screen.page.address.rootPath,
+            pins = dependencies.pins,
+            onEnter = { folder -> host.navigate { push(screen.copy(folder = folder)) } },
+            onOpen = { publication, url -> host.open(publication, url) },
             onBack = back,
         )
 

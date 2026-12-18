@@ -146,15 +146,15 @@ class WebDavConnection(
         }
     }
 
-    private fun describe(error: WebDavError): String = readersLanguage.getString(
-        when (error) {
-            is WebDavError.Unreachable -> R.string.webdav_error_host_unreachable
-            is WebDavError.Unauthorized -> R.string.webdav_error_authentication
-            is WebDavError.NotFound -> R.string.webdav_error_not_found
-            is WebDavError.NotWebDav -> R.string.webdav_error_not_webdav
-            is WebDavError.ClearTextCredentials -> R.string.webdav_error_clear_text
-            is WebDavError.Hostile -> R.string.webdav_error_hostile
-            is WebDavError.Untrusted -> R.string.webdav_error_host_unreachable
-        },
-    )
+    private fun describe(error: WebDavError): String = readersLanguage.getString(error.messageRes())
+}
+
+/** The sentence for a refusal. The folder browser says the same ones. */
+internal fun WebDavError.messageRes(): Int = when (this) {
+    is WebDavError.Unreachable, is WebDavError.Untrusted -> R.string.webdav_error_host_unreachable
+    is WebDavError.Unauthorized -> R.string.webdav_error_authentication
+    is WebDavError.NotFound -> R.string.webdav_error_not_found
+    is WebDavError.NotWebDav -> R.string.webdav_error_not_webdav
+    is WebDavError.ClearTextCredentials -> R.string.webdav_error_clear_text
+    is WebDavError.Hostile -> R.string.webdav_error_hostile
 }

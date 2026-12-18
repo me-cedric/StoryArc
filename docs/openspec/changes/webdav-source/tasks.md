@@ -12,7 +12,7 @@ watched it work on a device or against a real WebDAV server.
 - [x] 1.5 `WebDavConnection` and `WebDavSheet`; the share sheet links to it; `AppSheet.AddWebDav`; the re-enter-password sheet picks it by locator.
 - [x] 1.6 Four-language strings for the sheet and the source detail sentence; `WebDavTransportNoteTest`.
 - [ ] 1.7 Snapshot of `WebDavSheet` in light and dark, at the default and the largest text size. The existing add sheets have no snapshot harness, so this needs one for a `ModalBottomSheet`.
-- [ ] 1.8 A WebDAV folder browser screen, like the share browser. The library walk covers listing and reading; a tap on the source in the catalogue strip opens nothing yet.
+- [x] 1.8 `WebDavBrowserScreen`, reached from the source tap (`Screen.WebDav`); `WebDavSourceTest` asserts the rows.
 - [ ] 1.9 Device check on API 36 against `scripts/webdav-server.mjs` and a Nextcloud: add, read, stream, download, offline grey, rejected password.
 - [ ] 1.10 A pinned self-signed server over TLS, driven end to end. The unit tests cover the hostname rule, not a handshake.
 
