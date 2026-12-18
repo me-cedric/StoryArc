@@ -549,14 +549,10 @@ class DownloadQueue(
      * to continue as far as the platform allows, and on Android that is exactly as far as the
      * process lives.
      */
-    private fun follow() {
-        val percent = DownloadService.percent(_library.value.downloads)
-        lastPercent = percent
-        DownloadService.follow(context, running.size, percent)
-    }
+    private fun follow() = DownloadService.follow(context, running.size, moved())
 
-    /** What the last [follow] sent, so progress tells the platform only when the bar moves. */
-    private var lastPercent = -1
+    private var lastPercent = -1 // what [follow] last sent: progress calls it only when the bar moves
+    private fun moved() = DownloadService.percent(_library.value.downloads).also { lastPercent = it }
 
     private suspend fun transfer(download: Download, seriesHint: String?) {
         while (true) {
