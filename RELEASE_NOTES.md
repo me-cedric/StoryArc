@@ -14,69 +14,57 @@ only. Play shows the first two groups; the GitHub release shows all three.
 
 #### Phones and tablets
 
-- Download progress shows on the lock screen.
-- iOS: Siri and Shortcuts continue your book or audiobook.
-- Look up or translate selected words in books and PDFs.
-- See your reading time and days in a row in Settings.
-- Add a Kavita server that has a private certificate.
-- Read OPDS comics page by page, with no download.
-- Add a WebDAV folder.
-- Add a Komga server.
+- New sources: Komga, WebDAV, OPDS page streaming, and Kavita with a private certificate.
 - Sync your place with a KOReader sync server.
-- Android: a setting for e-ink screens.
-- iOS: recap the story so far.
+- Look up or translate selected words.
+- Hear the narration of EPUBs that include it.
 - Read comics panel by panel.
+- Reading time and days in a row in Settings.
+- Download progress on the lock screen.
+- iOS: Siri and Shortcuts actions, and a recap of the story so far.
+- Android: a setting for e-ink screens.
 
 ### de-DE
 
 #### Phones and tablets
 
-- Download-Fortschritt auf dem Sperrbildschirm.
-- iOS: Siri und Kurzbefehle setzen Buch oder Hörbuch fort.
-- Markierte Wörter nachschlagen oder übersetzen.
-- Lesezeit und Tage in Folge in den Einstellungen.
-- Kavita-Server mit privatem Zertifikat hinzufügen.
-- OPDS-Comics Seite für Seite lesen, ohne Download.
-- WebDAV-Ordner hinzufügen.
-- Komga-Server hinzufügen.
+- Neue Quellen: Komga, WebDAV, OPDS-Seitenstreaming, Kavita mit privatem Zertifikat.
 - Lesestand mit einem KOReader-Sync-Server abgleichen.
-- Android: Einstellung für E-Ink-Bildschirme.
-- iOS: Die Geschichte bisher.
+- Markierte Wörter nachschlagen oder übersetzen.
+- EPUBs mit Sprecher anhören.
 - Comics Panel für Panel lesen.
+- Lesezeit und Tage in Folge in den Einstellungen.
+- Download-Fortschritt auf dem Sperrbildschirm.
+- iOS: Siri und Kurzbefehle, und die Geschichte bisher.
+- Android: Einstellung für E-Ink-Bildschirme.
 
 ### es-ES
 
 #### Phones and tablets
 
-- Progreso de descargas en la pantalla de bloqueo.
-- iOS: Siri y Atajos siguen tu libro o audiolibro.
-- Consulta o traduce las palabras seleccionadas.
-- Tiempo de lectura y días seguidos en Ajustes.
-- Añade un servidor Kavita con certificado privado.
-- Lee cómics OPDS página a página, sin descargar.
-- Añade una carpeta WebDAV.
-- Añade un servidor Komga.
+- Nuevas fuentes: Komga, WebDAV, páginas OPDS en streaming y Kavita con certificado privado.
 - Sincroniza tu posición con un servidor KOReader.
-- Android: un ajuste para pantallas e-ink.
-- iOS: la historia hasta ahora.
+- Consulta o traduce las palabras seleccionadas.
+- Escucha la narración de los EPUB que la incluyen.
 - Lee cómics viñeta a viñeta.
+- Tiempo de lectura y días seguidos en Ajustes.
+- Progreso de descargas en la pantalla de bloqueo.
+- iOS: Siri y Atajos, y la historia hasta ahora.
+- Android: un ajuste para pantallas e-ink.
 
 ### fr-FR
 
 #### Phones and tablets
 
-- Progression des téléchargements sur l’écran verrouillé.
-- iOS : Siri et Raccourcis reprennent votre livre ou livre audio.
-- Recherchez ou traduisez les mots sélectionnés.
-- Temps de lecture et jours d’affilée dans Réglages.
-- Ajoutez un serveur Kavita à certificat privé.
-- Lisez des BD OPDS page par page, sans téléchargement.
-- Ajoutez un dossier WebDAV.
-- Ajoutez un serveur Komga.
+- Nouvelles sources : Komga, WebDAV, pages OPDS en streaming, Kavita à certificat privé.
 - Synchronisez votre position avec un serveur KOReader.
-- Android : un réglage pour écran e-ink.
-- iOS : l’histoire jusqu’ici.
+- Recherchez ou traduisez les mots sélectionnés.
+- Écoutez la narration des EPUB qui en ont une.
 - Lisez les BD case par case.
+- Temps de lecture et jours d’affilée dans Réglages.
+- Progression des téléchargements sur l’écran verrouillé.
+- iOS : Siri et Raccourcis, et l’histoire jusqu’ici.
+- Android : un réglage pour écran e-ink.
 
 ## 0.2.4
 
