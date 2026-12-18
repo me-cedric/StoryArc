@@ -8,4 +8,6 @@
 <full-backup-content>
     <exclude domain="file" path="downloads/" />
     <exclude domain="file" path="cache/" />
+    <!-- `reading-progress`, reading statistics: time read per day is not sent anywhere. -->
+    <exclude domain="sharedpref" path="app.storyarc.reading.xml" />
 </full-backup-content>

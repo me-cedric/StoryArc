@@ -31,13 +31,17 @@ internal fun chooserIntent(text: String): Intent = Intent.createChooser(
 /** Sends [text] to the system handler; when none claims the action, offers the text-processing apps. */
 fun Context.sendToSystem(action: SystemTextAction, text: String) {
     if (text.isBlank()) return
+    // An intent travels through Binder, which refuses about 1 MB: a whole chapter would crash.
+    val sent = text.take(MAX_SENT_CHARACTERS)
     try {
-        startActivity(action.intent(text))
+        startActivity(action.intent(sent))
     } catch (_: ActivityNotFoundException) {
         try {
-            startActivity(chooserIntent(text))
+            startActivity(chooserIntent(sent))
         } catch (_: ActivityNotFoundException) {
             // No app on this device processes text; there is nothing to offer.
         }
     }
 }
+
+private const val MAX_SENT_CHARACTERS = 4000

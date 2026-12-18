@@ -4,6 +4,7 @@
     <cloud-backup>
         <exclude domain="file" path="downloads/" />
         <exclude domain="file" path="cache/" />
+        <exclude domain="sharedpref" path="app.storyarc.reading.xml" />
     </cloud-backup>
     <device-transfer>
         <exclude domain="file" path="cache/" />
