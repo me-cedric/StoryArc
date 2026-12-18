@@ -124,15 +124,25 @@ class KosyncClient(private val account: KosyncAccount, private val pins: Certifi
                 401 -> throw KosyncError.Refused()
                 // A book the server has never seen can answer 404 on some servers; that is no record.
                 404 -> "{}"
-                in 200..299 -> connection.inputStream.use { stream ->
-                    stream.readNBytes(MAX_BODY_BYTES + 1).also { if (it.size > MAX_BODY_BYTES) throw KosyncError.Unreachable() }.decodeToString()
-                }
+                in 200..299 -> connection.inputStream.use { capped(it) }
                 else -> throw KosyncError.Unreachable()
             }
         } catch (_: java.io.IOException) {
             throw KosyncError.Unreachable()
         } finally {
             connection.disconnect()
+        }
+    }
+
+    /** The body, or [KosyncError.Unreachable] at the first byte over the cap. */
+    private fun capped(stream: java.io.InputStream): String {
+        val out = java.io.ByteArrayOutputStream()
+        val buffer = ByteArray(8 * 1024)
+        while (true) {
+            val read = stream.read(buffer)
+            if (read < 0) return out.toByteArray().decodeToString()
+            out.write(buffer, 0, read)
+            if (out.size() > MAX_BODY_BYTES) throw KosyncError.Unreachable()
         }
     }
 
