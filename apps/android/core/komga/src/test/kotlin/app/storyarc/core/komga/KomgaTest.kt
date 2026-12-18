@@ -107,6 +107,13 @@ class KomgaTest {
         assertEquals("http://h/api/v1/books/..%2Fx%20y/file", KomgaAddress("http://h", "k").fileUrl("../x y"))
     }
 
+    @Test
+    fun anIdThatNamesADirectoryIsRefused() {
+        for (id in listOf("", ".", "..")) {
+            assertThrows(KomgaError.BadAddress::class.java) { KomgaAddress.segment(id) }
+        }
+    }
+
     // The client.
 
     @Test

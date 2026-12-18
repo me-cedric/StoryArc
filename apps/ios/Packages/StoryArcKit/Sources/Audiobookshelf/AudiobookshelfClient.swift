@@ -45,26 +45,28 @@ public enum AbsRequest {
         authed("GET", "api/libraries", account)
     }
 
-    public static func items(_ account: AudiobookshelfAccount, library: String, page: Int, size: Int) -> URLRequest {
+    public static func items(
+        _ account: AudiobookshelfAccount, library: String, page: Int, size: Int
+    ) throws -> URLRequest {
         let query = "limit=\(size)&page=\(page)&sort=media.metadata.title"
-        return authed("GET", "api/libraries/\(enc(library))/items?\(query)", account)
+        return try authed("GET", "api/libraries/\(enc(library))/items?\(query)", account)
     }
 
-    public static func item(_ account: AudiobookshelfAccount, id: String) -> URLRequest {
-        authed("GET", "api/items/\(enc(id))?expanded=1", account)
+    public static func item(_ account: AudiobookshelfAccount, id: String) throws -> URLRequest {
+        try authed("GET", "api/items/\(enc(id))?expanded=1", account)
     }
 
-    public static func cover(_ account: AudiobookshelfAccount, id: String) -> URLRequest {
-        authed("GET", "api/items/\(enc(id))/cover?width=400", account)
+    public static func cover(_ account: AudiobookshelfAccount, id: String) throws -> URLRequest {
+        try authed("GET", "api/items/\(enc(id))/cover?width=400", account)
     }
 
     /// The request for one audio file. The download path sends it; the token stays in the header.
-    public static func file(_ account: AudiobookshelfAccount, id: String, ino: String) -> URLRequest {
-        authed("GET", "api/items/\(enc(id))/file/\(enc(ino))/download", account)
+    public static func file(_ account: AudiobookshelfAccount, id: String, ino: String) throws -> URLRequest {
+        try authed("GET", "api/items/\(enc(id))/file/\(enc(ino))/download", account)
     }
 
-    public static func progress(_ account: AudiobookshelfAccount, id: String) -> URLRequest {
-        authed("GET", "api/me/progress/\(enc(id))", account)
+    public static func progress(_ account: AudiobookshelfAccount, id: String) throws -> URLRequest {
+        try authed("GET", "api/me/progress/\(enc(id))", account)
     }
 
     /// Sends one local position. The route that takes a list is used on both platforms, because
@@ -85,7 +87,9 @@ public enum AbsRequest {
         return request
     }
 
-    private static func enc(_ part: String) -> String {
+    /// `.` is not encoded, so an id of `.` or `..` would become a path segment of its own.
+    private static func enc(_ part: String) throws -> String {
+        guard !part.isEmpty, part != ".", part != ".." else { throw AbsError.badId }
         let allowed = CharacterSet.alphanumerics.union(CharacterSet(charactersIn: "-._~"))
         return part.addingPercentEncoding(withAllowedCharacters: allowed) ?? part
     }
@@ -110,6 +114,8 @@ public enum AbsError: Error, Equatable {
     case refused
     /// The server has no such item or record (404).
     case notFound
+    /// An id that is empty, `.` or `..` is never sent.
+    case badId
     /// The server's certificate is not one the system trusts and the reader has not pinned.
     case untrusted(UntrustedCertificate)
 }
@@ -149,7 +155,7 @@ public final class AudiobookshelfClient: Sendable {
     public func items(
         _ account: AudiobookshelfAccount, library: String, page: Int = 0, size: Int = 50
     ) async throws -> AbsPage {
-        let request = AbsRequest.items(account, library: library, page: page, size: size)
+        let request = try AbsRequest.items(account, library: library, page: page, size: size)
         return try decode(try await send(request, at: account.address))
     }
 

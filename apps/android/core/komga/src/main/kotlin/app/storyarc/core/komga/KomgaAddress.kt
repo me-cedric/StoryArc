@@ -50,8 +50,14 @@ data class KomgaAddress(
         "KomgaAddress(base=$base, username=$username, secret=${if (secret.isEmpty()) "none" else "redacted"})"
 
     companion object {
-        /** An id as one path segment: whatever it holds, it cannot climb out of its route. */
-        fun segment(id: String): String = URLEncoder.encode(id, "UTF-8").replace("+", "%20")
+        /**
+         * An id as one path segment: whatever it holds, it cannot climb out of its route.
+         * An id that is empty, `.` or `..` is refused with [KomgaError.BadAddress], because `.` is not encoded.
+         */
+        fun segment(id: String): String {
+            if (id.isEmpty() || id == "." || id == "..") throw KomgaError.BadAddress
+            return URLEncoder.encode(id, "UTF-8").replace("+", "%20")
+        }
 
         /**
          * An address from what a reader typed. A missing scheme is completed to `https`.

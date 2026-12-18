@@ -82,7 +82,11 @@ data class AbsRequest(
             return base.copy(headers = base.headers + ("Content-Type" to "application/json"), body = body.toString())
         }
 
-        private fun enc(part: String) = URLEncoder.encode(part, "UTF-8").replace("+", "%20")
+        /** `.` is not encoded, so an id of `.` or `..` would become a path segment of its own. */
+        private fun enc(part: String): String {
+            if (part.isEmpty() || part == "." || part == "..") throw AbsError.BadId()
+            return URLEncoder.encode(part, "UTF-8").replace("+", "%20")
+        }
 
         private fun authed(method: String, path: String, a: AudiobookshelfAccount) = AbsRequest(
             method, "${a.address.trimEnd('/')}/$path",
@@ -100,6 +104,9 @@ sealed class AbsError(message: String) : Exception(message) {
 
     /** The server has no such item or record (404). */
     class NotFound : AbsError("not found")
+
+    /** An id that is empty, `.` or `..` is never sent. */
+    class BadId : AbsError("bad id")
 
     /** The server's certificate is not one the system trusts and the reader has not pinned. */
     class Untrusted(val certificate: UntrustedCertificate) : AbsError("untrusted certificate")

@@ -3,6 +3,7 @@ package app.storyarc.core.audiobookshelf
 import app.storyarc.core.model.AudiobookshelfAccount
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertThrows
 import org.junit.Test
 
 /** The requests are data: the token travels in a header and never in a URL. */
@@ -27,6 +28,14 @@ class AudiobookshelfRequestTest {
         assertEquals("https://abs.example.test/api/libraries/lib_1/items?limit=20&page=2&sort=media.metadata.title", AbsRequest.items(account, "lib_1", 2, 20).url)
         assertEquals("https://abs.example.test/api/items/li_1/file/11/download", AbsRequest.file(account, "li_1", "11").url)
         assertEquals("https://abs.example.test/api/items/a%2Fb?expanded=1", AbsRequest.item(account, "a/b").url)
+    }
+
+    @Test
+    fun `an id that names a directory is refused`() {
+        for (id in listOf("", ".", "..")) {
+            assertThrows(AbsError.BadId::class.java) { AbsRequest.item(account, id) }
+            assertThrows(AbsError.BadId::class.java) { AbsRequest.file(account, "li_1", id) }
+        }
     }
 
     @Test

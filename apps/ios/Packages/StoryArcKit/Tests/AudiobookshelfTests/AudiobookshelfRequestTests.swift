@@ -9,8 +9,8 @@ struct AudiobookshelfRequestTests {
     private let account = AudiobookshelfAccount(
         address: URL(string: "https://abs.example.test/")!, user: "ann", token: "SECRET-TOKEN-VALUE")
 
-    @Test func everyCallAfterLoginCarriesTheBearerTokenInAHeader() {
-        let requests = [
+    @Test func everyCallAfterLoginCarriesTheBearerTokenInAHeader() throws {
+        let requests = try [
             AbsRequest.libraries(account), AbsRequest.items(account, library: "lib_1", page: 2, size: 20),
             AbsRequest.item(account, id: "li_1"), AbsRequest.cover(account, id: "li_1"),
             AbsRequest.file(account, id: "li_1", ino: "11"), AbsRequest.progress(account, id: "li_1"),
@@ -23,13 +23,20 @@ struct AudiobookshelfRequestTests {
         }
     }
 
-    @Test func urlsAreBuiltFromTheDocumentedRoutes() {
-        #expect(AbsRequest.items(account, library: "lib_1", page: 2, size: 20).url?.absoluteString
+    @Test func urlsAreBuiltFromTheDocumentedRoutes() throws {
+        #expect(try AbsRequest.items(account, library: "lib_1", page: 2, size: 20).url?.absoluteString
             == "https://abs.example.test/api/libraries/lib_1/items?limit=20&page=2&sort=media.metadata.title")
-        #expect(AbsRequest.file(account, id: "li_1", ino: "11").url?.absoluteString
+        #expect(try AbsRequest.file(account, id: "li_1", ino: "11").url?.absoluteString
             == "https://abs.example.test/api/items/li_1/file/11/download")
-        #expect(AbsRequest.item(account, id: "a/b").url?.absoluteString
+        #expect(try AbsRequest.item(account, id: "a/b").url?.absoluteString
             == "https://abs.example.test/api/items/a%2Fb?expanded=1")
+    }
+
+    @Test func anIdThatNamesADirectoryIsRefused() {
+        for id in ["", ".", ".."] {
+            #expect(throws: AbsError.badId) { try AbsRequest.item(account, id: id) }
+            #expect(throws: AbsError.badId) { try AbsRequest.file(account, id: "li_1", ino: id) }
+        }
     }
 
     @Test func loginPostsTheUserAndPasswordAsJSONAndSendsNoToken() throws {

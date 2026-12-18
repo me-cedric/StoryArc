@@ -42,11 +42,16 @@ public struct KomgaAddress: Sendable, Equatable, CustomStringConvertible, Custom
 
     /// Where one book's file comes from. A path and an id, and no secret.
     public func fileURL(bookId: String) -> URL? {
-        endpoint("v1/books/\(Self.segment(bookId))/file")
+        guard let id = try? Self.segment(bookId) else { return nil }
+        return endpoint("v1/books/\(id)/file")
     }
 
     /// An id as one path segment: whatever it holds, it cannot climb out of its route.
-    public static func segment(_ id: String) -> String { encode(id) }
+    /// An id that is empty, `.` or `..` is refused, because `.` is not encoded.
+    public static func segment(_ id: String) throws -> String {
+        guard !id.isEmpty, id != ".", id != ".." else { throw KomgaError.badAddress }
+        return encode(id)
+    }
 
     private static func encode(_ text: String) -> String {
         text.addingPercentEncoding(withAllowedCharacters: unreserved) ?? ""

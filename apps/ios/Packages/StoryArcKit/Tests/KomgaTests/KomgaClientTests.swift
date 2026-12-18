@@ -59,6 +59,10 @@ struct KomgaAddressTests {
     func segment() throws {
         let address = try #require(KomgaAddress.from(base: "https://h", secret: "k"))
         #expect(address.fileURL(bookId: "../x y")?.absoluteString == "https://h/api/v1/books/..%2Fx%20y/file")
+        for id in ["", ".", ".."] {
+            #expect(throws: KomgaError.badAddress) { try KomgaAddress.segment(id) }
+            #expect(address.fileURL(bookId: id) == nil)
+        }
     }
 }
 
