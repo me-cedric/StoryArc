@@ -1,8 +1,13 @@
 package app.storyarc.core.kosync
 
+import app.storyarc.core.catalogue.CertificatePins
+import app.storyarc.core.catalogue.OpdsTrust
+import app.storyarc.core.catalogue.UntrustedCertificate
 import app.storyarc.core.model.KosyncAccount
 import java.net.HttpURLConnection
 import java.net.URL
+import javax.net.ssl.HttpsURLConnection
+import javax.net.ssl.SSLHandshakeException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.JsonPrimitive
@@ -51,10 +56,13 @@ sealed class KosyncError(message: String) : Exception(message) {
 
     /** The server refused the user or the key (401). */
     class Refused : KosyncError("refused")
+
+    /** The server's certificate is not one the system trusts and the reader has not pinned. */
+    class Untrusted(val certificate: UntrustedCertificate) : KosyncError("untrusted certificate")
 }
 
 /** Talks to the server the reader configured, and to no other. */
-class KosyncClient(private val account: KosyncAccount) {
+class KosyncClient(private val account: KosyncAccount, private val pins: CertificatePins = CertificatePins()) {
 
     /** Throws [KosyncError] unless the server accepts this user and key. */
     suspend fun authorize() {
@@ -80,11 +88,20 @@ class KosyncClient(private val account: KosyncAccount) {
             connection.connectTimeout = TIMEOUT_MILLIS
             connection.readTimeout = TIMEOUT_MILLIS
             request.headers.forEach { (name, value) -> connection.setRequestProperty(name, value) }
-            request.body?.let {
-                connection.doOutput = true
-                connection.outputStream.use { out -> out.write(it.toByteArray()) }
+            // Installed before anything connects: writing a body opens the socket.
+            val untrusted = (connection as? HttpsURLConnection)?.let { OpdsTrust.install(it, pins) }
+            val status = try {
+                request.body?.let {
+                    connection.doOutput = true
+                    connection.outputStream.use { out -> out.write(it.toByteArray()) }
+                }
+                connection.responseCode
+            } catch (error: SSLHandshakeException) {
+                // The certificate is the story, and the handshake exception is not.
+                untrusted?.get()?.let { throw KosyncError.Untrusted(it) }
+                throw error
             }
-            when (connection.responseCode) {
+            when (status) {
                 401 -> throw KosyncError.Refused()
                 // A book the server has never seen can answer 404 on some servers; that is no record.
                 404 -> "{}"
