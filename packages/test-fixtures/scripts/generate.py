@@ -702,6 +702,137 @@ epub(
     ],
 )
 
+# --- EPUB 3 media overlays (epub-media-overlays) -----------------------------------------------
+
+def silent_wav() -> bytes:
+    """One second of 8-bit mono silence at 8 kHz, built by hand so the bytes never vary."""
+    data = b"\x80" * 8000
+    header = (
+        b"RIFF" + (36 + len(data)).to_bytes(4, "little") + b"WAVEfmt "
+        + (16).to_bytes(4, "little") + (1).to_bytes(2, "little") + (1).to_bytes(2, "little")
+        + (8000).to_bytes(4, "little") + (8000).to_bytes(4, "little")
+        + (1).to_bytes(2, "little") + (8).to_bytes(2, "little")
+        + b"data" + len(data).to_bytes(4, "little")
+    )
+    return header + data
+
+
+def overlay_package(identifier: str, title: str, smils: list[str]) -> bytes:
+    """A two-chapter package; `smils[i]` is the media overlay of chapter i+1, or empty."""
+    items = ""
+    refs = ""
+    for number, smil in enumerate(smils, start=1):
+        overlay = f' media-overlay="m{number}"' if smil else ""
+        items += f'    <item id="ch{number}" href="ch{number}.xhtml" media-type="application/xhtml+xml"{overlay}/>\n'
+        if smil:
+            items += f'    <item id="m{number}" href="{smil}" media-type="application/smil+xml"/>\n'
+        refs += f'    <itemref idref="ch{number}"/>\n'
+    return f"""<?xml version="1.0" encoding="UTF-8"?>
+<package xmlns="http://www.idpf.org/2007/opf" version="3.0" unique-identifier="pub-id">
+  <metadata xmlns:dc="http://purl.org/dc/elements/1.1/">
+    <dc:identifier id="pub-id">{identifier}</dc:identifier>
+    <dc:title>{title}</dc:title>
+    <dc:language>en</dc:language>
+    <dc:creator>StoryArc Fixtures</dc:creator>
+    <meta property="dcterms:modified">2026-01-01T00:00:00Z</meta>
+    <meta property="media:duration">0:00:02.000</meta>
+  </metadata>
+  <manifest>
+    <item id="nav" href="nav.xhtml" media-type="application/xhtml+xml" properties="nav"/>
+    <item id="a1" href="audio/a1.wav" media-type="audio/wav"/>
+{items}  </manifest>
+  <spine>
+{refs}  </spine>
+</package>
+""".encode()
+
+
+def overlay_chapter(number: int, ids: list[str]) -> bytes:
+    paragraphs = "\n".join(f'<p id="{i}">Passage {i}.</p>' for i in ids)
+    return f"""<?xml version="1.0" encoding="UTF-8"?>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head><title>Chapter {number}</title></head>
+<body>
+<h1>Chapter {number}</h1>
+{paragraphs}
+</body>
+</html>
+""".encode()
+
+
+OVERLAY_NAV = b"""<?xml version="1.0" encoding="UTF-8"?>
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:epub="http://www.idpf.org/2007/ops">
+<head><title>Contents</title></head>
+<body>
+  <nav epub:type="toc" id="toc">
+    <ol>
+      <li><a href="ch1.xhtml">Chapter 1</a></li>
+      <li><a href="ch2.xhtml">Chapter 2</a></li>
+    </ol>
+  </nav>
+</body>
+</html>
+"""
+
+
+def overlay_smil(chapter: str, pars: list[tuple[str, str, str]], head: str = "") -> bytes:
+    """`pars` are (text fragment, clipBegin, clipEnd); the audio is the one clip file."""
+    body = "\n".join(
+        f'      <par id="par{n}"><text src="../{chapter}#{frag}"/>'
+        f'<audio src="../audio/a1.wav" clipBegin="{begin}" clipEnd="{end}"/></par>'
+        for n, (frag, begin, end) in enumerate(pars, start=1)
+    )
+    return f"""{head}<?xml version="1.0" encoding="UTF-8"?>
+<smil xmlns="http://www.w3.org/ns/SMIL" xmlns:epub="http://www.idpf.org/2007/ops" version="3.0">
+  <body>
+    <seq id="seq1" epub:textref="../{chapter}">
+{body}
+    </seq>
+  </body>
+</smil>
+""".encode()
+
+
+epub(
+    "narrated.epub",
+    [
+        ("META-INF/container.xml", EPUB_CONTAINER),
+        ("OEBPS/package.opf", overlay_package("urn:uuid:storyarc-fixture-narrated", "Narrated", ["smil/ch1.smil", "smil/ch2.smil"])),
+        ("OEBPS/nav.xhtml", OVERLAY_NAV),
+        ("OEBPS/ch1.xhtml", overlay_chapter(1, ["s1", "s2"])),
+        ("OEBPS/ch2.xhtml", overlay_chapter(2, ["s3"])),
+        ("OEBPS/smil/ch1.smil", overlay_smil("ch1.xhtml", [("s1", "0:00:00.000", "0:00:00.400"), ("s2", "0:00:00.400", "0:00:01.000")])),
+        ("OEBPS/smil/ch2.smil", overlay_smil("ch2.xhtml", [("s3", "0:00:00.000", "500ms")])),
+        ("OEBPS/audio/a1.wav", silent_wav()),
+    ],
+)
+
+# One overlay that declares a DOCTYPE (refused whole), one with a passage on the network and one
+# that escapes the container (both dropped), and one good passage.
+epub(
+    "overlay-hostile.epub",
+    [
+        ("META-INF/container.xml", EPUB_CONTAINER),
+        ("OEBPS/package.opf", overlay_package("urn:uuid:storyarc-fixture-overlay-hostile", "Hostile Overlay", ["smil/ch1.smil", "smil/ch2.smil"])),
+        ("OEBPS/nav.xhtml", OVERLAY_NAV),
+        ("OEBPS/ch1.xhtml", overlay_chapter(1, ["s1"])),
+        ("OEBPS/ch2.xhtml", overlay_chapter(2, ["s2", "s3", "s4"])),
+        (
+            "OEBPS/smil/ch1.smil",
+            overlay_smil("ch1.xhtml", [("s1", "0", "1")], head='<!DOCTYPE smil [<!ENTITY x "y">]>\n').replace(b'<?xml version="1.0" encoding="UTF-8"?>', b""),
+        ),
+        (
+            "OEBPS/smil/ch2.smil",
+            overlay_smil("ch2.xhtml", [("s2", "0", "0.5")]).replace(
+                b"    </seq>",
+                b'      <par><text src="../ch2.xhtml#s3"/><audio src="http://example.invalid/a.mp3" clipBegin="0" clipEnd="1"/></par>\n'
+                b'      <par><text src="../ch2.xhtml#s4"/><audio src="../../../outside.wav" clipBegin="0" clipEnd="1"/></par>\n    </seq>',
+            ),
+        ),
+        ("OEBPS/audio/a1.wav", silent_wav()),
+    ],
+)
+
 FIXED_PACKAGE = b"""<?xml version="1.0" encoding="UTF-8"?>
 <package xmlns="http://www.idpf.org/2007/opf" version="3.0" unique-identifier="pub-id"
          prefix="rendition: http://www.idpf.org/vocab/rendition/#">
@@ -1192,6 +1323,50 @@ ebooks: list[dict] = [
         "hasCoverImage": False,
         "isFixedLayout": False,
         "note": "Task 4.3 of read-aloud-beyond-the-reader. Read aloud, it ends within seconds of starting.",
+    },
+    {
+        "file": "ebooks/narrated.epub",
+        "pins": "an EPUB 3 with a media overlay for each of two chapters, so narration plays across a chapter boundary",
+        "epubVersion": 3,
+        "expectedSpineCount": 2,
+        "expectedTitle": "Narrated",
+        "expectedAuthor": "StoryArc Fixtures",
+        "expectedLanguage": "en",
+        "expectedIdentifier": "urn:uuid:storyarc-fixture-narrated",
+        "expectedSpineHrefs": ["OEBPS/ch1.xhtml", "OEBPS/ch2.xhtml"],
+        "expectedTocTitles": ["Chapter 1", "Chapter 2"],
+        "expectedCoverHref": None,
+        "expectedSpineCoverHref": None,
+        "hasNavDocument": True,
+        "hasCoverImage": False,
+        "isFixedLayout": False,
+        "expectedOverlayPassages": [
+            {"text": "OEBPS/ch1.xhtml#s1", "audio": "OEBPS/audio/a1.wav", "begin": 0.0, "end": 0.4},
+            {"text": "OEBPS/ch1.xhtml#s2", "audio": "OEBPS/audio/a1.wav", "begin": 0.4, "end": 1.0},
+            {"text": "OEBPS/ch2.xhtml#s3", "audio": "OEBPS/audio/a1.wav", "begin": 0.0, "end": 0.5},
+        ],
+        "note": "epub-media-overlays. Two SMIL files and one silent clip file.",
+    },
+    {
+        "file": "ebooks/overlay-hostile.epub",
+        "pins": "an overlay that declares a DOCTYPE is refused whole, and a passage on the network or outside the container is dropped",
+        "epubVersion": 3,
+        "expectedSpineCount": 2,
+        "expectedTitle": "Hostile Overlay",
+        "expectedAuthor": "StoryArc Fixtures",
+        "expectedLanguage": "en",
+        "expectedIdentifier": "urn:uuid:storyarc-fixture-overlay-hostile",
+        "expectedSpineHrefs": ["OEBPS/ch1.xhtml", "OEBPS/ch2.xhtml"],
+        "expectedTocTitles": ["Chapter 1", "Chapter 2"],
+        "expectedCoverHref": None,
+        "expectedSpineCoverHref": None,
+        "hasNavDocument": True,
+        "hasCoverImage": False,
+        "isFixedLayout": False,
+        "expectedOverlayPassages": [
+            {"text": "OEBPS/ch2.xhtml#s2", "audio": "OEBPS/audio/a1.wav", "begin": 0.0, "end": 0.5},
+        ],
+        "note": "epub-media-overlays. The book opens and reads aloud with its synthetic voice.",
     },
     {
         "file": "ebooks/fixed-layout.epub",

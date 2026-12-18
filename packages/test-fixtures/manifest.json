@@ -477,6 +477,82 @@
       "note": "Task 4.3 of read-aloud-beyond-the-reader. Read aloud, it ends within seconds of starting."
     },
     {
+      "file": "ebooks/narrated.epub",
+      "pins": "an EPUB 3 with a media overlay for each of two chapters, so narration plays across a chapter boundary",
+      "epubVersion": 3,
+      "expectedSpineCount": 2,
+      "expectedTitle": "Narrated",
+      "expectedAuthor": "StoryArc Fixtures",
+      "expectedLanguage": "en",
+      "expectedIdentifier": "urn:uuid:storyarc-fixture-narrated",
+      "expectedSpineHrefs": [
+        "OEBPS/ch1.xhtml",
+        "OEBPS/ch2.xhtml"
+      ],
+      "expectedTocTitles": [
+        "Chapter 1",
+        "Chapter 2"
+      ],
+      "expectedCoverHref": null,
+      "expectedSpineCoverHref": null,
+      "hasNavDocument": true,
+      "hasCoverImage": false,
+      "isFixedLayout": false,
+      "expectedOverlayPassages": [
+        {
+          "text": "OEBPS/ch1.xhtml#s1",
+          "audio": "OEBPS/audio/a1.wav",
+          "begin": 0.0,
+          "end": 0.4
+        },
+        {
+          "text": "OEBPS/ch1.xhtml#s2",
+          "audio": "OEBPS/audio/a1.wav",
+          "begin": 0.4,
+          "end": 1.0
+        },
+        {
+          "text": "OEBPS/ch2.xhtml#s3",
+          "audio": "OEBPS/audio/a1.wav",
+          "begin": 0.0,
+          "end": 0.5
+        }
+      ],
+      "note": "epub-media-overlays. Two SMIL files and one silent clip file."
+    },
+    {
+      "file": "ebooks/overlay-hostile.epub",
+      "pins": "an overlay that declares a DOCTYPE is refused whole, and a passage on the network or outside the container is dropped",
+      "epubVersion": 3,
+      "expectedSpineCount": 2,
+      "expectedTitle": "Hostile Overlay",
+      "expectedAuthor": "StoryArc Fixtures",
+      "expectedLanguage": "en",
+      "expectedIdentifier": "urn:uuid:storyarc-fixture-overlay-hostile",
+      "expectedSpineHrefs": [
+        "OEBPS/ch1.xhtml",
+        "OEBPS/ch2.xhtml"
+      ],
+      "expectedTocTitles": [
+        "Chapter 1",
+        "Chapter 2"
+      ],
+      "expectedCoverHref": null,
+      "expectedSpineCoverHref": null,
+      "hasNavDocument": true,
+      "hasCoverImage": false,
+      "isFixedLayout": false,
+      "expectedOverlayPassages": [
+        {
+          "text": "OEBPS/ch2.xhtml#s2",
+          "audio": "OEBPS/audio/a1.wav",
+          "begin": 0.0,
+          "end": 0.5
+        }
+      ],
+      "note": "epub-media-overlays. The book opens and reads aloud with its synthetic voice."
+    },
+    {
       "file": "ebooks/fixed-layout.epub",
       "pins": "a fixed-layout EPUB declares rendition:layout, so it is read with the image reader and not offered font controls",
       "epubVersion": 3,
