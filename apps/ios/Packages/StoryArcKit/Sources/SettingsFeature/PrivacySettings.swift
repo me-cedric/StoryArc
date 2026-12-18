@@ -46,6 +46,10 @@ struct PrivacySettings: View {
     // directory tree is not a thing to do while a list scrolls.
     @State private var cacheBytes: Int64 = 0
     @State private var historyBytes: Int64 = 0
+    /// Time read, books finished and the streak, worked out on entry and after a clear.
+    @State private var statistics = ReadingStatistics(
+        secondsByDay: [:], finishedAt: [], now: Date(), calendar: .current
+    )
     @State private var isConfirmingHistory = false
     @State private var isConfirmingDownloads = false
     @State private var diagnostic: String?
@@ -81,6 +85,8 @@ struct PrivacySettings: View {
                 Text("privacy.sources", bundle: .module)
                     .foregroundStyle(theme.palette.textSecondary)
             }
+
+            statisticsSection
 
             Section {
                 clearable(
@@ -181,6 +187,21 @@ struct PrivacySettings: View {
         }
     }
 
+    /// `reading-progress`, *Reading statistics*: text and nothing else, counted on this device.
+    @ViewBuilder private var statisticsSection: some View {
+        let style = Duration.UnitsFormatStyle(allowedUnits: [.hours, .minutes], width: .abbreviated)
+        let time = Duration.seconds(statistics.totalSeconds).formatted(style.locale(.storyArc))
+        Section {
+            Text("privacy.stats.time \(time)", bundle: .module)
+            Text("privacy.stats.finished \(statistics.finishedThisYear)", bundle: .module)
+            Text("privacy.stats.streak \(statistics.currentStreak)", bundle: .module)
+        } header: {
+            Text("privacy.stats", bundle: .module)
+        } footer: {
+            Text("privacy.stats.note", bundle: .module)
+        }
+    }
+
     /// The diagnostic export, shown before it can be shared.
     ///
     /// Inline rather than on its own screen. `settings-and-about` requires the reader to
@@ -243,6 +264,12 @@ struct PrivacySettings: View {
     private func measure() async {
         cacheBytes = usage.cacheBytes()
         historyBytes = (try? await ProgressStore().sizeOnDisk()) ?? 0
+        let finished = ((try? await ProgressStore().recent(limit: .max)) ?? [])
+            .filter(\.isFinished).compactMap(\.finishedAt)
+        statistics = ReadingStatistics(
+            secondsByDay: ReadingTimeStore().secondsByDay(), finishedAt: finished,
+            now: Date(), calendar: .current
+        )
         downloadBytes = downloadedBytes
     }
 

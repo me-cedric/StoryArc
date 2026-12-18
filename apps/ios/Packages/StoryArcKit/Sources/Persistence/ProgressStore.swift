@@ -65,6 +65,9 @@ final class StoredProgress {
 public actor ProgressStore {
     private let container: ModelContainer
     private let context: ModelContext
+    /// Where the time between live saves is credited. Nil for an in-memory store, so a test
+    /// never writes to the app's defaults.
+    private let readingTime: ReadingTimeStore?
 
     /// Held while a container is built, and for no other reason.
     ///
@@ -102,17 +105,26 @@ public actor ProgressStore {
         }
         self.container = try Self.opening(configuration)
         self.context = ModelContext(container)
+        self.readingTime = ReadingTimeStore()
         Self.rekeyLegacyServerKeys(in: context)
     }
 
     /// An in-memory store, for tests and previews.
     public static func inMemory() throws -> ProgressStore {
-        try ProgressStore(configuration: ModelConfiguration(isStoredInMemoryOnly: true))
+        try inMemory(readingTime: nil)
     }
 
-    private init(configuration: ModelConfiguration) throws {
+    /// As ``inMemory()``, crediting reading time to the given store.
+    public static func inMemory(readingTime: ReadingTimeStore?) throws -> ProgressStore {
+        try ProgressStore(
+            configuration: ModelConfiguration(isStoredInMemoryOnly: true), readingTime: readingTime
+        )
+    }
+
+    private init(configuration: ModelConfiguration, readingTime: ReadingTimeStore? = nil) throws {
         self.container = try Self.opening(configuration)
         self.context = ModelContext(container)
+        self.readingTime = readingTime
         Self.rekeyLegacyServerKeys(in: context)
     }
 
@@ -148,6 +160,11 @@ public actor ProgressStore {
         let synced = try progress.syncedPosition.map(encoder.encode)
 
         if let record = try existing(for: progress.identity) {
+            // The gap since the last save is the reading between the two.
+            readingTime?.add(
+                ReadingStatistics.credit(from: record.updatedAt, to: progress.updatedAt, now: Date()),
+                on: progress.updatedAt
+            )
             record.positionData = position
             // Finished is sticky. ADR-0006: unmarking a finished publication is a
             // deliberate act, and losing it to a routine save is not something a
@@ -292,6 +309,7 @@ public actor ProgressStore {
     public func clear() throws {
         try context.delete(model: StoredProgress.self)
         try context.save()
+        readingTime?.clear()
     }
 
     /// Bytes the store is holding, journals included.
