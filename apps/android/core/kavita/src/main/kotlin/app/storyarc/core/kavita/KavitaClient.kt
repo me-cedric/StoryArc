@@ -610,14 +610,15 @@ class KavitaClient(
             connection.useCaches = false
             connection.setRequestProperty("Accept", "application/json")
             bearer?.let { connection.setRequestProperty("Authorization", "Bearer $it") }
-            if (body != null) {
-                connection.doOutput = true
-                connection.setRequestProperty("Content-Type", "application/json")
-                connection.outputStream.use { it.write(body.toByteArray()) }
-            }
+            // Installed before anything connects: writing a body opens the socket.
             val untrusted = (connection as? HttpsURLConnection)?.let { OpdsTrust.install(it, pins) }
             try {
                 val status = try {
+                    if (body != null) {
+                        connection.doOutput = true
+                        connection.setRequestProperty("Content-Type", "application/json")
+                        connection.outputStream.use { it.write(body.toByteArray()) }
+                    }
                     connection.responseCode
                 } catch (error: SSLHandshakeException) {
                     // The certificate is the story, and the handshake exception is not.

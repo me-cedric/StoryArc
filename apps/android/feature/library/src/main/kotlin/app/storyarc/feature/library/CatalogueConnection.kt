@@ -182,9 +182,11 @@ class CatalogueConnection(
     private suspend fun connectKavita(target: KavitaAddress) {
         _step.value = Step.Connecting
         try {
-            val identity = KavitaClient(target).connect()
+            val identity = KavitaClient(target, pins).connect()
             kavita = target to identity
             _step.value = Step.Confirmed("${identity.username} · ${hostOf(target.base)}")
+        } catch (error: KavitaError.Untrusted) {
+            _step.value = Step.Untrusted(error.certificate)
         } catch (error: KavitaError) {
             _step.value = Step.Failed(describeKavita(readersLanguage, error))
         } catch (error: java.io.IOException) {
@@ -224,7 +226,10 @@ class CatalogueConnection(
         // certificate and then abandons the flow has still made that decision, and asking
         // again next time teaches them to tap through the warning.
         pinStore?.save(pins.all)
-        viewModelScope.launch { attempt(url, accepted) }
+        val target = CatalogueTarget.of(address.value)
+        viewModelScope.launch {
+            if (target is CatalogueTarget.Kavita) connectKavita(target.address) else attempt(url, accepted)
+        }
     }
 
     /**

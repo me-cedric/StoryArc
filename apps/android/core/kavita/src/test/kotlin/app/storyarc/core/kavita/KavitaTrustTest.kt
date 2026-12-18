@@ -85,6 +85,19 @@ class KavitaTrustTest {
     }
 
     @Test
+    fun `a request with a body uses the pin too`() {
+        val pins = CertificatePins()
+        val refused = assertThrows(KavitaError.Untrusted::class.java) {
+            runBlocking { KavitaClient(address(), pins).connect() }
+        }
+        pins.pin(refused.certificate.fingerprint, refused.certificate.host)
+
+        val answer = runBlocking { KavitaClient(address(), pins).listing("Series/all", "{}") }
+
+        assertEquals(true, answer.isNotEmpty())
+    }
+
+    @Test
     fun `a pin for another certificate does not connect`() {
         val pins = CertificatePins()
         pins.pin("AA:BB", "localhost")

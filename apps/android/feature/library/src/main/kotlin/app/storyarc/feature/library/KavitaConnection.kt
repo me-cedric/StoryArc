@@ -127,7 +127,7 @@ class KavitaConnection(
         _step.value = Step.Connecting
         viewModelScope.launch {
             try {
-                val identity = KavitaClient(target).connect()
+                val identity = KavitaClient(target, pins).connect()
                 resolved = target
                 _step.value = Step.Confirmed(identity)
             } catch (error: KavitaError.Untrusted) {
