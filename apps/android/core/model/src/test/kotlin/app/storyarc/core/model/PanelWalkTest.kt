@@ -1,6 +1,8 @@
 package app.storyarc.core.model
 
 import org.junit.Assert.assertEquals
+import kotlinx.serialization.json.Json
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Test
 
@@ -35,5 +37,15 @@ class PanelWalkTest {
         walk = walk.previous()!!
         assertEquals(0, walk.index)
         assertNull(walk.previous())
+    }
+}
+
+/** The setting is off by default, and an older stored file reads off. iOS's `PanelSettingTests` is the same. */
+class PanelSettingTest {
+    @Test
+    fun `the setting is off by default and an older stored file reads off`() {
+        assertFalse(AppSettings.Defaults.panelByPanel)
+        val older = Json.decodeFromString(AppSettings.serializer(), "{}")
+        assertFalse(older.panelByPanel)
     }
 }
