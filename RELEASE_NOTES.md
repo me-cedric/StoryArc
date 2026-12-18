@@ -14,7 +14,7 @@ only. Play shows the first two groups; the GitHub release shows all three.
 
 #### Phones and tablets
 
-- New sources: Komga, WebDAV, OPDS page streaming, and Kavita with a private certificate.
+- New sources: Komga, Audiobookshelf, WebDAV, OPDS page streaming, and Kavita with a private certificate.
 - Sync your place with a KOReader sync server.
 - Look up or translate selected words.
 - Hear the narration of EPUBs that include it.
@@ -28,7 +28,7 @@ only. Play shows the first two groups; the GitHub release shows all three.
 
 #### Phones and tablets
 
-- Neue Quellen: Komga, WebDAV, OPDS-Seitenstreaming, Kavita mit privatem Zertifikat.
+- Neue Quellen: Komga, Audiobookshelf, WebDAV, OPDS-Seitenstreaming, Kavita mit privatem Zertifikat.
 - Lesestand mit einem KOReader-Sync-Server abgleichen.
 - Markierte Wörter nachschlagen oder übersetzen.
 - EPUBs mit Sprecher anhören.
@@ -42,7 +42,7 @@ only. Play shows the first two groups; the GitHub release shows all three.
 
 #### Phones and tablets
 
-- Nuevas fuentes: Komga, WebDAV, páginas OPDS en streaming y Kavita con certificado privado.
+- Nuevas fuentes: Komga, Audiobookshelf, WebDAV, páginas OPDS en streaming y Kavita con certificado privado.
 - Sincroniza tu posición con un servidor KOReader.
 - Consulta o traduce las palabras seleccionadas.
 - Escucha la narración de los EPUB que la incluyen.
@@ -56,7 +56,7 @@ only. Play shows the first two groups; the GitHub release shows all three.
 
 #### Phones and tablets
 
-- Nouvelles sources : Komga, WebDAV, pages OPDS en streaming, Kavita à certificat privé.
+- Nouvelles sources : Komga, Audiobookshelf, WebDAV, pages OPDS en streaming, Kavita à certificat privé.
 - Synchronisez votre position avec un serveur KOReader.
 - Recherchez ou traduisez les mots sélectionnés.
 - Écoutez la narration des EPUB qui en ont une.
