@@ -21,6 +21,8 @@ struct PdfSelectionMenu: View {
     let onNote: () -> Void
     let onCopy: () -> Void
     let onSearch: () -> Void
+    let onLookUp: () -> Void
+    let onTranslate: () -> Void
     let onDismiss: () -> Void
 
     var body: some View {
@@ -58,6 +60,8 @@ struct PdfSelectionMenu: View {
                 action("reader.pdf.note", "square.and.pencil", onNote)
                 action("reader.pdf.copy", "doc.on.doc", onCopy)
                 action("reader.pdf.searchSelection", "magnifyingglass", onSearch)
+                action("reader.pdf.lookUp", "character.book.closed", onLookUp)
+                action("reader.pdf.translate", "translate", onTranslate)
                 Spacer()
             }
         }

@@ -33,6 +33,8 @@ extension ReaderView {
                     onNote: { markThenNote(in: pdfText) },
                     onCopy: { pdfText.copySelection() },
                     onSearch: { searchForSelection(in: pdfText) },
+                    onLookUp: { systemText = takeSelection(from: pdfText).map(SystemText.lookUp) },
+                    onTranslate: { systemText = takeSelection(from: pdfText).map(SystemText.translate) },
                     onDismiss: { pdfText.clearSelection() }
                 )
                 .padding(.bottom, StoryArcSpace.xl)
@@ -58,6 +60,7 @@ extension ReaderView {
                 )
             }
         }
+        .systemTextSheets($systemText)
         .sheet(item: $noting) { annotation in
             if let pdfText {
                 PdfNoteSheet(model: pdfText, annotation: annotation) { noting = nil }
@@ -126,6 +129,13 @@ extension ReaderView {
     /// who wanted a different colour changes it in the list afterwards.
     private func markThenNote(in pdfText: PdfTextModel) {
         Task { noting = await pdfText.highlight(.yellow) }
+    }
+
+    /// The selected words, with the selection dropped so the system sheet has the page to itself.
+    private func takeSelection(from pdfText: PdfTextModel) -> String? {
+        let words = pdfText.selection?.text
+        pdfText.clearSelection()
+        return words
     }
 
     /// Searches the publication for the words the reader selected.

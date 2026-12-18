@@ -265,6 +265,7 @@ public struct ReaderView: View {
 
     /// The mark a note is being written on, or nothing.
     @State var noting: Annotation?
+    @State var systemText: SystemText?
 
     /// Whether the reader has been told, in one sentence, that this PDF has no text.
     ///

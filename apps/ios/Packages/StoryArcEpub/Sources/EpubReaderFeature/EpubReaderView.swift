@@ -62,6 +62,7 @@ public struct EpubReaderView: View {
     }
 
     @State private var editingNote: Annotation?
+    @State private var systemText: SystemText? // handed to the system once the menu is gone
     @State private var noteText = ""
     /// What the device's brightness was before the reader touched it.
     @State private var deviceBrightness: Double?
@@ -266,10 +267,13 @@ public struct EpubReaderView: View {
                     contentsTab = .search
                     isShowingContents = true
                     Task { if let words { await model.search(words) } }
-                }
+                },
+                onLookUp: { present(SystemText.lookUp) },
+                onTranslate: { present(SystemText.translate) }
             )
             .presentationCompactAdaptation(.popover)
         }
+        .systemTextSheets($systemText)
         // A link out of the book names where it goes before it goes there.
         //
         // The destination is the publication's choice and the link text is too, so the one
@@ -381,6 +385,11 @@ public struct EpubReaderView: View {
 
     /// A tap outside the theme popover closes it; otherwise this toggles the chrome,
     /// for a tap or the Return key alike.
+    private func present(_ make: (String) -> SystemText) {
+        systemText = model.selection?.locator.text.highlight.map(make)
+        model.selection = nil
+    }
+
     private func toggleChromeOrCloseTheme() {
         if isShowingTheme {
             isShowingTheme = false

@@ -20,6 +20,8 @@ struct SelectionMenu: View {
     let onNote: () -> Void
     let onCopy: () -> Void
     let onSearch: () -> Void
+    let onLookUp: () -> Void
+    let onTranslate: () -> Void
 
     var body: some View {
         VStack(spacing: StoryArcSpace.sm) {
@@ -43,6 +45,8 @@ struct SelectionMenu: View {
                 action("annotations.note", "square.and.pencil", onNote)
                 action("annotations.copy", "doc.on.doc", onCopy)
                 action("search.title", "magnifyingglass", onSearch)
+                action("annotations.lookUp", "character.book.closed", onLookUp)
+                action("annotations.translate", "translate", onTranslate)
             }
         }
         .padding(StoryArcSpace.md)
