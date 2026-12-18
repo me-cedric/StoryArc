@@ -41,7 +41,6 @@ fun WebDavSheet(
     onAdd: (Source) -> Unit,
     onDismiss: () -> Unit,
 ) {
-    val palette = LocalStoryArcPalette.current
     val step by connection.step.collectAsStateWithLifecycle()
     val address by connection.address.collectAsStateWithLifecycle()
     val user by connection.user.collectAsStateWithLifecycle()
@@ -59,112 +58,143 @@ fun WebDavSheet(
     }
 
     ModalBottomSheet(onDismissRequest = onDismiss) {
-        Column(
-            modifier = Modifier
-                .verticalScroll(rememberScrollState())
-                .padding(horizontal = StoryArcSpace.gutter)
-                .padding(bottom = StoryArcSpace.xl),
-            verticalArrangement = Arrangement.spacedBy(StoryArcSpace.md),
+        WebDavForm(
+            step = step,
+            address = address,
+            user = user,
+            password = password,
+            canConnect = connection.isReady(),
+            onAddress = { connection.address.value = it },
+            onUser = { connection.user.value = it },
+            onPassword = { connection.password.value = it },
+            onConnect = connect,
+            onTrust = { connection.trustCertificate() },
+            onAdd = {
+                connection.source()?.let(onAdd)
+                onDismiss()
+            },
+        )
+    }
+}
+
+/** The sheet's content, with no connection behind it, so a snapshot can draw each step. */
+@Composable
+internal fun WebDavForm(
+    step: WebDavConnection.Step,
+    address: String,
+    user: String,
+    password: String,
+    canConnect: Boolean,
+    onAddress: (String) -> Unit,
+    onUser: (String) -> Unit,
+    onPassword: (String) -> Unit,
+    onConnect: () -> Unit,
+    onTrust: () -> Unit,
+    onAdd: () -> Unit,
+) {
+    val palette = LocalStoryArcPalette.current
+    Column(
+        modifier = Modifier
+            .verticalScroll(rememberScrollState())
+            .padding(horizontal = StoryArcSpace.gutter)
+            .padding(bottom = StoryArcSpace.xl),
+        verticalArrangement = Arrangement.spacedBy(StoryArcSpace.md),
+    ) {
+        Text(
+            text = stringResource(R.string.webdav_title),
+            style = MaterialTheme.typography.headlineSmall,
+            color = palette.textPrimary,
+        )
+        OutlinedTextField(
+            value = address,
+            onValueChange = onAddress,
+            label = { Text(stringResource(R.string.webdav_address_label)) },
+            placeholder = { Text(stringResource(R.string.webdav_address_prompt)) },
+            singleLine = true,
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri, imeAction = ImeAction.Next),
+            modifier = Modifier.fillMaxWidth(),
+        )
+        Text(
+            text = stringResource(R.string.webdav_address_hint),
+            style = MaterialTheme.typography.bodySmall,
+            color = palette.textSecondary,
+        )
+        OutlinedTextField(
+            value = user,
+            onValueChange = onUser,
+            label = { Text(stringResource(R.string.webdav_user)) },
+            singleLine = true,
+            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next),
+            modifier = Modifier.fillMaxWidth(),
+        )
+        OutlinedTextField(
+            value = password,
+            onValueChange = onPassword,
+            label = { Text(stringResource(R.string.catalogue_sign_in_password)) },
+            singleLine = true,
+            visualTransformation = PasswordVisualTransformation(),
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password, imeAction = ImeAction.Go),
+            modifier = Modifier.fillMaxWidth(),
+        )
+        Text(
+            text = stringResource(R.string.catalogue_sign_in_stored),
+            style = MaterialTheme.typography.bodySmall,
+            color = palette.textSecondary,
+        )
+        Button(
+            onClick = onConnect,
+            enabled = canConnect && step !is WebDavConnection.Step.Connecting,
+            modifier = Modifier.fillMaxWidth(),
         ) {
-            Text(
-                text = stringResource(R.string.webdav_title),
-                style = MaterialTheme.typography.headlineSmall,
-                color = palette.textPrimary,
-            )
-            OutlinedTextField(
-                value = address,
-                onValueChange = { connection.address.value = it },
-                label = { Text(stringResource(R.string.webdav_address_label)) },
-                placeholder = { Text(stringResource(R.string.webdav_address_prompt)) },
-                singleLine = true,
-                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri, imeAction = ImeAction.Next),
-                modifier = Modifier.fillMaxWidth(),
-            )
-            Text(
-                text = stringResource(R.string.webdav_address_hint),
-                style = MaterialTheme.typography.bodySmall,
-                color = palette.textSecondary,
-            )
-            OutlinedTextField(
-                value = user,
-                onValueChange = { connection.user.value = it },
-                label = { Text(stringResource(R.string.webdav_user)) },
-                singleLine = true,
-                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next),
-                modifier = Modifier.fillMaxWidth(),
-            )
-            OutlinedTextField(
-                value = password,
-                onValueChange = { connection.password.value = it },
-                label = { Text(stringResource(R.string.catalogue_sign_in_password)) },
-                singleLine = true,
-                visualTransformation = PasswordVisualTransformation(),
-                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password, imeAction = ImeAction.Go),
-                modifier = Modifier.fillMaxWidth(),
-            )
-            Text(
-                text = stringResource(R.string.catalogue_sign_in_stored),
-                style = MaterialTheme.typography.bodySmall,
-                color = palette.textSecondary,
-            )
-            Button(
-                onClick = connect,
-                enabled = connection.isReady() && step !is WebDavConnection.Step.Connecting,
-                modifier = Modifier.fillMaxWidth(),
+            Text(stringResource(R.string.catalogue_connect))
+        }
+
+        when (val current = step) {
+            is WebDavConnection.Step.Entering -> Unit
+
+            is WebDavConnection.Step.Connecting -> androidx.compose.foundation.layout.Row(
+                horizontalArrangement = Arrangement.spacedBy(StoryArcSpace.sm),
             ) {
-                Text(stringResource(R.string.catalogue_connect))
+                StoryArcLoadingIndicator(modifier = Modifier.padding(StoryArcSpace.xs))
+                Text(
+                    text = stringResource(R.string.catalogue_connecting),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = palette.textSecondary,
+                )
             }
 
-            when (val current = step) {
-                is WebDavConnection.Step.Entering -> Unit
+            is WebDavConnection.Step.Untrusted ->
+                CatalogueCertificateWarning(current.certificate, onTrust)
 
-                is WebDavConnection.Step.Connecting -> androidx.compose.foundation.layout.Row(
-                    horizontalArrangement = Arrangement.spacedBy(StoryArcSpace.sm),
-                ) {
-                    StoryArcLoadingIndicator(modifier = Modifier.padding(StoryArcSpace.xs))
-                    Text(
-                        text = stringResource(R.string.catalogue_connecting),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = palette.textSecondary,
-                    )
-                }
-
-                is WebDavConnection.Step.Untrusted ->
-                    CatalogueCertificateWarning(current.certificate) { connection.trustCertificate() }
-
-                is WebDavConnection.Step.Confirmed -> {
-                    Text(
-                        text = stringResource(R.string.catalogue_confirmed, current.name),
-                        style = MaterialTheme.typography.titleMedium,
-                        color = palette.textPrimary,
-                    )
-                    Button(
-                        onClick = {
-                            connection.source()?.let(onAdd)
-                            onDismiss()
-                        },
-                        modifier = Modifier.fillMaxWidth(),
-                    ) {
-                        Text(stringResource(R.string.catalogue_add))
-                    }
-                }
-
-                is WebDavConnection.Step.Failed -> Surface(
-                    color = palette.surfaceRaised,
-                    shape = androidx.compose.foundation.shape.RoundedCornerShape(StoryArcRadius.md),
+            is WebDavConnection.Step.Confirmed -> {
+                Text(
+                    text = stringResource(R.string.catalogue_confirmed, current.name),
+                    style = MaterialTheme.typography.titleMedium,
+                    color = palette.textPrimary,
+                )
+                Button(
+                    onClick = onAdd,
                     modifier = Modifier.fillMaxWidth(),
                 ) {
-                    Column(
-                        modifier = Modifier.padding(StoryArcSpace.md),
-                        verticalArrangement = Arrangement.spacedBy(StoryArcSpace.sm),
-                    ) {
-                        Text(
-                            text = current.message,
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = palette.textPrimary,
-                        )
-                        OutlinedButton(onClick = connect) { Text(stringResource(R.string.catalogue_retry)) }
-                    }
+                    Text(stringResource(R.string.catalogue_add))
+                }
+            }
+
+            is WebDavConnection.Step.Failed -> Surface(
+                color = palette.surfaceRaised,
+                shape = androidx.compose.foundation.shape.RoundedCornerShape(StoryArcRadius.md),
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                Column(
+                    modifier = Modifier.padding(StoryArcSpace.md),
+                    verticalArrangement = Arrangement.spacedBy(StoryArcSpace.sm),
+                ) {
+                    Text(
+                        text = current.message,
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = palette.textPrimary,
+                    )
+                    OutlinedButton(onClick = onConnect) { Text(stringResource(R.string.catalogue_retry)) }
                 }
             }
         }

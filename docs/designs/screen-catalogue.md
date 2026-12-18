@@ -126,6 +126,16 @@ open task of the change.
 | --- | --- | --- |
 | 29 | Catalogue entry actions with *Read without downloading* | `:feature:library` `Catalogue29CatalogueStreamActionsTest`, `29-catalogue-stream-actions` |
 
+### Add a WebDAV folder (2026-12-18)
+
+`webdav-source` task 1.7. The sheet that adds a WebDAV folder, at rest. Android only for now: the
+iOS snapshot needs a simulator and is an open task of the change. The sheet's scrim and drag handle
+belong to the system window and are not drawn.
+
+| No. | Screen | Android images |
+| --- | --- | --- |
+| 30 | Add a WebDAV folder sheet | `:feature:library` `Catalogue30AddWebDavSheetTest`, `30-add-webdav-sheet` |
+
 ### Foldable postures (2026-10-24)
 
 `foldables-and-iphone-duo` task 4.1. The posture is the state the entry draws: **flat** (open,
