@@ -64,16 +64,38 @@ public enum StorySoFar {
     /// The text before a position: every element of an earlier chapter, and of the current
     /// chapter those that start before it. An element with no progression in the current
     /// chapter is dropped, since it might be after the position. Elements are in reading order.
+    ///
+    /// An element ends where the next one starts, or at the end of its chapter when the next is
+    /// in a later one. One that crosses the position is cut there, at a word. One whose end is
+    /// unknown (the next element has no progression, or there is none) is dropped: it might run
+    /// past the position, and no text after the position reaches the model.
     public static func text(
         upTo position: (chapter: Int, progression: Double), in elements: [RecapElement]
     ) -> [String] {
-        elements.compactMap { element in
-            let before = element.chapter < position.chapter
-                || (element.chapter == position.chapter
-                    && element.progression.map { $0 < position.progression } == true)
+        var kept: [String] = []
+        for (index, element) in elements.enumerated() {
             let trimmed = element.text.trimmingCharacters(in: .whitespacesAndNewlines)
-            return before && !trimmed.isEmpty ? trimmed : nil
+            guard !trimmed.isEmpty else { continue }
+            if element.chapter < position.chapter { kept.append(trimmed); continue }
+            guard element.chapter == position.chapter, let start = element.progression,
+                  start < position.progression else { continue }
+            var end: Double?
+            if let next = elements.dropFirst(index + 1).first {
+                end = next.chapter == element.chapter ? next.progression : 1
+            } else if position.progression >= 1 {
+                end = 1
+            }
+            guard let end else { continue }
+            if end <= position.progression { kept.append(trimmed); continue }
+            let share = (position.progression - start) / (end - start)
+            let limit = trimmed.index(trimmed.startIndex, offsetBy: Int(Double(trimmed.count) * share))
+            let head = trimmed[..<limit]
+            let atWord = limit == trimmed.endIndex || trimmed[limit].isWhitespace
+            let cut = atWord ? head : head[..<(head.lastIndex(where: \.isWhitespace) ?? head.startIndex)]
+            let text = cut.trimmingCharacters(in: .whitespacesAndNewlines)
+            if !text.isEmpty { kept.append(text) }
         }
+        return kept
     }
 
     /// Packs pieces into chunks of at most `limit` characters, joined by a blank line. A piece

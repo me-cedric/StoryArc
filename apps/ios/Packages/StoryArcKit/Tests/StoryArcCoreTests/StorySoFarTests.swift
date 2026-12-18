@@ -33,6 +33,20 @@ struct StorySoFarTests {
         #expect(StorySoFar.text(upTo: (chapter: 2, progression: 1), in: elements).contains("g"))
     }
 
+    @Test("An element that crosses the position is cut there, and dropped when its end is unknown")
+    func crossing() {
+        let crossing = element(1, 0.4, "alpha beta gamma delta")
+        let next = element(1, 0.8, "next")
+        // Half way through the element: the first half, cut at a word.
+        #expect(StorySoFar.text(upTo: (chapter: 1, progression: 0.6), in: [crossing, next]) == ["alpha beta"])
+        // The next element starts in a later chapter: the element runs to the end of its own.
+        #expect(StorySoFar.text(upTo: (chapter: 1, progression: 0.9), in: [crossing, element(2, 0, "z")])
+            == ["alpha beta gamma"])
+        // No end is known: nothing of the element reaches the model.
+        #expect(StorySoFar.text(upTo: (chapter: 1, progression: 0.6), in: [crossing]).isEmpty)
+        #expect(StorySoFar.text(upTo: (chapter: 1, progression: 0.6), in: [crossing, element(1, nil, "n")]).isEmpty)
+    }
+
     @Test("Blank elements are dropped")
     func blank() {
         let elements = [element(0, 0, "  \n"), element(0, 0.1, " x ")]
