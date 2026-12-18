@@ -1,6 +1,7 @@
 public import SwiftUI
 
 internal import Catalogue
+internal import Komga
 public import Persistence
 public import StoryArcCore
 
@@ -21,6 +22,7 @@ public struct SourceBrowser: View {
     let pins: CertificatePins
     let credentials: CredentialStore
     let kavitaProgress: KavitaProgressStore
+    var komgaProgress = KomgaProgressStore()
     let lists: [ServerShelf]
 
     /// What this source has already contributed to the library, which a Kavita search
@@ -100,6 +102,14 @@ public struct SourceBrowser: View {
                 lists: lists,
                 publications: publications,
                 searching: searching,
+                onOpen: onOpen
+            )
+        } else if let page = KomgaSourcePage(source: source, credentials: credentials) {
+            KomgaBrowserView(
+                source: source,
+                address: page.address,
+                store: komgaProgress,
+                progress: model.progressStore,
                 onOpen: onOpen
             )
         } else {
