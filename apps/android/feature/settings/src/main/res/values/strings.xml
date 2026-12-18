@@ -82,6 +82,12 @@
     <string name="privacy_cache_note">Pages StoryArc kept ready so they open fast. Rebuilt as you read.</string>
     <string name="privacy_history">Reading history · %1$s</string>
     <string name="privacy_history_note">Where you stopped in everything you have opened.</string>
+    <string name="privacy_stats">Reading statistics</string>
+    <string name="privacy_stats_note">Counted on this device only. Clearing reading history clears them.</string>
+    <string name="privacy_stats_time">Time read · %1$s</string>
+    <string name="privacy_stats_duration">%1$d h %2$d min</string>
+    <string name="privacy_stats_finished">Finished this year · %1$d</string>
+    <string name="privacy_stats_streak">Days in a row · %1$d</string>
     <string name="privacy_clear">Clear</string>
     <!-- The accessible name of the cache button. Two buttons both reading "Clear"
          cannot be told apart by ear; the visible label stays short because the row's

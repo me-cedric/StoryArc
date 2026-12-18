@@ -19,6 +19,7 @@ import app.storyarc.core.model.ElementLocator
 import app.storyarc.core.model.PublicationIdentity
 import app.storyarc.core.model.ReadingPosition
 import app.storyarc.core.model.ReadingProgress
+import app.storyarc.core.model.ReadingStatistics
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -246,8 +247,11 @@ internal val MIGRATION_5_6 = object : Migration(5, 6) {
 /** Every migration of the progress table, in order. */
 internal val PROGRESS_MIGRATIONS = arrayOf(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6)
 
-class ProgressStore internal constructor(private val database: ProgressDatabase) :
-    ProgressLedger {
+class ProgressStore internal constructor(
+    private val database: ProgressDatabase,
+    /** Where the time between live saves is credited. Null in tests that do not ask for it. */
+    private val readingTime: ReadingTimeStore? = null,
+) : ProgressLedger {
 
     companion object {
         /**
@@ -266,14 +270,16 @@ class ProgressStore internal constructor(private val database: ProgressDatabase)
                     ProgressDatabase::class.java,
                     name,
                 ).addMigrations(*PROGRESS_MIGRATIONS).build(),
+                ReadingTimeStore.open(context),
             )
 
         /** An in-memory store, for tests. */
-        fun inMemory(context: Context): ProgressStore =
+        fun inMemory(context: Context, readingTime: ReadingTimeStore? = null): ProgressStore =
             ProgressStore(
                 Room.inMemoryDatabaseBuilder(context, ProgressDatabase::class.java)
                     .addMigrations(*PROGRESS_MIGRATIONS)
                     .build(),
+                readingTime,
             )
     }
 
@@ -318,6 +324,14 @@ class ProgressStore internal constructor(private val database: ProgressDatabase)
         val dao = database.progress()
         val existing = existing(progress.identity)
         val position = progress.position
+
+        // The gap since the last save is the reading between the two.
+        if (existing != null) {
+            readingTime?.add(
+                ReadingStatistics.credit(existing.updatedAt, progress.updatedAtEpochMillis, System.currentTimeMillis()),
+                progress.updatedAtEpochMillis,
+            )
+        }
 
         val row = ProgressRow(
             id = existing?.id ?: 0,
@@ -453,6 +467,7 @@ class ProgressStore internal constructor(private val database: ProgressDatabase)
      */
     suspend fun clear(): Unit = withContext(Dispatchers.IO) {
         database.progress().clear()
+        readingTime?.clear()
     }
 
     private suspend fun existing(identity: PublicationIdentity): ProgressRow? {

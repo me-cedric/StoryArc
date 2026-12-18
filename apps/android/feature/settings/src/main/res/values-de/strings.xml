@@ -76,6 +76,12 @@
     <string name="privacy_cache_note">Seiten, die StoryArc bereithält, damit sie schnell öffnen. Werden beim Lesen neu aufgebaut.</string>
     <string name="privacy_history">Leseverlauf · %1$s</string>
     <string name="privacy_history_note">Die Stelle, an der Sie in allem Geöffneten aufgehört haben.</string>
+    <string name="privacy_stats">Lesestatistik</string>
+    <string name="privacy_stats_note">Nur auf diesem Gerät gezählt. Wer den Leseverlauf löscht, löscht sie mit.</string>
+    <string name="privacy_stats_time">Lesezeit · %1$s</string>
+    <string name="privacy_stats_duration">%1$d Std. %2$d Min.</string>
+    <string name="privacy_stats_finished">In diesem Jahr beendet · %1$d</string>
+    <string name="privacy_stats_streak">Tage in Folge · %1$d</string>
     <string name="privacy_clear">Löschen</string>
     <string name="privacy_clear_cache">Speicher freigeben</string>
     <string name="privacy_clear_history">Leseverlauf löschen</string>

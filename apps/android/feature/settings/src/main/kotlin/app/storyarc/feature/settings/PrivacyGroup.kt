@@ -14,6 +14,7 @@ import androidx.compose.material3.Text
 import app.storyarc.core.designsystem.control.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -90,6 +91,8 @@ internal fun PrivacyGroup(
     var downloadBytes by remember { mutableLongStateOf(downloadedBytes) }
     var confirmingHistory by remember { mutableStateOf(false) }
     var confirmingDownloads by remember { mutableStateOf(false) }
+    // Bumped by a clear of the history, so the statistics read the store again.
+    var cleared by remember { mutableIntStateOf(0) }
     val hasSynchronizingSource = remember {
         SourceStore.open(context).registry().sources.any { it.kind == SourceKind.KAVITA_SERVER }
     }
@@ -111,6 +114,7 @@ internal fun PrivacyGroup(
                     scope.launch {
                         ProgressStore.open(context).clear()
                         historyBytes = usage.historyBytes()
+                        cleared++
                     }
                 }) {
                     Text(
@@ -166,6 +170,8 @@ internal fun PrivacyGroup(
             style = MaterialTheme.typography.bodyMedium,
             color = palette.textSecondary,
         )
+
+        ReadingStatisticsRows(refresh = cleared)
 
         ClearableRow(
             titleRes = R.string.privacy_cache,

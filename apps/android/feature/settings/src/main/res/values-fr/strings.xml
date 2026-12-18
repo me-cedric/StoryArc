@@ -76,6 +76,12 @@
     <string name="privacy_cache_note">Des pages que StoryArc garde prêtes pour qu’elles s’ouvrent vite. Reconstituées à mesure que vous lisez.</string>
     <string name="privacy_history">Historique de lecture · %1$s</string>
     <string name="privacy_history_note">L’endroit où vous vous êtes arrêté dans tout ce que vous avez ouvert.</string>
+    <string name="privacy_stats">Statistiques de lecture</string>
+    <string name="privacy_stats_note">Comptées uniquement sur cet appareil. Effacer l’historique de lecture les efface aussi.</string>
+    <string name="privacy_stats_time">Temps de lecture · %1$s</string>
+    <string name="privacy_stats_duration">%1$d h %2$d min</string>
+    <string name="privacy_stats_finished">Terminés cette année · %1$d</string>
+    <string name="privacy_stats_streak">Jours d’affilée · %1$d</string>
     <string name="privacy_clear">Effacer</string>
     <string name="privacy_clear_cache">Libérer de l’espace</string>
     <string name="privacy_clear_history">Effacer l’historique de lecture</string>
