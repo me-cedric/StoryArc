@@ -109,7 +109,7 @@ public struct AbsAudioFile: Decodable, Sendable, Equatable {
 }
 
 /// A chapter, in seconds from the start of the whole book.
-public struct AbsChapter: Decodable, Sendable, Equatable {
+public struct AbsChapter: Codable, Sendable, Equatable {
     public let id: Int
     public let start: Double
     public let end: Double

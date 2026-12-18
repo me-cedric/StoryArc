@@ -44,23 +44,34 @@ public enum AudiobookReader {
             .filter { FolderKind.audioExtensions.contains(($0 as NSString).pathExtension.lowercased()) }
             .sorted(by: PageOrdering.naturalCompare)
 
+        let layout = ServerLayout.read(from: url)
+
         // A download is kept in a folder of its own, so a downloaded M4B arrives here as a
         // folder of one file. Its chapter markers are still its chapters.
         if names.count == 1 {
             let file = url.appending(path: names[0])
+            // A server that listed chapters for the book is the authority on them.
+            if let marks = layout.chapters, !marks.isEmpty {
+                let parts = marks.map {
+                    AudiobookPart(url: file, title: $0.title, start: $0.start, duration: $0.end - $0.start)
+                }
+                return Audiobook(parts: parts, unreadablePartCount: 0)
+            }
             let chapters = await chapters(of: AVURLAsset(url: file), in: file)
             if !chapters.isEmpty { return Audiobook(parts: chapters, unreadablePartCount: 0) }
         }
 
         var parts: [AudiobookPart] = []
         var unreadable = 0
-        for name in names {
+        // A title for each file, when the server named them and the count agrees with the files.
+        let titles = layout.partTitles?.count == names.count ? layout.partTitles : nil
+        for (index, name) in names.enumerated() {
             let file = url.appending(path: name)
             guard let seconds = await seconds(of: AVURLAsset(url: file)) else {
                 unreadable += 1
                 continue
             }
-            parts.append(AudiobookPart(url: file, title: nil, start: 0, duration: seconds))
+            parts.append(AudiobookPart(url: file, title: titles?[index], start: 0, duration: seconds))
         }
         return Audiobook(parts: parts, unreadablePartCount: unreadable)
     }
@@ -101,5 +112,22 @@ public enum AudiobookReader {
         let seconds = duration.seconds
         guard seconds.isFinite, seconds > 0 else { return nil }
         return seconds
+    }
+}
+
+/// What a server-downloaded book's folder says about its own parts, from the note the app wrote
+/// beside the audio. Formats knows the file and two of its fields, and nothing of the server.
+private struct ServerLayout: Decodable {
+    struct Chapter: Decodable { let title: String; let start: Double; let end: Double }
+
+    static let fileName = "storyarc-audiobookshelf.json"
+
+    let chapters: [Chapter]?
+    let partTitles: [String]?
+
+    static func read(from folder: URL) -> ServerLayout {
+        (try? Data(contentsOf: folder.appending(path: fileName)))
+            .flatMap { try? JSONDecoder().decode(ServerLayout.self, from: $0) }
+            ?? ServerLayout(chapters: nil, partTitles: nil)
     }
 }
