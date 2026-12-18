@@ -116,6 +116,16 @@ These draw states that a later task owed a frame for. Each has a light and a dar
 | 26 | The two pinned sections of Home: a collection and a reading list | `EdgeStateCatalogueTests/testCatalogue26HomeWithPinnedShelves` | `EdgeStateCatalogueTests/26-*` (no largest image) |
 | 27 | The import result with one position both devices had moved on in: the title, both positions, and *Use the other position* | `SettingsCatalogueTests/testCatalogue27ImportResultWithAConflict` | `SettingsCatalogueTests/27-*` |
 
+### Catalogue entry with page streaming (2026-12-18)
+
+`opds-page-streaming` task 4.3. The actions of a catalogue entry that offers OPDS-PSE page
+streaming beside its download. Android only for now: the iOS snapshot needs a simulator and is an
+open task of the change.
+
+| No. | Screen | Android images |
+| --- | --- | --- |
+| 29 | Catalogue entry actions with *Read without downloading* | `:feature:library` `Catalogue29CatalogueStreamActionsTest`, `29-catalogue-stream-actions` |
+
 ### Foldable postures (2026-10-24)
 
 `foldables-and-iphone-duo` task 4.1. The posture is the state the entry draws: **flat** (open,

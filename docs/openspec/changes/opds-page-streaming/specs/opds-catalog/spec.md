@@ -39,4 +39,4 @@ template that holds the `{pageNumber}` placeholder. The template MAY hold `{maxW
 
 #### Scenario: Offline
 - **WHEN** the catalogue cannot be reached while the reader reads a streamed comic
-- **THEN** the reader says that the source is not reachable, in grey, and keeps the pages already shown
+- **THEN** the pages already shown stay readable and each page that cannot be fetched shows its placeholder
