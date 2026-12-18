@@ -34,12 +34,12 @@ them. This page is the record to resume from. The integration branch is
 | 2 | `look-up-and-translate` | Look up and translate a text selection, with system sheets | built, device checks open |
 | 2 | `reading-statistics` | Time read, books finished and streak, on the device only | built, device checks open |
 | 2 | `e-ink-reading-mode` | No animation, high contrast, for e-ink Android devices | built, device checks open |
-| 3 | `koreader-progress-sync` | Progress sync through a KOReader sync server | started |
-| 3 | `webdav-source` | WebDAV as a source kind | started |
-| 3 | `opds-page-streaming` | Read a comic from an OPDS-PSE catalogue with no full download | started |
-| 4 | `komga-server` | Komga as a first-class source | open |
-| 4 | `audiobookshelf-server` | Audiobookshelf as a source | open |
-| 4 | `epub-media-overlays` | Text highlighted in step with narration | open |
+| 3 | `koreader-progress-sync` | Progress sync through a KOReader sync server | built, device checks open |
+| 3 | `webdav-source` | WebDAV as a source kind | built, device checks open |
+| 3 | `opds-page-streaming` | Read a comic from an OPDS-PSE catalogue with no full download | built, device checks open |
+| 4 | `komga-server` | Komga as a first-class source | started |
+| 4 | `audiobookshelf-server` | Audiobookshelf as a source | started |
+| 4 | `epub-media-overlays` | Text highlighted in step with narration | started |
 | 5 | `story-so-far` | On-device recap after a long gap (iOS Foundation Models) | open |
 | 5 | `panel-by-panel-view` | On-device panel detection in the comic reader | open |
 | 5 | `watch-remote` | Apple Watch and Wear OS playback remote | open |
