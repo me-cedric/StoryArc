@@ -79,17 +79,18 @@ struct KosyncClientTests {
         #expect(hosts.withLock { $0 } == ["sync.example.test"])
     }
 
-    @Test func anAddressThatIsNotHttpOrHttpsOrSendsTheKeyInClearIsUnreachable() async {
+    @Test func anUnsafeAddressIsUnreachable() async throws {
         for text in ["file:///etc/hosts", "ftp://sync.example.test", "http://sync.example.test"] {
-            let address = URL(string: text)!
+            let address = try #require(URL(string: text))
             #expect(!KosyncAccount.accepts(address))
             let account = KosyncAccount(address: address, user: "ada", key: "key", deviceID: "d")
             await #expect(throws: KosyncError.unreachable) {
                 try await client(account) { _ in (200, "{}") }.push(document: "abc", progress: "1", percentage: 0.1)
             }
         }
-        for text in ["https://sync.example.test", "http://192.168.1.4:5002", "http://nas.local", "HTTP://localhost:5002"] {
-            #expect(KosyncAccount.accepts(URL(string: text)!))
+        let allowed = ["https://sync.example.test", "http://192.168.1.4:5002", "http://nas.local", "HTTP://localhost"]
+        for text in allowed {
+            #expect(try KosyncAccount.accepts(#require(URL(string: text))))
         }
     }
 
@@ -102,19 +103,19 @@ struct KosyncClientTests {
     // A pull that did not hear from the server must not let the reader's position 0 overwrite it.
 
     @Test func anAnsweredPullLetsTheBookPushWhetherTheServerHasARecordOrNot() async {
-        let a = URL(filePath: "/books/a.cbz")
-        let b = URL(filePath: "/books/b.cbz")
-        #expect(!KosyncSync.mayPush(a))
+        let first = URL(filePath: "/books/a.cbz")
+        let second = URL(filePath: "/books/b.cbz")
+        #expect(!KosyncSync.mayPush(first))
 
         let found = await KosyncSync.ask(
             client { _ in (200, #"{"document":"doc","progress":"6","percentage":0.5}"#) },
-            file: a, document: "doc", hadLocal: false)
+            file: first, document: "doc", hadLocal: false)
         #expect(found?.percentage == 0.5)
-        #expect(KosyncSync.mayPush(a))
+        #expect(KosyncSync.mayPush(first))
 
-        let none = await KosyncSync.ask(client { _ in (404, "{}") }, file: b, document: "doc", hadLocal: false)
+        let none = await KosyncSync.ask(client { _ in (404, "{}") }, file: second, document: "doc", hadLocal: false)
         #expect(none == nil)
-        #expect(KosyncSync.mayPush(b))
+        #expect(KosyncSync.mayPush(second))
     }
 
     @Test func aPullThatFailedDoesNotLetABookWithoutALocalRecordPush() async {
