@@ -160,9 +160,9 @@ public enum KosyncSync {
                 try? await Task.sleep(for: .seconds(seconds))
                 return nil
             }
-            let first = await group.next() ?? nil
+            let first = await group.next()
             group.cancelAll()
-            return first
+            return first.flatMap { $0 }
         }
     }
 }

@@ -28,7 +28,9 @@ struct KosyncClientTests {
         let record = try await found.progress(of: "abc")
         let none = try await found.progress(of: "unknown")
 
-        #expect(record == KosyncRemote(document: "abc", progress: "7", percentage: 0.5, device: "KOReader", deviceID: "x"))
+        let expected = KosyncRemote(
+            document: "abc", progress: "7", percentage: 0.5, device: "KOReader", deviceID: "x")
+        #expect(record == expected)
         #expect(none == nil)
     }
 
@@ -58,7 +60,8 @@ struct KosyncClientTests {
     }
 }
 
-private final class Stub: URLProtocol, @unchecked Sendable {
+// Not `final`: `URLProtocol` is overridden through `class` methods.
+private class Stub: URLProtocol, @unchecked Sendable {
     static let reply = Mutex<@Sendable (URLRequest) -> (Int, String)>({ _ in (200, "{}") })
 
     override class func canInit(with request: URLRequest) -> Bool { true }
@@ -67,7 +70,9 @@ private final class Stub: URLProtocol, @unchecked Sendable {
 
     override func startLoading() {
         let (status, body) = Self.reply.withLock { $0 }(request)
-        let response = HTTPURLResponse(url: request.url!, statusCode: status, httpVersion: nil, headerFields: nil)!
+        guard let url = request.url,
+              let response = HTTPURLResponse(url: url, statusCode: status, httpVersion: nil, headerFields: nil)
+        else { return }
         client?.urlProtocol(self, didReceive: response, cacheStoragePolicy: .notAllowed)
         client?.urlProtocol(self, didLoad: Data(body.utf8))
         client?.urlProtocolDidFinishLoading(self)

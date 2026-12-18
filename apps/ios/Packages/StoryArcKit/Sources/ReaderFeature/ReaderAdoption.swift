@@ -160,6 +160,7 @@ extension ReaderModel {
     /// Asks the KOReader sync server, when one is set up, before the recorded position is read.
     /// A book with no record yet is read against a start-of-book stand-in.
     func pullFromServer() async {
-        await KosyncSync.pull(publication.identity, file: url, into: progress, fallback: .page(index: 0, of: pages.count))
+        let stand = ReadingPosition.page(index: 0, of: pages.count)
+        await KosyncSync.pull(publication.identity, file: url, into: progress, fallback: stand)
     }
 }

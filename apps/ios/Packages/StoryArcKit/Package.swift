@@ -181,7 +181,10 @@ let package = Package(
         // `Persistence` is explicit rather than left to transitive visibility:
         // `SourceProgressNoteTests` names `ImportedCopies.sourceID`, which is the source the
         // detail screen has to *not* say "kept on this device only" about.
-        .testTarget(name: "SettingsFeatureTests", dependencies: ["SettingsFeature", "Persistence", "StoryArcCore", "Kosync"]),
+        .testTarget(
+            name: "SettingsFeatureTests",
+            dependencies: ["SettingsFeature", "Persistence", "StoryArcCore", "Kosync"]
+        ),
         // The adaptive layout decides what a sidebar holds, and there is no simulator in
         // this repository's loop. What can be asserted without one is asserted here.
         // `Catalogue` and `Kavita` are here because what the library does with an address
