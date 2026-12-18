@@ -1,8 +1,12 @@
 package app.storyarc.core.kosync
 
+import app.storyarc.core.model.KosyncAccount
 import app.storyarc.core.model.PublicationIdentity
 import app.storyarc.core.model.ReadingPosition
 import app.storyarc.core.model.ReadingProgress
+import com.sun.net.httpserver.HttpServer
+import java.net.InetSocketAddress
+import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
@@ -62,5 +66,45 @@ class KosyncSyncTest {
 
         assertNull(settled.save)
         assertNull(settled.push)
+    }
+
+    // A pull that did not hear from the server must not let the reader's position 0 overwrite it.
+
+    private fun ask(status: Int, body: String, path: String, hadLocal: Boolean): KosyncRemote? {
+        val server = HttpServer.create(InetSocketAddress("127.0.0.1", 0), 0)
+        server.createContext("/") { exchange ->
+            val bytes = body.toByteArray()
+            exchange.sendResponseHeaders(status, bytes.size.toLong())
+            exchange.responseBody.use { it.write(bytes) }
+        }
+        server.start()
+        try {
+            val client = KosyncClient(KosyncAccount("http://127.0.0.1:${server.address.port}", "ada", "key", "d"))
+            return runBlocking { KosyncSync.ask(client, path, "doc", hadLocal) }
+        } finally {
+            server.stop(0)
+        }
+    }
+
+    @Test
+    fun `an answered pull lets the book push, whether the server has a record or not`() {
+        assertEquals(false, KosyncSync.mayPush("/books/a.cbz"))
+        assertEquals(0.5, ask(200, """{"document":"doc","progress":"6","percentage":0.5}""", "/books/a.cbz", false)?.percentage)
+        assertEquals(true, KosyncSync.mayPush("/books/a.cbz"))
+
+        assertNull(ask(404, "{}", "/books/b.cbz", false))
+        assertEquals(true, KosyncSync.mayPush("/books/b.cbz"))
+    }
+
+    @Test
+    fun `a pull that failed does not let a book without a local record push`() {
+        assertNull(ask(500, "{}", "/books/c.cbz", false))
+        assertEquals(false, KosyncSync.mayPush("/books/c.cbz"))
+    }
+
+    @Test
+    fun `a pull that failed still lets a book push when a local record existed before`() {
+        assertNull(ask(500, "{}", "/books/d.cbz", true))
+        assertEquals(true, KosyncSync.mayPush("/books/d.cbz"))
     }
 }

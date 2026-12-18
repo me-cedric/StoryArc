@@ -60,6 +60,8 @@ object KosyncSync {
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private val documents = ConcurrentHashMap<String, String>()
+    // Paths whose server answered this session, or that had a local record when the book opened.
+    private val pushable = ConcurrentHashMap.newKeySet<String>()
     private val sending = Mutex()
     private val generation = AtomicLong()
     private const val PULL_MILLIS = 4_000L
@@ -101,22 +103,39 @@ object KosyncSync {
     ) {
         val account = accounts() ?: return
         val document = documentId(resolver, path) ?: return
-        val remote = try {
-            withTimeoutOrNull(PULL_MILLIS) { KosyncClient(account, pins).progress(document) }
-        } catch (error: KosyncError) {
-            note(error)
-            return
-        } ?: return
-        _status.value = KosyncStatus.REACHABLE
         val local = progress.progress(identity)
+        val remote = ask(KosyncClient(account, pins), path, document, hadLocal = local != null) ?: return
         val settled = settle(remote, local, fallback, identity, System.currentTimeMillis())
         settled.save?.let { progress.save(it) }
         settled.push?.let { push(resolver, path, it, fragment) }
     }
 
+    /**
+     * The server's record, or null when it has none, does not answer or is too slow. An answer
+     * of any kind, "no record" included, lets this session push the book. Without one the
+     * reader would save position 0 and the push would send it over the real position.
+     */
+    internal suspend fun ask(client: KosyncClient, path: String, document: String, hadLocal: Boolean): KosyncRemote? {
+        if (hadLocal) pushable.add(path)
+        var answered = false
+        val remote = try {
+            withTimeoutOrNull(PULL_MILLIS) { client.progress(document).also { answered = true } }
+        } catch (error: KosyncError) {
+            note(error)
+            return null
+        }
+        if (!answered) return null
+        pushable.add(path)
+        _status.value = KosyncStatus.REACHABLE
+        return remote
+    }
+
+    internal fun mayPush(path: String): Boolean = path in pushable
+
     /** Sends a saved position, without waiting. A later save replaces one still waiting. */
     fun push(resolver: ContentResolver, path: String, record: ReadingProgress, fragment: Int = 1) {
         val account = accounts() ?: return
+        if (!mayPush(path)) return
         val progress = KosyncProgress.progress(record.position, fragment) ?: return
         val mine = generation.incrementAndGet()
         scope.launch {
