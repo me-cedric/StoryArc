@@ -5,6 +5,7 @@ import kotlinx.serialization.json.boolean
 import kotlinx.serialization.json.booleanOrNull
 import kotlinx.serialization.json.int
 import kotlinx.serialization.json.contentOrNull
+import kotlinx.serialization.json.double
 import kotlinx.serialization.json.intOrNull
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
@@ -192,6 +193,25 @@ object FixtureCorpus {
                 volume = int("volume"),
                 year = int("year"),
                 why = str("why")!!,
+            )
+        }
+    }
+
+    /** One passage a media overlay fixture is expected to give. iOS reads the same key. */
+    data class ExpectedPassage(val text: String, val audio: String, val begin: Double, val end: Double)
+
+    fun overlayPassages(name: String): List<ExpectedPassage> {
+        val root = Json.parseToJsonElement(file("manifest.json").readText()).jsonObject
+        val entry = root.getValue("ebooks").jsonArray
+            .map { it.jsonObject }
+            .first { it.getValue("file").jsonPrimitive.content == "ebooks/$name" }
+        return entry.getValue("expectedOverlayPassages").jsonArray.map {
+            val o = it.jsonObject
+            ExpectedPassage(
+                o.getValue("text").jsonPrimitive.content,
+                o.getValue("audio").jsonPrimitive.content,
+                o.getValue("begin").jsonPrimitive.double,
+                o.getValue("end").jsonPrimitive.double,
             )
         }
     }
