@@ -84,6 +84,8 @@ enum OpdsAtom {
                 sawFeed = true
             case "entry":
                 entry = PartialEntry()
+            case "link" where entry != nil && attributes["rel"] == OpdsPageStream.relation:
+                pageStream(attributes)
             case "link":
                 link(attributes)
             case "indirectAcquisition":
@@ -183,14 +185,6 @@ enum OpdsAtom {
             let count = Self.attribute("count", in: attributes).flatMap(Int.init)
 
             if entry != nil {
-                if relation == OpdsPageStream.relation {
-                    // `pse:count`: `attribute` finds a prefixed name. A link that is not usable
-                    // leaves the entry as it was.
-                    entry?.pageStream = OpdsDocument.resolveTemplate(raw, relativeTo: baseURL).flatMap {
-                        OpdsPageStream(template: $0, count: Self.attribute("count", in: attributes).flatMap(Int.init) ?? 0)
-                    }
-                    return
-                }
                 // 11.1: the one link an OPDS 1.2 section entry carries, not an acquisition
                 // and not the entry's own permalink.
                 if type.contains("application/atom+xml"), !["self", "up", "start"].contains(relation) {
@@ -238,6 +232,15 @@ enum OpdsAtom {
                 else { return }
                 navigation.append(OpdsSection(title: title, href: href, count: count))
             }
+        }
+
+        /// `pse:count`: `attribute` finds a prefixed name. A link that is not usable leaves the
+        /// entry as it was.
+        private func pageStream(_ attributes: [String: String]) {
+            guard let raw = attributes["href"] else { return }
+            let count = Self.attribute("count", in: attributes).flatMap(Int.init) ?? 0
+            entry?.pageStream = OpdsDocument.resolveTemplate(raw, relativeTo: baseURL)
+                .flatMap { OpdsPageStream(template: $0, count: count) }
         }
 
         private func entryLink(href: URL, relation: String, type: String, length: Int64?) {

@@ -8,13 +8,17 @@ import Formats
 /// An OPDS-PSE stream as an address: the string the reader opens and re-opens a comic by.
 @Suite("The address of a page stream")
 struct PageStreamAddressTests {
-    private let stream = OpdsPageStream(
-        template: "https://h.example/pse/7/{pageNumber}?w={maxWidth}&k=a b&x=1", count: 9
-    )!
+    private var stream: OpdsPageStream {
+        get throws {
+            try #require(OpdsPageStream(
+                template: "https://h.example/pse/7/{pageNumber}?w={maxWidth}&k=a%20b&x=1", count: 9
+            ))
+        }
+    }
 
     @Test func anAddressRoundTrips() throws {
-        let address = try #require(PageStreamAddress.make(stream))
-        #expect(PageStreamAddress.stream(from: address) == stream)
+        let address = try #require(PageStreamAddress.make(try stream))
+        #expect(PageStreamAddress.stream(from: address) == (try stream))
     }
 
     @Test func anotherSchemeIsNotAStream() throws {
@@ -35,7 +39,7 @@ struct PageStreamAddressTests {
     @Test func theOpenedArchiveHasThePagesOfTheCount() async throws {
         let transport = SourceRangeTransport(pins: CertificatePins(), credentials: nil, sources: { [] })
         PageStreamAddress.register(transport: transport)
-        let archive = try await ComicArchiveOpener.open(fileAt: try #require(PageStreamAddress.make(stream)))
+        let archive = try await ComicArchiveOpener.open(fileAt: try #require(PageStreamAddress.make(try stream)))
         #expect(archive.pages.count == 9)
     }
 }
