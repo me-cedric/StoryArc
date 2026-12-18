@@ -37,6 +37,7 @@ struct SourceKindsAreNamedTests {
             importFile: {},
             addCatalogue: {},
             addKavita: {},
+            addKomga: {},
             addShare: {}
         )
 

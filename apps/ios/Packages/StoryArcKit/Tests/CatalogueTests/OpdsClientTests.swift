@@ -298,6 +298,14 @@ struct OpdsCredentialStorageTests {
         #expect(OpdsCredential(stored: credential.stored) == credential)
     }
 
+    @Test func aNamedHeaderSurvivesTheRoundTripAndGoesInItsOwnHeader() {
+        let credential = OpdsCredential.header(name: "X-API-Key", value: "k1")
+        #expect(OpdsCredential(stored: credential.stored) == credential)
+        #expect(credential.headerName == "X-API-Key" && credential.header == "k1")
+        #expect(OpdsCredential.bearer(token: "t").headerName == "Authorization")
+        #expect(OpdsCredential(stored: "header\nX-API-Key") == nil)
+    }
+
     @Test func aSchemeIsNotGuessed() {
         // Without the scheme, a reader who signed in with a token is sent back as Basic on
         // the next launch and the catalogue refuses them.

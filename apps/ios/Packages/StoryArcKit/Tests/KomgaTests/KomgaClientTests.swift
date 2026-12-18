@@ -35,6 +35,17 @@ struct KomgaAddressTests {
         #expect(basic.credentialHeader.value == "Basic YW5uOnB3")
     }
 
+    @Test("The stored secret round-trips for a key and for a password")
+    func stored() throws {
+        let base = try #require(URL(string: "https://k.example"))
+        for address in [
+            KomgaAddress(base: base, secret: "key"), KomgaAddress(base: base, secret: "p:w d", username: "ann"),
+        ] {
+            #expect(KomgaAddress.from(base: base, stored: address.stored) == address)
+        }
+        #expect(KomgaAddress.from(base: base, stored: "") == nil)
+    }
+
     @Test("Clear text to a public host is refused and the local network is not")
     func clearText() throws {
         func refused(_ base: String) throws -> Bool {

@@ -167,6 +167,7 @@ extension LibraryView {
                 importFile: { picking = .file },
                 addCatalogue: { addingSource = .catalogue },
                 addKavita: { addingSource = .kavita },
+                addKomga: { addingSource = .komga },
                 addShare: { addingSource = .share }
             )
         }

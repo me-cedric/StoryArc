@@ -20,6 +20,7 @@ struct AddSourceMenu: View {
     let importFile: () -> Void
     let addCatalogue: () -> Void
     let addKavita: () -> Void
+    let addKomga: () -> Void
     let addShare: () -> Void
 
     var body: some View {
@@ -28,6 +29,7 @@ struct AddSourceMenu: View {
             ImportPublicationButton(action: importFile)
             item(.opdsCatalog, addCatalogue)
             item(.kavitaServer, addKavita)
+            item(.komgaServer, addKomga)
             item(.networkShare, addShare)
         } label: {
             Label {

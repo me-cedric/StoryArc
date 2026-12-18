@@ -31,6 +31,26 @@ public struct KomgaAddress: Sendable, Equatable, CustomStringConvertible, Custom
         WebDavAddress.parse(base.absoluteString, username: "user")?.refusesClearTextCredentials ?? true
     }
 
+    /// The credential as a catalogue credential, which is what the download queue reads back
+    /// from the secure store: a named header for an API key, Basic for a password. So a
+    /// transfer that resumes after a restart still carries the credential. Android writes the
+    /// same string.
+    public var credential: OpdsCredential {
+        username.map { .basic(user: $0, password: secret) } ?? .header(name: "X-API-Key", value: secret)
+    }
+
+    /// What the secure store holds for this address.
+    public var stored: String { credential.stored }
+
+    /// The address a source's base and its stored secret make. Nil for anything else.
+    public static func from(base: URL, stored: String) -> KomgaAddress? {
+        switch OpdsCredential(stored: stored) {
+        case let .basic(user, password)?: KomgaAddress(base: base, secret: password, username: user)
+        case let .header(name, value)? where name == "X-API-Key": KomgaAddress(base: base, secret: value)
+        default: nil
+        }
+    }
+
     /// One of Komga's routes, relative to the base. The query values are encoded.
     public func endpoint(_ path: String, query: [(String, String)] = []) -> URL? {
         var text = base.absoluteString + "/api/" + path

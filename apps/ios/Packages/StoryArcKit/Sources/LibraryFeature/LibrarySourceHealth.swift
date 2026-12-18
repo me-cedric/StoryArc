@@ -45,6 +45,7 @@ extension LibraryModel {
         for source in registry.sources
         where source.kind == .opdsCatalog
             || source.kind == .kavitaServer
+            || source.kind == .komgaServer
             || source.kind == .networkShare {
             let state = await reach(source, credentials: credentials, pins: pins)
             registry = registry.marking(source.id, as: state)
@@ -185,6 +186,10 @@ extension LibraryModel {
             } catch {
                 return .unreachable(since: Date())
             }
+        }
+
+        if let page = KomgaSourcePage(source: source, credentials: credentials) {
+            return await page.reach(pins: pins)
         }
 
         if let page = CataloguePage(source: source, credentials: credentials) {

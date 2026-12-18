@@ -15,7 +15,7 @@ extension SourceKind {
         case .localFolder: "folder"
         case .networkShare: "externaldrive.connected.to.line.below"
         case .opdsCatalog: "dot.radiowaves.up.forward"
-        case .kavitaServer: "server.rack"
+        case .kavitaServer, .komgaServer: "server.rack"
         }
     }
 
@@ -25,6 +25,7 @@ extension SourceKind {
         case .networkShare: "source.kind.networkShare.title"
         case .opdsCatalog: "source.kind.opdsCatalog.title"
         case .kavitaServer: "source.kind.kavitaServer.title"
+        case .komgaServer: "source.kind.komgaServer.title"
         }
     }
 
@@ -34,6 +35,7 @@ extension SourceKind {
         case .networkShare: "source.kind.networkShare.explanation"
         case .opdsCatalog: "source.kind.opdsCatalog.explanation"
         case .kavitaServer: "source.kind.kavitaServer.explanation"
+        case .komgaServer: "source.kind.komgaServer.explanation"
         }
     }
 }

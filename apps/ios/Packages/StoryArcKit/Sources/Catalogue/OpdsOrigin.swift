@@ -79,6 +79,7 @@ enum OpdsRedirect {
         guard origin.admits(url) else {
             var anonymous = request
             anonymous.setValue(nil, forHTTPHeaderField: "Authorization")
+            anonymous.setValue(nil, forHTTPHeaderField: "X-API-Key")
             return anonymous
         }
         return request

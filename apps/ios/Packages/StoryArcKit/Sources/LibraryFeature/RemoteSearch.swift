@@ -23,7 +23,7 @@ enum RemoteSearch {
     static func answers(_ source: Source) -> Bool {
         switch source.kind {
         case .kavitaServer, .opdsCatalog: true
-        case .localFolder, .networkShare: false
+        case .localFolder, .networkShare, .komgaServer: false
         }
     }
 

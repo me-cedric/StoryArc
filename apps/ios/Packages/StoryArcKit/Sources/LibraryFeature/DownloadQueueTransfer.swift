@@ -150,7 +150,7 @@ extension DownloadQueue {
         var request = URLRequest(url: download.remote)
         if let credential = given[download.id] ?? credential(download.id),
            home?.admits(download.remote) == true {
-            request.setValue(credential.header, forHTTPHeaderField: "Authorization")
+            request.setValue(credential.header, forHTTPHeaderField: credential.headerName)
         }
         return request
     }

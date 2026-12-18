@@ -102,6 +102,8 @@ targets:
       # "Undefined symbols" for `Formats` until a clean build.
       - package: StoryArcKit
         product: Formats
+      - package: StoryArcKit
+        product: Komga
       - package: StoryArcEpub
         product: EpubReaderFeature
       # Embedded in the app, which is the only way WidgetKit finds a widget.

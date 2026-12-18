@@ -92,7 +92,7 @@ let package = Package(
             name: "LibraryFeature",
             dependencies: [
                 "DesignSystem", "StoryArcCore", "Formats", "Playback",
-                "Persistence", "Catalogue", "Kavita", "Smb",
+                "Persistence", "Catalogue", "Kavita", "Komga", "Smb",
             ],
             resources: [.process("Resources")]
         ),
@@ -150,7 +150,7 @@ let package = Package(
         // Depends on `Kavita` for one reason: `KavitaOrigin` lives here, and turning a
         // reflowable position into the page number Kavita's `progress` route wants is
         // `KavitaExchange.pageNumber`'s job, not a second copy of its arithmetic.
-        .target(name: "Persistence", dependencies: ["StoryArcCore", "Kavita"]),
+        .target(name: "Persistence", dependencies: ["StoryArcCore", "Kavita", "Komga"]),
         .target(
             name: "SettingsFeature",
             dependencies: [
@@ -180,7 +180,7 @@ let package = Package(
         .testTarget(name: "PersistenceTests", dependencies: ["Persistence"]),
         .testTarget(name: "CatalogueTests", dependencies: ["Catalogue"]),
         .testTarget(name: "KavitaTests", dependencies: ["Kavita", "Catalogue"]),
-        .testTarget(name: "KomgaTests", dependencies: ["Komga", "Catalogue"]),
+        .testTarget(name: "KomgaTests", dependencies: ["Komga", "Catalogue", "StoryArcCore"]),
         .testTarget(name: "KosyncTests", dependencies: ["Kosync", "StoryArcCore", "Persistence", "Catalogue"]),
         .testTarget(
             name: "AudiobookshelfTests",
@@ -210,7 +210,7 @@ let package = Package(
             name: "LibraryFeatureTests",
             dependencies: [
                 "LibraryFeature", "Catalogue", "Formats", "Kavita", "Persistence",
-                "Playback", "StoryArcCore", "Smb",
+                "Playback", "StoryArcCore", "Smb", "Komga",
             ]
         ),
     ]

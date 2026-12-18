@@ -44,6 +44,7 @@ struct SourcesSettings: View {
     var onImportSource: () -> Void = {}
     var onAddCatalogue: () -> Void = {}
     var onAddKavita: () -> Void = {}
+    var onAddKomga: () -> Void = {}
     var onAddShare: () -> Void = {}
 
     /// What is on disk, so a source's own screen can say what its downloads weigh and
@@ -93,6 +94,7 @@ struct SourcesSettings: View {
                     onImport: onImportSource,
                     onAddCatalogue: onAddCatalogue,
                     onAddKavita: onAddKavita,
+                    onAddKomga: onAddKomga,
                     onAddShare: onAddShare
                 )
             }
@@ -229,7 +231,7 @@ struct SourcesSettings: View {
         case .localFolder: "folder"
         case .networkShare: "externaldrive.connected.to.line.below"
         case .opdsCatalog: "dot.radiowaves.up.forward"
-        case .kavitaServer: "server.rack"
+        case .kavitaServer, .komgaServer: "server.rack"
         }
     }
 
@@ -339,6 +341,7 @@ struct AddSourceButton: View {
     let onImport: () -> Void
     let onAddCatalogue: () -> Void
     let onAddKavita: () -> Void
+    let onAddKomga: () -> Void
     let onAddShare: () -> Void
 
     var body: some View {
@@ -350,6 +353,7 @@ struct AddSourceButton: View {
             }
             item(.opdsCatalog, onAddCatalogue)
             item(.kavitaServer, onAddKavita)
+            item(.komgaServer, onAddKomga)
             item(.networkShare, onAddShare)
         } label: {
             Text("sources.add", bundle: .module)
@@ -377,7 +381,7 @@ private extension SourceKind {
         case .localFolder: "folder"
         case .networkShare: "externaldrive.connected.to.line.below"
         case .opdsCatalog: "dot.radiowaves.up.forward"
-        case .kavitaServer: "server.rack"
+        case .kavitaServer, .komgaServer: "server.rack"
         }
     }
 
@@ -387,6 +391,7 @@ private extension SourceKind {
         case .networkShare: "sources.add.share"
         case .opdsCatalog: "sources.add.catalogue"
         case .kavitaServer: "sources.add.kavita"
+        case .komgaServer: "sources.add.komga"
         }
     }
 }

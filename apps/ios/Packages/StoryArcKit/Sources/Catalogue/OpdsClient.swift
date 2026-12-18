@@ -7,6 +7,8 @@ public import Foundation
 public enum OpdsCredential: Sendable, Equatable {
     case basic(user: String, password: String)
     case bearer(token: String)
+    /// Any one header, for a server that does not read `Authorization`: Komga's `X-API-Key`.
+    case header(name: String, value: String)
 
     /// The credential written as one string, for the secure store.
     ///
@@ -17,6 +19,7 @@ public enum OpdsCredential: Sendable, Equatable {
         switch self {
         case let .basic(user, password): "basic\n\(user)\n\(password)"
         case let .bearer(token): "bearer\n\(token)"
+        case let .header(name, value): "header\n\(name)\n\(value)"
         }
     }
 
@@ -35,6 +38,10 @@ public enum OpdsCredential: Sendable, Equatable {
             self = .basic(user: String(pair[0]), password: String(pair[1]))
         case "bearer":
             self = .bearer(token: String(head[1]))
+        case "header":
+            let pair = head[1].split(separator: "\n", maxSplits: 1, omittingEmptySubsequences: false)
+            guard pair.count == 2, !pair[0].isEmpty, !pair[1].isEmpty else { return nil }
+            self = .header(name: String(pair[0]), value: String(pair[1]))
         case "query":
             // Secret query items first, then the sign-in, if any. See ``stored(_:query:)``.
             guard let newline = head[1].firstIndex(of: "\n"),
@@ -77,7 +84,14 @@ public enum OpdsCredential: Sendable, Equatable {
             return "Basic \(pair)"
         case let .bearer(token):
             return "Bearer \(token)"
+        case let .header(_, value):
+            return value
         }
+    }
+
+    /// The header ``header`` goes in.
+    public var headerName: String {
+        if case let .header(name, _) = self { name } else { "Authorization" }
     }
 }
 

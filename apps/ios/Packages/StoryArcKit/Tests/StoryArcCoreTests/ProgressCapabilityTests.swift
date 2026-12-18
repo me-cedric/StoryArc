@@ -18,6 +18,7 @@ struct ProgressCapabilityTests {
         // position. `KavitaClient.report(_:)` posts one to `Reader/progress` and
         // `continuePoint(ofSeries:)` reads one back; no other source kind has either half.
         #expect(SourceKind.kavitaServer.syncsReadingProgress)
+        #expect(SourceKind.komgaServer.syncsReadingProgress)
     }
 
     @Test("A folder, a share and an OPDS catalogue keep nothing")
@@ -37,6 +38,6 @@ struct ProgressCapabilityTests {
         // quiet `false` — a guarantee no test can fail on, which is why it is claimed here
         // and not in the name above. This pins the answer for the four kinds that exist,
         // and it is the assertion that breaks if a case is moved to the wrong arm.
-        #expect(SourceKind.allCases.filter(\.syncsReadingProgress) == [.kavitaServer])
+        #expect(SourceKind.allCases.filter(\.syncsReadingProgress) == [.kavitaServer, .komgaServer])
     }
 }

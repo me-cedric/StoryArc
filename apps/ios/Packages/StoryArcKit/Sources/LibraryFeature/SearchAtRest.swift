@@ -43,6 +43,7 @@ struct SearchAtRest: View {
     let importFile: () -> Void
     let addCatalogue: () -> Void
     let addKavita: () -> Void
+    let addKomga: () -> Void
     let addShare: () -> Void
 
     private var offer: SearchSuggestions {
@@ -63,6 +64,7 @@ struct SearchAtRest: View {
                 importFile: importFile,
                 addCatalogue: addCatalogue,
                 addKavita: addKavita,
+                addKomga: addKomga,
                 addShare: addShare
             )
         } else {
@@ -186,6 +188,7 @@ struct SearchNothingToSuggest: View {
     let importFile: () -> Void
     let addCatalogue: () -> Void
     let addKavita: () -> Void
+    let addKomga: () -> Void
     let addShare: () -> Void
 
     var body: some View {
@@ -203,6 +206,7 @@ struct SearchNothingToSuggest: View {
                 importFile: importFile,
                 addCatalogue: addCatalogue,
                 addKavita: addKavita,
+                addKomga: addKomga,
                 addShare: addShare
             )
         }

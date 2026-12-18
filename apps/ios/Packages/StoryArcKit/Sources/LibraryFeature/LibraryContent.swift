@@ -321,6 +321,7 @@ extension LibraryView {
                     addFolder: { picking = .folder },
                     addCatalogue: { addingSource = .catalogue },
                     addKavita: { addingSource = .kavita },
+                    addKomga: { addingSource = .komga },
                     addShare: { addingSource = .share }
                 )
             } else {

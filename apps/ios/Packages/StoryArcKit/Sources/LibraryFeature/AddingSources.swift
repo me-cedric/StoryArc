@@ -1,6 +1,7 @@
 public import SwiftUI
 
 public import Catalogue
+internal import Komga
 internal import Persistence
 internal import StoryArcCore
 
@@ -16,6 +17,8 @@ public enum AddedSource: String, Identifiable, CaseIterable, Sendable {
     case catalogue
     /// A Kavita server.
     case kavita
+    /// A Komga server.
+    case komga
     /// An SMB share.
     case share
     /// A WebDAV folder, the other transport of a network share.
@@ -43,6 +46,7 @@ private struct AddingSources: ViewModifier {
     /// mid-sign-in and reopens it finds what they typed still there.
     @State private var smb = SmbConnection(credentials: CredentialStore())
     @State private var kavita: KavitaConnection
+    @State private var komga: KomgaConnection
     @State private var catalogue: CatalogueConnection
     @State private var webdav: WebDavConnection
 
@@ -51,6 +55,13 @@ private struct AddingSources: ViewModifier {
         _sheet = sheet
         _kavita = State(
             initialValue: KavitaConnection(
+                credentials: CredentialStore(),
+                pins: pins,
+                pinStore: CertificatePinStore()
+            )
+        )
+        _komga = State(
+            initialValue: KomgaConnection(
                 credentials: CredentialStore(),
                 pins: pins,
                 pinStore: CertificatePinStore()
@@ -84,6 +95,7 @@ private struct AddingSources: ViewModifier {
             // next pull or launch.
             case .catalogue: CatalogueSheet(connection: catalogue) { added($0) }
             case .kavita: KavitaSheet(connection: kavita) { added($0) }
+            case .komga: KomgaSheet(connection: komga) { added($0) }
             case .share: SmbSheet(connection: smb, onWebDav: { sheet = .webdav }, onAdd: { added($0) })
             case .webdav: WebDavSheet(connection: webdav) { added($0) }
             }
