@@ -24,6 +24,7 @@ android {
 dependencies {
     api(project(":core:model"))
     api(project(":core:catalogue"))
+    implementation(project(":core:persistence"))
     implementation(libs.kotlinx.coroutines.core)
     api(libs.kotlinx.serialization.json)
 

@@ -4,6 +4,7 @@ import android.app.Application
 import android.os.Build
 import app.storyarc.core.designsystem.theme.observeReduceMotion
 import app.storyarc.core.designsystem.theme.systemReduceMotion
+import app.storyarc.core.kosync.KosyncSync
 import app.storyarc.core.model.Annotation
 import app.storyarc.core.model.Bookmark
 import app.storyarc.core.model.CoverColours
@@ -419,6 +420,8 @@ class EpubReaderViewModel(
 
     /** The stored position, turned back into a Readium `Locator`; JSON survives a type-size change, a page number does not. */
     suspend fun initialLocator(): Locator? {
+        // The KOReader sync server first, when one is set up: the record read below is then the merged one.
+        progress?.let { KosyncSync.pull(it, application.contentResolver, location, identity, ReadingPosition.Reflowable(0.0, "")) }
         val record = progress?.progress(identity) ?: return null
         if (record.isFinished) return null // reopens at the start, like the other readers
         val position = record.position as? ReadingPosition.Reflowable ?: return null
@@ -753,23 +756,24 @@ class EpubReaderViewModel(
     private suspend fun record(locator: Locator, total: Double, atEnd: Boolean = false) {
         val store = progress ?: return
         val answer = pageScript?.let { run -> runCatching { run(FirstVisibleElement.script) }.getOrNull() }
-        store.save(
-            ReadingProgress(
-                identity = identity,
-                position = ReadingPosition.Reflowable(
-                    progression = total,
-                    locator = locator.toJSON().toString(),
-                    firstVisibleElement = FirstVisibleElement.parse(
-                        answer,
-                        locator.href.toString(),
-                        identity.contentDigest,
-                    ),
+        val record = ReadingProgress(
+            identity = identity,
+            position = ReadingPosition.Reflowable(
+                progression = total,
+                locator = locator.toJSON().toString(),
+                firstVisibleElement = FirstVisibleElement.parse(
+                    answer,
+                    locator.href.toString(),
+                    identity.contentDigest,
                 ),
-                // The end of a reflowable book is the last of its content, not a page number.
-                isFinished = atEnd || total >= 0.999,
-                updatedAtEpochMillis = System.currentTimeMillis(),
             ),
+            // The end of a reflowable book is the last of its content, not a page number.
+            isFinished = atEnd || total >= 0.999,
+            updatedAtEpochMillis = System.currentTimeMillis(),
         )
+        store.save(record)
+        // The chapter is the document fragment KOReader names, counted from one.
+        KosyncSync.push(application.contentResolver, location, record, readingOrder.indexOf(locator.href.toString()) + 1)
     }
 
     private companion object {

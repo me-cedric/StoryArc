@@ -10,7 +10,9 @@ import app.storyarc.core.format.HttpSource
 import app.storyarc.core.format.PublicationAccess
 import app.storyarc.core.kavita.KavitaClient
 import app.storyarc.core.model.Source
+import app.storyarc.core.kosync.KosyncSync
 import app.storyarc.core.persistence.CertificatePinStore
+import app.storyarc.core.persistence.KosyncAccountStore
 import app.storyarc.core.persistence.CleanupChoices
 import app.storyarc.core.persistence.CredentialStore
 import app.storyarc.core.persistence.DownloadStore
@@ -69,6 +71,20 @@ internal class AppDependencies private constructor(private val context: Context)
      * to still be accepted when its covers load.
      */
     val pins: CertificatePins = CertificatePins(pinStore.pins()).also { KavitaClient.defaultPins = it }
+
+    /**
+     * The KOReader sync account. Handed to `KosyncSync`, which the readers and the Settings rows
+     * reach without a parameter, the way `KavitaClient.defaultPins` is. Null where the keystore
+     * refuses to open: no key can be kept, so no server is offered.
+     */
+    val kosyncAccounts: KosyncAccountStore? = credentials
+        ?.let { KosyncAccountStore(context.getSharedPreferences("app.storyarc.kosync", Context.MODE_PRIVATE), it) }
+        ?.also { accounts ->
+            KosyncSync.accountStore = accounts
+            KosyncSync.accounts = { accounts.load() }
+            KosyncSync.pins = pins
+            KosyncSync.pinStore = pinStore
+        }
 
     val downloads: DownloadStore = DownloadStore.open(context)
     /** D7's "Keep" action on the end screen. */

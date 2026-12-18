@@ -20,6 +20,7 @@ import app.storyarc.core.format.PageDecoder
 import app.storyarc.core.format.PageEntry
 import app.storyarc.core.format.PdfDocumentReader
 import app.storyarc.core.format.PublicationAccess
+import app.storyarc.core.kosync.KosyncSync
 import app.storyarc.core.model.CoverAccent
 import app.storyarc.core.model.CoverColours
 import app.storyarc.core.model.Publication
@@ -73,7 +74,7 @@ private const val TAG = "StoryArcReader"
  */
 class ReaderViewModel(
     val publication: Publication,
-    private val resolver: ContentResolver,
+    internal val resolver: ContentResolver,
     /**
      * Where the publication lives, as its identity records it: a filesystem path,
      * or a document `Uri` from a folder the user picked.
@@ -557,6 +558,7 @@ class ReaderViewModel(
             val pages = (0 until reader.pageCount).map { PageEntry("${'$'}{it + 1}", 0L) }
             // Finished reopens at page one, as an archive does. Read before the pages are
             // published: the pager seeds from `initialIndex` once it has a count (task 28.2).
+            progress?.let { KosyncSync.pull(it, resolver, path, publication.identity, ReadingPosition.Page(0, pages.size)) }
             val record = progress?.progress(publication.identity)
             val recorded = record?.position?.takeUnless { record.isFinished }
             if (recorded is ReadingPosition.Page && recorded.index in pages.indices) {
@@ -688,20 +690,18 @@ class ReaderViewModel(
      * The last page marks the publication finished. Finished is sticky, so turning
      * back afterwards does not unmark it.
      */
-    // Internal, not private: called from `ReaderDecoding.kt`'s `warm`, which is at this
-    // file's line cap.
+    // Internal, not private: `ReaderDecoding.kt`'s `warm` calls it; this file is at its line cap.
     internal suspend fun record(index: Int) {
         val store = progress ?: return
-        val total = _pages.value.size
-        if (total == 0) return
-        store.save(
-            ReadingProgress(
-                identity = publication.identity,
-                position = ReadingPosition.Page(index, total),
-                isFinished = index == total - 1,
-                updatedAtEpochMillis = System.currentTimeMillis(),
-            ),
+        val total = _pages.value.size.takeIf { it > 0 } ?: return
+        val record = ReadingProgress(
+            identity = publication.identity,
+            position = ReadingPosition.Page(index, total),
+            isFinished = index == total - 1,
+            updatedAtEpochMillis = System.currentTimeMillis(),
         )
+        store.save(record)
+        KosyncSync.push(resolver, path, record)
     }
 
     /**

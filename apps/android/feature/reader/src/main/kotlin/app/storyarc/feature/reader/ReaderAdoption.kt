@@ -5,6 +5,7 @@ import android.util.Log
 import app.storyarc.core.format.AdoptingArchive
 import app.storyarc.core.format.ComicArchiveReading
 import app.storyarc.core.format.PublicationAccess
+import app.storyarc.core.kosync.KosyncSync
 import app.storyarc.core.model.ReadingPosition
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -81,6 +82,7 @@ internal suspend fun ReaderViewModel.applyOpenedArchive(opened: ComicArchiveRead
     }
     // A recorded position wins over the cover, unless it is finished -- `reading-progress`
     // reopens a finished publication "at the beginning while retaining the finished record".
+    progress?.let { KosyncSync.pull(it, resolver, path, publication.identity, ReadingPosition.Page(0, opened.pages.size)) }
     val record = progress?.progress(publication.identity)
     val recorded = record?.position?.takeUnless { record.isFinished }
     if (recorded is ReadingPosition.Page && recorded.index in opened.pages.indices) {

@@ -54,6 +54,7 @@ dependencies {
     implementation(project(":core:model"))
     implementation(project(":core:persistence"))
     implementation(project(":core:format"))
+    implementation(project(":core:kosync"))
     implementation(project(":core:smb"))
     // D18: opening a comic or a PDF has to silence a voice already speaking, through the one
     // authority both engines answer to. `:feature:epubreader` already depends on this module
