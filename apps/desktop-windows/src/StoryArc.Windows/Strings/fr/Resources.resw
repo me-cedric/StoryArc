@@ -4134,6 +4134,14 @@
     <value>StoryArc lit ce partage en SMB. Aucune connexion n’a été établie depuis le lancement de StoryArc.</value>
     <comment>sources.detail.transport.unknown</comment>
   </data>
+  <data name="sources_detail_transport_webdav_encrypted" xml:space="preserve">
+    <value>StoryArc lit ce dossier par WebDAV. La connexion est chiffrée.</value>
+    <comment>sources.detail.transport.webdav.encrypted</comment>
+  </data>
+  <data name="sources_detail_transport_webdav_plain" xml:space="preserve">
+    <value>StoryArc lit ce dossier par WebDAV. La connexion n’est pas chiffrée.</value>
+    <comment>sources.detail.transport.webdav.plain</comment>
+  </data>
   <data name="sources_needsSignIn" xml:space="preserve">
     <value>Connexion requise</value>
     <comment>sources.needsSignIn</comment>

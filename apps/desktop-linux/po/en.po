@@ -3276,6 +3276,12 @@ msgstr "StoryArc reads this share over %s. The connection is not encrypted."
 msgid "sources.detail.transport.unknown"
 msgstr "StoryArc reads this share over SMB. No connection has been made since StoryArc started."
 
+msgid "sources.detail.transport.webdav.encrypted"
+msgstr "StoryArc reads this folder over WebDAV. The connection is encrypted."
+
+msgid "sources.detail.transport.webdav.plain"
+msgstr "StoryArc reads this folder over WebDAV. The connection is not encrypted."
+
 msgid "sources.needsSignIn"
 msgstr "Needs a sign-in"
 

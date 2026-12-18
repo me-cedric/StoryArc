@@ -3276,6 +3276,12 @@ msgstr "StoryArc lit ce partage en %s. La connexion n’est pas chiffrée."
 msgid "sources.detail.transport.unknown"
 msgstr "StoryArc lit ce partage en SMB. Aucune connexion n’a été établie depuis le lancement de StoryArc."
 
+msgid "sources.detail.transport.webdav.encrypted"
+msgstr "StoryArc lit ce dossier par WebDAV. La connexion est chiffrée."
+
+msgid "sources.detail.transport.webdav.plain"
+msgstr "StoryArc lit ce dossier par WebDAV. La connexion n’est pas chiffrée."
+
 msgid "sources.needsSignIn"
 msgstr "Connexion requise"
 

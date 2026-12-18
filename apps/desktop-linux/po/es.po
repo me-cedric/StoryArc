@@ -3276,6 +3276,12 @@ msgstr "StoryArc lee este recurso compartido por %s. La conexión no está cifra
 msgid "sources.detail.transport.unknown"
 msgstr "StoryArc lee este recurso compartido por SMB. No se ha establecido ninguna conexión desde que se abrió StoryArc."
 
+msgid "sources.detail.transport.webdav.encrypted"
+msgstr "StoryArc lee esta carpeta por WebDAV. La conexión está cifrada."
+
+msgid "sources.detail.transport.webdav.plain"
+msgstr "StoryArc lee esta carpeta por WebDAV. La conexión no está cifrada."
+
 msgid "sources.needsSignIn"
 msgstr "Requiere acceso"
 

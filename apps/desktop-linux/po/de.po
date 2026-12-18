@@ -3276,6 +3276,12 @@ msgstr "StoryArc liest diese Freigabe über %s. Die Verbindung ist nicht verschl
 msgid "sources.detail.transport.unknown"
 msgstr "StoryArc liest diese Freigabe über SMB. Seit dem Start von StoryArc wurde keine Verbindung hergestellt."
 
+msgid "sources.detail.transport.webdav.encrypted"
+msgstr "StoryArc liest diesen Ordner über WebDAV. Die Verbindung ist verschlüsselt."
+
+msgid "sources.detail.transport.webdav.plain"
+msgstr "StoryArc liest diesen Ordner über WebDAV. Die Verbindung ist nicht verschlüsselt."
+
 msgid "sources.needsSignIn"
 msgstr "Anmeldung nötig"
 

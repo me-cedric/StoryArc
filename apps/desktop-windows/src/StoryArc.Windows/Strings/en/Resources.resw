@@ -4134,6 +4134,14 @@
     <value>StoryArc reads this share over SMB. No connection has been made since StoryArc started.</value>
     <comment>sources.detail.transport.unknown</comment>
   </data>
+  <data name="sources_detail_transport_webdav_encrypted" xml:space="preserve">
+    <value>StoryArc reads this folder over WebDAV. The connection is encrypted.</value>
+    <comment>sources.detail.transport.webdav.encrypted</comment>
+  </data>
+  <data name="sources_detail_transport_webdav_plain" xml:space="preserve">
+    <value>StoryArc reads this folder over WebDAV. The connection is not encrypted.</value>
+    <comment>sources.detail.transport.webdav.plain</comment>
+  </data>
   <data name="sources_needsSignIn" xml:space="preserve">
     <value>Needs a sign-in</value>
     <comment>sources.needsSignIn</comment>
