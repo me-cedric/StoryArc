@@ -128,6 +128,7 @@ dependencies {
     coreLibraryDesugaring(libs.desugar.jdk.libs)
     implementation(project(":core:persistence"))
     implementation(project(":core:catalogue"))
+    implementation(project(":core:audiobookshelf"))
     implementation(project(":core:kavita"))
     implementation(project(":core:komga"))
     implementation(project(":core:kosync"))

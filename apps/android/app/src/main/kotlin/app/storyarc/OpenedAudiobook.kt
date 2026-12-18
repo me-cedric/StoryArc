@@ -4,11 +4,13 @@ import android.content.ContentResolver
 import android.net.Uri
 import android.provider.DocumentsContract
 import androidx.core.net.toUri
+import app.storyarc.core.audiobookshelf.AbsOrigin
 import app.storyarc.core.format.AudiobookFolder
 import app.storyarc.core.format.SafTree
 import app.storyarc.core.model.Publication
 import app.storyarc.core.model.PublicationFormat
 import app.storyarc.core.playback.Audiobook
+import app.storyarc.core.playback.ChapterMark
 import java.io.File
 
 /**
@@ -52,12 +54,21 @@ internal object OpenedAudiobook {
         }
         if (sources.isEmpty()) return null
 
+        // A book downloaded from Audiobookshelf carries the server's chapters beside its files.
+        val server = if (publication.format == PublicationFormat.AUDIO_FOLDER) AbsOrigin.read(File(path)) else null
+        val named = server?.partTitles?.takeIf { it.size == sources.size }
+            ?.let { titles -> sources.mapIndexed { index, part -> part.copy(title = titles[index]) } }
+            ?: sources
+
         return Audiobook(
             id = publication.id,
             title = publication.displayTitle,
             author = publication.authors.firstOrNull(),
-            sources = sources,
+            sources = named,
             skippedPartCount = publication.skippedPageCount,
+            chapters = server?.takeIf { sources.size == 1 }?.chapters.orEmpty().map {
+                ChapterMark(it.title, Math.round(it.start * 1000), Math.round(it.end * 1000))
+            },
         )
     }
 

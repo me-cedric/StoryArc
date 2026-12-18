@@ -475,7 +475,7 @@ class AudiobookSource(
     private fun adoptChapters(tracks: Tracks) {
         if (book.layout != PartLayout.MARKS) return
 
-        val marks = ChapterMarks.of(tracks)
+        val marks = book.chapters.ifEmpty { ChapterMarks.of(tracks) }
         val duration = player.duration.takeIf { it != C.TIME_UNSET }
         parts = AudiobookChapters.parts(marks, duration, book.title, chapterWord)
         offsets = AudiobookChapters.offsets(marks)

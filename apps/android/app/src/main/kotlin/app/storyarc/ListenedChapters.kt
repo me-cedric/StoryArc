@@ -2,6 +2,7 @@ package app.storyarc
 
 import android.content.Context
 import app.storyarc.core.model.Publication
+import app.storyarc.core.playback.AudiobookChapters
 import app.storyarc.core.playback.ChapterMarks
 import app.storyarc.core.playback.NowPlaying
 import app.storyarc.core.playback.PartLayout
@@ -61,12 +62,20 @@ internal object ListenedChapters {
 
         return when (book.layout) {
             PartLayout.FILES -> book.sources.map { AudiobookPart(it.title, statedMillis = null) }
-            PartLayout.MARKS -> ChapterMarks.parts(
-                context = context,
-                uri = book.sources.first().uri,
-                fallbackTitle = book.title,
-                chapterWord = chapterWord,
-            ).map { AudiobookPart(it.title, it.duration.statedMillis) }
+            PartLayout.MARKS -> {
+                // Chapters a server stated stand in for the container's, as the player's do.
+                val parts = if (book.chapters.isNotEmpty()) {
+                    AudiobookChapters.parts(book.chapters, null, book.title, chapterWord)
+                } else {
+                    ChapterMarks.parts(
+                        context = context,
+                        uri = book.sources.first().uri,
+                        fallbackTitle = book.title,
+                        chapterWord = chapterWord,
+                    )
+                }
+                parts.map { AudiobookPart(it.title, it.duration.statedMillis) }
+            }
         }
     }
 }

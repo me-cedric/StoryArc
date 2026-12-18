@@ -31,6 +31,11 @@ data class Audiobook(
      * could not … in the player's own controls rather than interrupting playback".
      */
     val skippedPartCount: Int = 0,
+    /**
+     * Chapters a server stated for a single file. When there are any they stand in for the
+     * container's own marks. Empty for everything else.
+     */
+    val chapters: List<ChapterMark> = emptyList(),
 ) {
 
     /** Whether the parts are separate files or chapter marks inside one. */
