@@ -2,6 +2,7 @@ public import CoreGraphics
 public import Foundation
 
 public import Formats
+internal import Kosync
 public import StoryArcCore
 
 /// Keeping the pages around the reader decoded, and dropping the rest.
@@ -230,14 +231,14 @@ extension ReaderModel {
     /// turning back afterwards does not unmark it.
     private func record(_ index: Int) async {
         guard let progress, !pages.isEmpty else { return }
-        try? await progress.save(
-            ReadingProgress(
-                identity: publication.identity,
-                position: .page(index: index, of: pages.count),
-                isFinished: index == pages.count - 1,
-                updatedAt: Date()
-            )
+        let record = ReadingProgress(
+            identity: publication.identity,
+            position: .page(index: index, of: pages.count),
+            isFinished: index == pages.count - 1,
+            updatedAt: Date()
         )
+        try? await progress.save(record)
+        KosyncSync.push(record, file: url)
     }
 
     /// The next page in *reading* order, which is not always the next index.

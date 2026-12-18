@@ -101,6 +101,7 @@ extension EpubReaderModel {
     /// The stored position, turned back into a Readium `Locator`; JSON survives a
     /// type-size change where a page number cannot.
     private func recordedLocator() async -> Locator? {
+        await pullFromServer()
         guard let record = try? await progress?.progress(for: publication.identity), !record.isFinished
         else { return nil }
         // `nonisolated`: hands `opened` to Readium's async lookup without sending a
@@ -251,16 +252,15 @@ extension EpubReaderModel {
         let total = totalProgression(of: locator)
         let digest = publication.identity.contentDigest
         let element = await FirstVisibleElement.capture(from: navigator, href: locator.href.string, digest: digest)
-        try? await progress.save(
-            ReadingProgress(
-                identity: publication.identity,
-                position: .reflowable(progression: total, locator: json, firstVisibleElement: element),
-                // A book is finished at its end, and "the end" of a reflowable
-                // book is the last of its content rather than a page number.
-                isFinished: Self.isAtEnd(total: total, viewportUpperBound: navigator?.viewport?.progression.upperBound),
-                updatedAt: Date()
-            )
+        let record = ReadingProgress(
+            identity: publication.identity,
+            position: .reflowable(progression: total, locator: json, firstVisibleElement: element),
+            // A book is finished at its end: the last of its content, not a page number.
+            isFinished: Self.isAtEnd(total: total, viewportUpperBound: navigator?.viewport?.progression.upperBound),
+            updatedAt: Date()
         )
+        try? await progress.save(record)
+        pushToServer(record, at: locator)
     }
 
     /// Whether what is on screen right now reaches the end of the book.

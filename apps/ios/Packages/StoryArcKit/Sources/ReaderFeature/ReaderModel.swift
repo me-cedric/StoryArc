@@ -310,10 +310,9 @@ public final class ReaderModel {
 
     /// Opens a PDF.
     ///
-    /// Its own path because a PDF has no entries to list: the page list is the
-    /// page *count*, and each entry exists only to give the pager something to
-    /// count and to label. A recorded position still wins over page one, exactly
-    /// as it does for an archive.
+    /// Its own path because a PDF has no entries to list: the page list is the page
+    /// *count*, and each entry gives the pager something to count and to label. A recorded
+    /// position still wins over page one, exactly as it does for an archive.
     private func openPDF() async {
         do {
             let reader = try PdfPageRenderer(url: url)
@@ -321,6 +320,7 @@ public final class ReaderModel {
             pages = (0..<reader.pageCount).map { index in
                 PageEntry(path: String(index + 1))
             }
+            await pullFromServer()
             // Finished reopens at page one, exactly as an archive does.
             if let recorded = try? await progress?.progress(for: publication.identity),
                !recorded.isFinished,

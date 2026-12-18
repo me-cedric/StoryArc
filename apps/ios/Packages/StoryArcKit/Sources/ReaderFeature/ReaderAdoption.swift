@@ -1,6 +1,7 @@
 public import Foundation
 
 internal import Formats
+internal import Kosync
 internal import Persistence
 internal import StoryArcCore
 
@@ -142,6 +143,7 @@ extension ReaderModel {
         // finished publication "starts at the beginning while retaining the finished
         // record". Dropping the override is the whole of it — the record is untouched, and
         // the beginning is where `currentIndex` already is.
+        await pullFromServer()
         if let recorded = try? await progress?.progress(for: publication.identity),
            !recorded.isFinished,
            case let .page(index, _) = recorded.position,
@@ -151,5 +153,13 @@ extension ReaderModel {
         openCount += 1
         await warm(around: currentIndex)
         await deriveCoverColours()
+    }
+}
+
+extension ReaderModel {
+    /// Asks the KOReader sync server, when one is set up, before the recorded position is read.
+    /// A book with no record yet is read against a start-of-book stand-in.
+    func pullFromServer() async {
+        await KosyncSync.pull(publication.identity, file: url, into: progress, fallback: .page(index: 0, of: pages.count))
     }
 }

@@ -42,6 +42,8 @@ let package = Package(
                 // through its ranged source.
                 .product(name: "Formats", package: "StoryArcKit"),
                 .product(name: "Persistence", package: "StoryArcKit"),
+                // Pulls the position from a KOReader sync server when a book opens, and sends it on a save.
+                .product(name: "Kosync", package: "StoryArcKit"),
                 // The player's model. `ReadAloudCentre` used to own its own pause
                 // table; `audiobooks-and-playback` gives the same table to a narrated
                 // source, so it lives there and this package uses it.
