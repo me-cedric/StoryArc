@@ -136,6 +136,16 @@ belong to the system window and are not drawn.
 | --- | --- | --- |
 | 30 | Add a WebDAV folder sheet | `:feature:library` `Catalogue30AddWebDavSheetTest`, `30-add-webdav-sheet` |
 
+### Add a Komga server sheet (2026-12-18)
+
+`komga-server` task 3.4. The sheet that adds a Komga server, at rest. Android only for now: the iOS
+snapshot needs a simulator and is an open task of the change. The sheet's scrim and drag handle
+belong to the system window and are not drawn.
+
+| No. | Screen | Android images |
+| --- | --- | --- |
+| 31 | Add a Komga server sheet | `:feature:library` `Catalogue31AddKomgaSheetTest`, `31-add-komga-sheet` |
+
 ### Foldable postures (2026-10-24)
 
 `foldables-and-iphone-duo` task 4.1. The posture is the state the entry draws: **flat** (open,

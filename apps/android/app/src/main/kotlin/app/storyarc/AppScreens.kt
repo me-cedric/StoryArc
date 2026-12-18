@@ -27,6 +27,7 @@ import app.storyarc.feature.library.KavitaLevel
 import app.storyarc.feature.library.KavitaListScreen
 import app.storyarc.feature.library.SeriesShelfScreen
 import app.storyarc.feature.library.KavitaPage
+import app.storyarc.feature.library.KomgaBrowserScreen
 import app.storyarc.feature.library.kavitaKeepRoute
 import app.storyarc.feature.library.offeredNext
 import app.storyarc.feature.library.ListPromoter
@@ -114,6 +115,17 @@ internal fun HostedScreen(
             onLevel = { level -> host.navigate { push(screen.copy(level = level)) } },
             searching = screen.search,
             queue = dependencies.queue,
+            onOpen = host.open,
+            onBack = back,
+        )
+
+        is Screen.Komga -> KomgaBrowserScreen(
+            page = screen.page,
+            store = dependencies.komgaProgress,
+            progress = dependencies.progress,
+            queue = dependencies.queue,
+            level = screen.level,
+            onLevel = { level -> host.navigate { push(screen.copy(level = level)) } },
             onOpen = host.open,
             onBack = back,
         )

@@ -38,7 +38,6 @@ fun KomgaSheet(
     onAdd: (Source) -> Unit,
     onDismiss: () -> Unit,
 ) {
-    val palette = LocalStoryArcPalette.current
     val step by connection.step.collectAsStateWithLifecycle()
     val address by connection.address.collectAsStateWithLifecycle()
     val username by connection.username.collectAsStateWithLifecycle()
@@ -57,116 +56,150 @@ fun KomgaSheet(
     }
 
     ModalBottomSheet(onDismissRequest = onDismiss) {
-        Column(
-            modifier = Modifier
-                .verticalScroll(rememberScrollState())
-                .padding(horizontal = StoryArcSpace.gutter)
-                .padding(bottom = StoryArcSpace.xl),
-            verticalArrangement = Arrangement.spacedBy(StoryArcSpace.md),
-        ) {
-            Text(
-                text = stringResource(R.string.komga_title),
-                style = MaterialTheme.typography.headlineSmall,
-                color = palette.textPrimary,
-            )
+        KomgaForm(
+            step = step,
+            address = address,
+            username = username,
+            secret = secret,
+            canConnect = canConnect,
+            onAddress = { connection.address.value = it },
+            onUser = { connection.username.value = it },
+            onSecret = { connection.secret.value = it },
+            onConnect = connect,
+            onTrust = connection::trustCertificate,
+            onAdd = {
+                connection.source()?.let(onAdd)
+                onDismiss()
+            },
+        )
+    }
+}
 
-            OutlinedTextField(
-                value = address,
-                onValueChange = { connection.address.value = it },
-                label = { Text(stringResource(R.string.kavita_address_label)) },
-                placeholder = { Text(stringResource(R.string.komga_address_prompt)) },
-                singleLine = true,
-                keyboardOptions = KeyboardOptions(
-                    keyboardType = KeyboardType.Uri,
-                    autoCorrectEnabled = false,
-                    imeAction = ImeAction.Next,
-                ),
-                modifier = Modifier.fillMaxWidth(),
-            )
-            Text(
-                text = stringResource(R.string.komga_address_hint),
-                style = MaterialTheme.typography.bodySmall,
-                color = palette.textSecondary,
-            )
+/** The form itself, stateless, so a snapshot can draw each of its steps. */
+@Composable
+internal fun KomgaForm(
+    step: KomgaConnection.Step,
+    address: String,
+    username: String,
+    secret: String,
+    canConnect: Boolean,
+    onAddress: (String) -> Unit,
+    onUser: (String) -> Unit,
+    onSecret: (String) -> Unit,
+    onConnect: () -> Unit,
+    onTrust: () -> Unit,
+    onAdd: () -> Unit,
+) {
+    val palette = LocalStoryArcPalette.current
+    Column(
+        modifier = Modifier
+            .verticalScroll(rememberScrollState())
+            .padding(horizontal = StoryArcSpace.gutter)
+            .padding(bottom = StoryArcSpace.xl),
+        verticalArrangement = Arrangement.spacedBy(StoryArcSpace.md),
+    ) {
+        Text(
+            text = stringResource(R.string.komga_title),
+            style = MaterialTheme.typography.headlineSmall,
+            color = palette.textPrimary,
+        )
 
-            OutlinedTextField(
-                value = username,
-                onValueChange = { connection.username.value = it },
-                label = { Text(stringResource(R.string.komga_user_label)) },
-                singleLine = true,
-                keyboardOptions = KeyboardOptions(
-                    keyboardType = KeyboardType.Email,
-                    autoCorrectEnabled = false,
-                    imeAction = ImeAction.Next,
-                ),
-                modifier = Modifier.fillMaxWidth(),
-            )
-            Text(
-                text = stringResource(R.string.komga_user_hint),
-                style = MaterialTheme.typography.bodySmall,
-                color = palette.textSecondary,
-            )
+        OutlinedTextField(
+            value = address,
+            onValueChange = { onAddress(it) },
+            label = { Text(stringResource(R.string.kavita_address_label)) },
+            placeholder = { Text(stringResource(R.string.komga_address_prompt)) },
+            singleLine = true,
+            keyboardOptions = KeyboardOptions(
+                keyboardType = KeyboardType.Uri,
+                autoCorrectEnabled = false,
+                imeAction = ImeAction.Next,
+            ),
+            modifier = Modifier.fillMaxWidth(),
+        )
+        Text(
+            text = stringResource(R.string.komga_address_hint),
+            style = MaterialTheme.typography.bodySmall,
+            color = palette.textSecondary,
+        )
 
-            OutlinedTextField(
-                value = secret,
-                onValueChange = { connection.secret.value = it },
-                label = { Text(stringResource(R.string.komga_secret_label)) },
-                singleLine = true,
-                visualTransformation = PasswordVisualTransformation(),
-                keyboardOptions = KeyboardOptions(
-                    keyboardType = KeyboardType.Password,
-                    autoCorrectEnabled = false,
-                    imeAction = ImeAction.Go,
-                ),
-                keyboardActions = KeyboardActions(onGo = { if (canConnect) connect() }),
-                modifier = Modifier.fillMaxWidth(),
-            )
-            Text(
-                text = stringResource(R.string.komga_secret_hint),
-                style = MaterialTheme.typography.bodySmall,
-                color = palette.textSecondary,
-            )
+        OutlinedTextField(
+            value = username,
+            onValueChange = { onUser(it) },
+            label = { Text(stringResource(R.string.komga_user_label)) },
+            singleLine = true,
+            keyboardOptions = KeyboardOptions(
+                keyboardType = KeyboardType.Email,
+                autoCorrectEnabled = false,
+                imeAction = ImeAction.Next,
+            ),
+            modifier = Modifier.fillMaxWidth(),
+        )
+        Text(
+            text = stringResource(R.string.komga_user_hint),
+            style = MaterialTheme.typography.bodySmall,
+            color = palette.textSecondary,
+        )
 
-            Button(onClick = connect, enabled = canConnect, modifier = Modifier.fillMaxWidth()) {
-                Text(stringResource(R.string.kavita_connect))
+        OutlinedTextField(
+            value = secret,
+            onValueChange = { onSecret(it) },
+            label = { Text(stringResource(R.string.komga_secret_label)) },
+            singleLine = true,
+            visualTransformation = PasswordVisualTransformation(),
+            keyboardOptions = KeyboardOptions(
+                keyboardType = KeyboardType.Password,
+                autoCorrectEnabled = false,
+                imeAction = ImeAction.Go,
+            ),
+            keyboardActions = KeyboardActions(onGo = { if (canConnect) onConnect() }),
+            modifier = Modifier.fillMaxWidth(),
+        )
+        Text(
+            text = stringResource(R.string.komga_secret_hint),
+            style = MaterialTheme.typography.bodySmall,
+            color = palette.textSecondary,
+        )
+
+        Button(onClick = onConnect, enabled = canConnect, modifier = Modifier.fillMaxWidth()) {
+            Text(stringResource(R.string.kavita_connect))
+        }
+
+        when (val current = step) {
+            is KomgaConnection.Step.Entering -> Unit
+
+            is KomgaConnection.Step.Connecting -> StoryArcLoadingIndicator(modifier = Modifier.padding(2.dp))
+
+            is KomgaConnection.Step.Untrusted ->
+                CatalogueCertificateWarning(current.certificate, onTrust = onTrust)
+
+            is KomgaConnection.Step.Confirmed -> {
+                Text(
+                    text = stringResource(R.string.kavita_confirmed, current.identity.username),
+                    style = MaterialTheme.typography.titleMedium,
+                    color = palette.textPrimary,
+                )
+                Button(
+                    onClick = {
+                        onAdd()
+                    },
+                    modifier = Modifier.fillMaxWidth(),
+                ) {
+                    Text(stringResource(R.string.kavita_add))
+                }
             }
 
-            when (val current = step) {
-                is KomgaConnection.Step.Entering -> Unit
-
-                is KomgaConnection.Step.Connecting -> StoryArcLoadingIndicator(modifier = Modifier.padding(2.dp))
-
-                is KomgaConnection.Step.Untrusted ->
-                    CatalogueCertificateWarning(current.certificate, onTrust = connection::trustCertificate)
-
-                is KomgaConnection.Step.Confirmed -> {
-                    Text(
-                        text = stringResource(R.string.kavita_confirmed, current.identity.username),
-                        style = MaterialTheme.typography.titleMedium,
-                        color = palette.textPrimary,
-                    )
-                    Button(
-                        onClick = {
-                            connection.source()?.let(onAdd)
-                            onDismiss()
-                        },
-                        modifier = Modifier.fillMaxWidth(),
-                    ) {
-                        Text(stringResource(R.string.kavita_add))
-                    }
-                }
-
-                is KomgaConnection.Step.Failed -> {
-                    Text(
-                        text = current.message,
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = palette.textPrimary,
-                    )
-                    OutlinedButton(onClick = connect) {
-                        Text(stringResource(R.string.catalogue_retry))
-                    }
+            is KomgaConnection.Step.Failed -> {
+                Text(
+                    text = current.message,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = palette.textPrimary,
+                )
+                OutlinedButton(onClick = onConnect) {
+                    Text(stringResource(R.string.catalogue_retry))
                 }
             }
         }
     }
+
 }
