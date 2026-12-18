@@ -121,6 +121,12 @@ data class AppSettings(
      * synced, because it describes one screen.
      */
     val eInkReading: Boolean = false,
+    /**
+     * Whether the comic reader moves through the panels of a page, each shown as large as the
+     * screen allows. Off by default, not synced, because it describes how one device is read.
+     * An older stored file lacks the field and reads off.
+     */
+    val panelByPanel: Boolean = false,
 ) {
     companion object {
         /**

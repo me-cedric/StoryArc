@@ -40,6 +40,8 @@
     <string name="reading_volume_buttons_note">Standardmäßig aus: beim Lesen würden die Lautstärketasten die Lautstärke nicht mehr ändern.</string>
     <string name="reading_eink">E-Ink-Bildschirm</string>
     <string name="reading_eink_note">Seiten wechseln ohne Animation und die Bedienelemente blenden nicht aus; EPUBs nutzen das Design „Kräftig“. Aktivieren Sie das, wenn dieses Gerät einen E-Ink-Bildschirm hat.</string>
+    <string name="reading_panel_by_panel">Panel für Panel</string>
+    <string name="reading_panel_by_panel_note">Comicseiten wechseln Panel für Panel in Leserichtung, jedes so groß wie der Bildschirm erlaubt. Seiten ohne erkannte Panels bleiben ganz.</string>
     <string name="reading_tap_zones">Tippen auf die Seite blättert um</string>
     <string name="reading_tap_zones_note">Standardmäßig an: Tippen Sie auf das linke oder rechte Drittel der Seite, um umzublättern, und auf das mittlere Drittel, um die Bedienelemente zu zeigen.</string>
     <string name="privacy_statement">StoryArc hat kein Konto, kein Backend, keine Analyse und keine Absturzberichte.</string>

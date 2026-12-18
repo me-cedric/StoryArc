@@ -41,6 +41,7 @@ import app.storyarc.core.designsystem.navigation.tabletopFold
 import app.storyarc.core.designsystem.navigation.StoryArcSupportingPanes
 import app.storyarc.core.designsystem.theme.rememberWindowClass
 import app.storyarc.core.designsystem.theme.LocalEInkReading
+import app.storyarc.core.designsystem.theme.LocalPanelByPanel
 import app.storyarc.core.designsystem.theme.LocalTapTurnsPages
 import app.storyarc.core.designsystem.theme.LocalVolumeTurns
 import app.storyarc.core.designsystem.tokens.StoryArcSpace
@@ -49,12 +50,14 @@ import app.storyarc.core.format.PdfTextPoint
 import app.storyarc.core.model.Annotation
 import app.storyarc.core.model.PageFit
 import app.storyarc.core.model.PageReturn
+import app.storyarc.core.model.PageTransition
 import app.storyarc.core.model.Publication
 import app.storyarc.core.model.ReadingDirection
 import app.storyarc.core.model.SearchMatch
 import app.storyarc.core.model.SpreadLayout
 import app.storyarc.core.model.pairsPages
 import app.storyarc.core.model.scrollAxis
+import kotlin.math.abs
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
 
@@ -395,7 +398,21 @@ internal fun Pager(
         hasReachedEnd = true
     }
 
+    // `comic-reader` / *Panel-by-panel view*. Only a mode that shows one page, whole, at a time.
+    val panelReading = remember { PanelReading() }.takeIf {
+        LocalPanelByPanel.current && !isPairing && pdfText == null &&
+            choices.effective.scrollAxis == null && choices.effective != PageTransition.PAGE_CURL
+    }
+    panelReading?.animated = !reduceMotion && !eInk
+
     fun turn(target: Int) {
+        // A step between panels keeps the page. When the page has none left, the turn goes on
+        // and `panelReading` has noted its direction for the page it arrives on.
+        if (panelReading != null && abs(target - paging.current) == 1 &&
+            panelReading.step(modelIndex(paging.current), readingOrderStep(target - paging.current, isRightToLeft) > 0)
+        ) {
+            return
+        }
         // Read now, not captured. A tap handler is created while a composition is
         // still settling, and one built when the page list was empty would carry a
         // count of zero for ever — every turn silently out of range, which looks
@@ -585,6 +602,7 @@ internal fun Pager(
         onClose = onClose,
         onOpenMenu = { isReaderMenuOpen = true },
         endScreen = { EndScreen() },
+        panelReading = panelReading,
     )
 
     if (tabletopFold != null) {

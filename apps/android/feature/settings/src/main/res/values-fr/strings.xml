@@ -40,6 +40,8 @@
     <string name="reading_volume_buttons_note">Désactivé par défaut : pendant la lecture, les touches de volume ne régleraient plus le volume.</string>
     <string name="reading_eink">Écran e-ink</string>
     <string name="reading_eink_note">Les pages se tournent sans animation, les commandes n’apparaissent pas en fondu et les EPUB utilisent le thème Marqué. Activez-le si cet appareil a un écran e-ink.</string>
+    <string name="reading_panel_by_panel">Case par case</string>
+    <string name="reading_panel_by_panel_note">Les pages de BD avancent une case à la fois, dans le sens de lecture, chacune aussi grande que l’écran le permet. Les pages sans case détectée restent entières.</string>
     <string name="reading_tap_zones">Toucher la page la tourne</string>
     <string name="reading_tap_zones_note">Activé par défaut : touchez le tiers gauche ou droit de la page pour la tourner, et le tiers central pour afficher les commandes.</string>
     <string name="privacy_statement">StoryArc n’a aucun compte, aucun serveur, aucune analyse et aucun rapport de plantage.</string>

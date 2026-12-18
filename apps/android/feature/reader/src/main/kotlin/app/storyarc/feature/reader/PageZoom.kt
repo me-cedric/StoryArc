@@ -4,6 +4,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.unit.IntSize
 import app.storyarc.core.model.PageFit
+import app.storyarc.core.model.PanelRegion
 import kotlin.math.abs
 
 /**
@@ -204,6 +205,23 @@ internal data class PageZoom(
 
             val slack = page.slack(scale)
             return PageZoom(scale, Offset(0f, slack.y))
+        }
+
+        /**
+         * The zoom that shows [region] as large as the screen allows, centred, within the page's bounds.
+         *
+         * `comic-reader` / *Panel-by-panel view*. The panel's size is its fraction of the fitted page,
+         * and the scale is the largest that keeps all of it on screen. A panel at the page's edge
+         * cannot be centred; [bounded] holds it against that edge.
+         */
+        fun focusing(region: PanelRegion, page: PageBounds): PageZoom {
+            val width = (region.right - region.left) * page.fittedWidth
+            val height = (region.bottom - region.top) * page.fittedHeight
+            if (width <= 0f || height <= 0f) return PageZoom()
+            val scale = minOf(page.area.width / width, page.area.height / height).coerceIn(FIT, MAXIMUM)
+            val centreX = ((region.left + region.right) / 2f - 0.5f) * page.fittedWidth
+            val centreY = ((region.top + region.bottom) / 2f - 0.5f) * page.fittedHeight
+            return PageZoom(scale, Offset(0f - centreX * scale, 0f - centreY * scale)).bounded(page)
         }
 
         /**

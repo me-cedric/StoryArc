@@ -3,6 +3,7 @@ package app.storyarc.feature.reader
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.unit.IntSize
 import app.storyarc.core.model.PageFit
+import app.storyarc.core.model.PanelRegion
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -304,5 +305,30 @@ class PageZoomTest {
             PageZoom.fitting(PageFit.SCREEN, letterboxed),
             PageZoom.carrying(PageFit.SCREEN, letterboxed, 5f, isRightToLeft = false),
         )
+    }
+
+    @Test
+    fun `a panel is magnified to fill the screen and centred, within bounds`() {
+        // Image 1000 x 1500 fits at 1: the page is 1000 wide and 1500 tall on a 1000 x 2000 screen.
+        val tall = PageBounds.of(image = IntSize(1000, 1500), area = screen)
+        val zoom = PageZoom.focusing(PanelRegion(0f, 0f, 0.5f, 0.5f), tall)
+        // 500 x 750 into 1000 x 2000: width decides, so 2x.
+        assertEquals(2f, zoom.scale, 0.001f)
+        assertEquals(500f, zoom.offset.x, 0.001f)
+        // Centring the panel would need 750, but the page only overhangs by 500: it stops at the top edge.
+        assertEquals(500f, zoom.offset.y, 0.001f)
+    }
+
+    @Test
+    fun `a panel that is the whole page is the fit`() {
+        val zoom = PageZoom.focusing(PanelRegion(0f, 0f, 1f, 1f), page)
+        assertEquals(PageZoom.FIT, zoom.scale, 0.001f)
+        assertEquals(Offset.Zero, zoom.offset)
+    }
+
+    @Test
+    fun `a tiny panel is held to the maximum zoom`() {
+        val zoom = PageZoom.focusing(PanelRegion(0.4f, 0.4f, 0.41f, 0.41f), page)
+        assertEquals(PageZoom.MAXIMUM, zoom.scale, 0.001f)
     }
 }

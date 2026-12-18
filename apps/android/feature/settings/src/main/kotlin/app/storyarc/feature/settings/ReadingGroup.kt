@@ -57,6 +57,13 @@ internal fun ReadingGroup(
             onChange = { onChange(settings.copy(eInkReading = it)) },
         )
 
+        SettingsSwitchRow(
+            title = stringResource(R.string.reading_panel_by_panel),
+            note = stringResource(R.string.reading_panel_by_panel_note),
+            checked = settings.panelByPanel,
+            onChange = { onChange(settings.copy(panelByPanel = it)) },
+        )
+
         // The whole block, not its first row: the reading defaults are one setting to a
         // reader and several sections to the layout, and a tint that covered only the first
         // would point at "Books" rather than at the defaults.

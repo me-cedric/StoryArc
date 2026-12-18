@@ -1,5 +1,7 @@
 package app.storyarc.feature.reader
 
+import androidx.compose.animation.core.animate
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
@@ -22,6 +24,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.lerp as lerpOffset
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.PointerInputScope
@@ -30,12 +33,14 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.unit.IntSize
+import androidx.compose.ui.util.lerp
 import app.storyarc.core.designsystem.theme.LocalStoryArcPalette
 import app.storyarc.core.designsystem.theme.LocalTapTurnsPages
 import app.storyarc.core.designsystem.theme.swatch
 import app.storyarc.core.format.PdfTextPoint
 import app.storyarc.core.model.ImageAdjustments
 import app.storyarc.core.model.PageFit
+import app.storyarc.core.model.PanelRegion
 import app.storyarc.core.model.ScrollAxis
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withTimeoutOrNull
@@ -110,6 +115,14 @@ internal fun ZoomablePage(
      * installed at all -- a gesture that could only ever fail is a gesture that eats presses.
      */
     onSelect: ((PdfTextPoint, PdfTextPoint, Boolean) -> Unit)? = null,
+    /**
+     * The panel to show as large as the screen allows, or null for the page as fitted.
+     *
+     * `comic-reader` / *Panel-by-panel view*. [animatesFocus] is false under reduced motion and
+     * e-ink, where the move is an instant change.
+     */
+    panelFocus: PanelRegion? = null,
+    animatesFocus: Boolean = true,
 ) {
     // Rebuilt only when the reader moves a control, not on every frame of a scroll.
     val colours = remember(adjustments) { adjustments.colourFilter() }
@@ -139,6 +152,27 @@ internal fun ZoomablePage(
     // not ask again.
     var zoom by remember(pageId, fit, size) {
         mutableStateOf(PageZoom.carrying(fit, page, carriedZoomScale, isRightToLeft))
+    }
+
+    // Only a focus that has been set is ever undone, so a page with no panel view keeps the
+    // zoom it opened with, a carried pinch included.
+    var hasFocused by remember(pageId) { mutableStateOf(false) }
+    LaunchedEffect(pageId, panelFocus, page) {
+        if (stitch != null || page.fittedWidth <= 0f) return@LaunchedEffect
+        val target = when {
+            panelFocus != null -> PageZoom.focusing(panelFocus, page)
+            hasFocused -> PageZoom.fitting(fit, page)
+            else -> return@LaunchedEffect
+        }
+        hasFocused = panelFocus != null
+        val from = zoom
+        if (!animatesFocus) {
+            zoom = target
+            return@LaunchedEffect
+        }
+        animate(0f, 1f, animationSpec = tween(FOCUS_MILLIS)) { t, _ ->
+            zoom = PageZoom(lerp(from.scale, target.scale, t), lerpOffset(from.offset, target.offset, t))
+        }
     }
 
     val transform = rememberTransformableState { centroid, zoomChange, panChange, _ ->
@@ -373,3 +407,6 @@ internal fun spreadTap(half: Int, point: Offset, size: IntSize): Pair<Offset, In
  * rather than every frame of it.
  */
 private const val ZOOM_SETTLE_MILLIS = 180L
+
+/** How long the move to a panel takes: the length of the chrome's own short motions. */
+private const val FOCUS_MILLIS = 250

@@ -40,6 +40,8 @@
     <string name="reading_volume_buttons_note">Off by default: while reading, the volume buttons would stop changing the volume.</string>
     <string name="reading_eink">E-ink screen</string>
     <string name="reading_eink_note">Page turns with no animation and no fading controls, and the Bold reading theme in EPUBs. Turn it on if this device has an e-ink screen.</string>
+    <string name="reading_panel_by_panel">Panel by panel</string>
+    <string name="reading_panel_by_panel_note">Comic pages move one panel at a time, in reading order, each as large as the screen allows. Pages that show no panels stay whole.</string>
     <string name="reading_tap_zones">Tapping the page turns it</string>
     <string name="reading_tap_zones_note">On by default: tap the left or right third of the page to turn it, and the middle third to show the controls.</string>
     <string name="privacy_statement">StoryArc has no account, no backend, no analytics and no crash reporting.</string>

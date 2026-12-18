@@ -30,6 +30,9 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import app.storyarc.core.designsystem.control.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -100,6 +103,8 @@ internal fun ReaderPageSurface(
     onClose: () -> Unit,
     onOpenMenu: () -> Unit,
     endScreen: @Composable () -> Unit,
+    /** Non-null when panel-by-panel is on and the mode can show it. */
+    panelReading: PanelReading? = null,
 ) {
     var carriedZoomScale by carriedZoom
     /** One page, however it is being presented. */
@@ -110,10 +115,22 @@ internal fun ReaderPageSurface(
         ResolvePageMarks(pdfText, index)
         val trims = adjustments.trimmingBorders(index !in uncropped).cropsBorders
         when {
-            bitmap != null -> ZoomablePage(
+            bitmap != null -> {
                 // Cropped before it becomes an `ImageBitmap`, and sharpened there too on
                 // the two versions with no shader for it (D9). See `pageDisplayBitmap`.
-                bitmap = pageDisplayBitmap(bitmap, trims, adjustments.sharpness),
+                val shown = pageDisplayBitmap(bitmap, trims, adjustments.sharpness)
+                val isCurrent = modelIndex(paging.current) == index
+                if (panelReading != null && stitch == null && isCurrent) {
+                    // Detection reads the page as drawn, so a panel's place follows the crop. Keyed
+                    // on the page and the crop, not on the bitmap: a sharper copy for a held zoom
+                    // is the same page and must not send the reader back to the first panel.
+                    val latest = rememberUpdatedState(shown)
+                    LaunchedEffect(index, trims) {
+                        panelReading.detected(index, latest.value.asAndroidBitmap().panelRegions(isRightToLeft))
+                    }
+                }
+                ZoomablePage(
+                bitmap = shown,
                 pageId = pages.getOrNull(index)?.path ?: index.toString(),
                 // The page number, not the archive entry's path. TalkBack read
                 // "page10.png" aloud, which names a file inside a CBZ rather than a
@@ -137,7 +154,10 @@ internal fun ReaderPageSurface(
                 },
                 decoration = pdfDecoration(index),
                 onSelect = pdfSelectionHandler(index),
-            )
+                panelFocus = if (isCurrent) panelReading?.focus(index) else null,
+                animatesFocus = panelReading?.animated ?: true,
+                )
+            }
             // A page that is not drawn still has to accept a tap: a reader who lands
             // on a skipped page must be able to turn away from it.
             // `page-transitions`: a turn runs "against a placeholder holding the

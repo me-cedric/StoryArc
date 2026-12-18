@@ -45,3 +45,6 @@ val LocalTapTurnsPages = staticCompositionLocalOf { true }
 
 /** Whether the reader is on an e-ink screen (`AppSettings.eInkReading`): no fades in the chrome. */
 val LocalEInkReading = staticCompositionLocalOf { false }
+
+/** Whether the comic reader moves panel by panel (`AppSettings.panelByPanel`). */
+val LocalPanelByPanel = staticCompositionLocalOf { false }
