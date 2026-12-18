@@ -73,6 +73,9 @@ class KomgaTest {
         assertNull(KomgaAddress.from("ftp://k.example", "key"))
         assertNull(KomgaAddress.from("file:///etc/passwd", "key"))
         assertNull(KomgaAddress.from("https://k.example", "  "))
+        assertNull(KomgaAddress.from("https://k.example", "ke\ny"))
+        assertNull(KomgaAddress.from("https://k.example", "key", "an\rn"))
+        assertNull(KomgaAddress.from("https://k.example\u0001", "key"))
         assertNull(KomgaAddress.from("https://k.example/?x=1", "key"))
         assertNull(KomgaAddress.from("https://k. example", "key"))
     }

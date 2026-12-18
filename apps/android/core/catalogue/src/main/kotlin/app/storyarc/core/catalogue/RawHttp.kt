@@ -58,6 +58,10 @@ class RawHttp(
         body: ByteArray? = null,
     ): RawAnswer = withContext(Dispatchers.IO) {
         val origin = OpdsOrigin.of(url) ?: throw RawHttpError.BadUrl
+        // A control character in the method or a header would split the request.
+        if (listOf(method).plus(headers.flatMap { listOf(it.key, it.value) }).any { text -> text.any { it.isISOControl() } }) {
+            throw RawHttpError.BadUrl
+        }
         val uri = runCatching { URI(url) }.getOrNull() ?: throw RawHttpError.BadUrl
         val target = (uri.rawPath?.ifEmpty { null } ?: "/") + (uri.rawQuery?.let { "?$it" } ?: "")
         val socket = open(origin)
@@ -66,7 +70,6 @@ class RawHttp(
                 append("$method $target HTTP/1.1\r\nHost: ${authority(origin)}\r\n")
                 append("Connection: close\r\nUser-Agent: StoryArc\r\n")
                 headers.forEach { (name, value) ->
-                    require('\r' !in name + value && '\n' !in name + value) { "header injection" }
                     append("$name: $value\r\n")
                 }
                 if (body != null) append("Content-Length: ${body.size}\r\n")

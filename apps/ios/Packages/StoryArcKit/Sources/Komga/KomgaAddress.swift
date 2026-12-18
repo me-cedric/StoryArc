@@ -76,6 +76,11 @@ public struct KomgaAddress: Sendable, Equatable, CustomStringConvertible, Custom
         let text = typed.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !key.isEmpty, !text.isEmpty, text.rangeOfCharacter(from: .whitespacesAndNewlines) == nil
         else { return nil }
+        // The secret travels in a header: a control character would split the request.
+        let unsafe = [key, text, username ?? ""].contains {
+            $0.unicodeScalars.contains { CharacterSet.controlCharacters.contains($0) }
+        }
+        guard !unsafe else { return nil }
         guard let components = URLComponents(string: text.contains("://") ? text : "https://\(text)"),
               let scheme = components.scheme?.lowercased(), scheme == "http" || scheme == "https",
               let host = components.host?.lowercased(), !host.isEmpty,

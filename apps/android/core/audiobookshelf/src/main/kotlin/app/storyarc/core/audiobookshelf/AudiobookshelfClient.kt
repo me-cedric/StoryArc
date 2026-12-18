@@ -127,7 +127,7 @@ class AudiobookshelfClient(private val pins: CertificatePins = CertificatePins()
     /** The token for a user and password, or [AbsError.Refused]. The password is not kept. */
     suspend fun login(address: String, user: String, password: String): AudiobookshelfAccount {
         val token = decode<AbsLogin>(send(AbsRequest.login(address, user, password), address)).user.token
-        if (token.isEmpty()) throw AbsError.Refused()
+        if (token.isEmpty() || token.any { it.isISOControl() }) throw AbsError.Refused()
         return AudiobookshelfAccount(address.trimEnd('/'), user, token)
     }
 
@@ -159,6 +159,8 @@ class AudiobookshelfClient(private val pins: CertificatePins = CertificatePins()
     private suspend fun send(request: AbsRequest, address: String): ByteArray = withContext(Dispatchers.IO) {
         // Any other scheme would not even be an HttpURLConnection.
         if (!AbsAddress.accepts(address)) throw AbsError.Unreachable()
+        // `setRequestProperty` throws on a line break, and the token comes from the server or the reader.
+        if (request.headers.values.any { value -> value.any { it.isISOControl() } }) throw AbsError.Refused()
         val connection = try {
             URL(request.url).openConnection() as HttpURLConnection
         } catch (_: IOException) {

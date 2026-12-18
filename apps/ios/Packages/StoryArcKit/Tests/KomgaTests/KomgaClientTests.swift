@@ -18,6 +18,9 @@ struct KomgaAddressTests {
         #expect(KomgaAddress.from(base: "ftp://k.example", secret: "key") == nil)
         #expect(KomgaAddress.from(base: "file:///etc/passwd", secret: "key") == nil)
         #expect(KomgaAddress.from(base: "https://k.example", secret: "  ") == nil)
+        #expect(KomgaAddress.from(base: "https://k.example", secret: "ke\ny") == nil)
+        #expect(KomgaAddress.from(base: "https://k.example", secret: "key", username: "an\rn") == nil)
+        #expect(KomgaAddress.from(base: "https://k.example\u{1}", secret: "key") == nil)
         #expect(KomgaAddress.from(base: "https://k.example/?x=1", secret: "key") == nil)
         #expect(KomgaAddress.from(base: "https://k. example", secret: "key") == nil)
     }

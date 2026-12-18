@@ -93,8 +93,14 @@ class RawHttpTest {
 
     @Test
     fun aHeaderWithALineBreakIsNotSent() {
-        assertThrows(IllegalArgumentException::class.java) {
+        assertThrows(RawHttpError.BadUrl::class.java) {
             runBlocking { RawHttp().send("GET", "$base/", mapOf("X-API-Key" to "a\r\nX-Evil: 1")) }
+        }
+        assertThrows(RawHttpError.BadUrl::class.java) {
+            runBlocking { RawHttp().send("GET", "$base/", mapOf("X-Evil\n" to "1")) }
+        }
+        assertThrows(RawHttpError.BadUrl::class.java) {
+            runBlocking { RawHttp().send("GET\r\nX: 1", "$base/") }
         }
     }
 }

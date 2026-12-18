@@ -120,6 +120,14 @@ class AudiobookshelfClientTest {
     }
 
     @Test
+    fun `a token with a line break is refused and nothing is sent`() {
+        assertThrows(AbsError.Refused::class.java) {
+            runBlocking { AudiobookshelfClient().libraries(account("tok\r\nX-Evil: 1")) }
+        }
+        assertTrue(seen.isEmpty())
+    }
+
+    @Test
     fun `a closed port is unreachable`() {
         val port = server.address.port
         server.stop(0)

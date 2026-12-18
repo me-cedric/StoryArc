@@ -67,6 +67,8 @@ data class KomgaAddress(
             val key = secret.trim()
             val typed = base.trim()
             if (key.isEmpty() || typed.isEmpty() || typed.any { it.isWhitespace() }) return null
+            // The secret travels in a header: a control character would split the request.
+            if (listOfNotNull(key, typed, username).any { text -> text.any { it.isISOControl() } }) return null
             val uri = runCatching { URI(if (typed.contains("://")) typed else "https://$typed") }.getOrNull() ?: return null
             val scheme = uri.scheme?.lowercase()
             if (scheme != "http" && scheme != "https") return null
