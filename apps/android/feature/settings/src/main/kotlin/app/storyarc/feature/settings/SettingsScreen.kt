@@ -112,6 +112,7 @@ fun SettingsScreen(
     onImportSource: () -> Unit = {},
     onAddCatalogue: () -> Unit = {},
     onAddKavita: () -> Unit = {},
+    onAddKomga: () -> Unit = {},
     onAddShare: () -> Unit = {},
     /**
      * Runs one of the five actions a source's detail screen offers. `sources` names all
@@ -246,6 +247,7 @@ fun SettingsScreen(
                     onImportSource = onImportSource,
                     onAddCatalogue = onAddCatalogue,
                     onAddKavita = onAddKavita,
+                    onAddKomga = onAddKomga,
                     onAddShare = onAddShare,
                     downloads = downloads,
                     bytesOnDisk = bytesOnDisk,
@@ -436,6 +438,7 @@ private fun GroupDetail(
     onImportSource: () -> Unit,
     onAddCatalogue: () -> Unit,
     onAddKavita: () -> Unit,
+    onAddKomga: () -> Unit = {},
     onAddShare: () -> Unit,
     downloads: DownloadLibrary,
     bytesOnDisk: Long,
@@ -500,6 +503,7 @@ private fun GroupDetail(
                         onImport = onImportSource,
                         onAddCatalogue = onAddCatalogue,
                         onAddKavita = onAddKavita,
+                        onAddKomga = onAddKomga,
                         onAddShare = onAddShare,
                         transfer = libraryTransfer,
                         onLibraryImported = onLibraryImported,

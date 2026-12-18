@@ -523,4 +523,27 @@
     <string name="webdav_error_clear_text">Cette adresse enverrait votre mot de passe sans chiffrement. Utilisez https, ou une adresse de votre propre réseau.</string>
     <string name="webdav_error_hostile">Le serveur a envoyé une réponse que l’app ne lira pas.</string>
     <string name="webdav_error_secret_not_stored">Cet appareil n’a pas voulu enregistrer le mot de passe, donc le dossier n’a pas été ajouté. Rien n’a été enregistré à moitié.</string>
+    <string name="source_kind_komga_title">Serveur Komga</string>
+    <string name="source_kind_komga_explanation">Bibliothèques, listes de lecture et progression synchronisée</string>
+    <string name="komga_title">Serveur Komga</string>
+    <string name="komga_address_prompt">komga.example.com</string>
+    <string name="komga_address_hint">L’adresse du serveur, sans /api.</string>
+    <string name="komga_user_label">Nom d’utilisateur (facultatif)</string>
+    <string name="komga_user_hint">Laissez-le vide pour vous connecter avec une clé API.</string>
+    <string name="komga_secret_label">Clé API ou mot de passe</string>
+    <string name="komga_secret_hint">Il est conservé dans le stockage sécurisé de cet appareil.</string>
+    <string name="komga_error_not_komga">Cette adresse a répondu, mais pas comme un serveur Komga.</string>
+    <string name="komga_error_rejected">Komga a refusé cette clé ou ce mot de passe. Vérifiez-le dans les paramètres de votre compte Komga.</string>
+    <string name="komga_error_clear_text">StoryArc n’enverra pas de mot de passe sans chiffrement à un serveur hors de votre réseau. Utilisez https.</string>
+    <string name="komga_error_secret_not_stored">Cet appareil n’a pas enregistré les identifiants, le serveur n’a donc pas été ajouté. Rien n’a été enregistré à moitié.</string>
+    <string name="komga_libraries">Bibliothèques</string>
+    <string name="komga_library_unavailable">Indisponible</string>
+    <string name="komga_series_read">%1$d sur %2$d lus</string>
+    <string name="komga_book_unservable">Le serveur ne peut pas lire ce fichier.</string>
+    <string name="komga_book_pages">%1$d pages</string>
+    <string name="komga_mark_read">Marquer comme lu</string>
+    <string name="komga_mark_unread">Marquer comme non lu</string>
+    <string name="komga_read_lists">Listes de lecture</string>
+    <string name="komga_collections">Collections</string>
+    <string name="komga_lists_unsupported">Ce serveur ne peut pas les lister.</string>
 </resources>

@@ -358,4 +358,5 @@
     <string name="kosync_status_refused">El servidor no aceptó este usuario y contraseña.</string>
     <string name="kosync_untrusted">No se confía en el certificado de %1$s. Su huella es %2$s. Confía solo si coincide con la que muestra tu servidor.</string>
     <string name="kosync_trust">Confiar en este certificado</string>
+    <string name="sources_add_komga">Servidor Komga</string>
 </resources>

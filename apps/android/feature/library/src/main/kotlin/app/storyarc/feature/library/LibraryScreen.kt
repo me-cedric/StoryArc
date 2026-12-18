@@ -151,6 +151,7 @@ fun LibraryScreen(
     onOpenShelves: () -> Unit = {},
     /** Opens the add-a-Kavita-server sheet, which the app layer hosts. */
     onAddKavita: () -> Unit = {},
+    onAddKomga: () -> Unit = {},
     /** Opens the add-a-network-share sheet, which the app layer hosts. */
     onAddShare: () -> Unit = {},
     /** Asks every network source whether it is there. The app layer owns the secrets. */
@@ -632,6 +633,7 @@ fun LibraryScreen(
                             onAddFolder = { pickFolder.launch(null) },
                             onAddCatalogue = onAddCatalogue,
                             onAddKavita = onAddKavita,
+                            onAddKomga = onAddKomga,
                             onAddShare = onAddShare,
                         )
 

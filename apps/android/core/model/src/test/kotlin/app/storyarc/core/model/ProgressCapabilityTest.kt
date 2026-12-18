@@ -34,14 +34,14 @@ class ProgressCapabilityTest {
     }
 
     @Test
-    fun `exactly one of the four syncs, so the other three all state it`() {
+    fun `Kavita and Komga sync, so the other three all state it`() {
         // What keeps a *fifth* kind out of silence is not this assertion. The property is a
         // `when` used as an expression, so a new case is a compile error rather than a quiet
         // `false` -- a guarantee no test can fail on, which is why it is claimed here and not
         // in the name above. This pins the answer for the four kinds that exist, and it is
         // the assertion that breaks if a case is moved to the wrong arm.
         assertEquals(
-            listOf(SourceKind.KAVITA_SERVER),
+            listOf(SourceKind.KAVITA_SERVER, SourceKind.KOMGA_SERVER),
             SourceKind.entries.filter { it.syncsReadingProgress },
         )
     }

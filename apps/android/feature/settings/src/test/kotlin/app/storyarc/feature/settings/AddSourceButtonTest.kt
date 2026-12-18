@@ -40,6 +40,7 @@ class AddSourceButtonTest {
         onImport: () -> Unit = {},
         onAddCatalogue: () -> Unit = {},
         onAddKavita: () -> Unit = {},
+        onAddKomga: () -> Unit = {},
         onAddShare: () -> Unit = {},
     ) {
         compose.setContent {
@@ -54,6 +55,7 @@ class AddSourceButtonTest {
                     onImport = onImport,
                     onAddCatalogue = onAddCatalogue,
                     onAddKavita = onAddKavita,
+                    onAddKomga = onAddKomga,
                     onAddShare = onAddShare,
                 )
             }
@@ -105,5 +107,15 @@ class AddSourceButtonTest {
         assertFalse(catalogue)
         assertFalse(share)
         assertFalse(import)
+    }
+
+    @Test
+    fun `choosing Komga runs its own action`() {
+        var komga = false
+        showGroup(onAddKomga = { komga = true })
+        compose.onNodeWithText(string(R.string.sources_add)).performClick()
+        compose.onNodeWithText(string(R.string.sources_add_komga)).performClick()
+
+        assertTrue(komga)
     }
 }

@@ -9,6 +9,8 @@ import app.storyarc.feature.library.CatalogueConnection
 import app.storyarc.feature.library.CatalogueSheet
 import app.storyarc.feature.library.KavitaConnection
 import app.storyarc.feature.library.KavitaSheet
+import app.storyarc.feature.library.KomgaConnection
+import app.storyarc.feature.library.KomgaSheet
 import app.storyarc.feature.library.SmbConnection
 import app.storyarc.feature.library.SmbSheet
 import app.storyarc.feature.library.WebDavConnection
@@ -60,6 +62,20 @@ internal fun AppSheets(host: AppHost, sheet: AppSheet?) {
                 KavitaConnection(context, dependencies.credentials, dependencies.pins, dependencies.pinStore)
             }
             KavitaSheet(
+                connection = connection,
+                onAdd = { host.library.addSource(it); host.library.readServers(dependencies.pins) },
+                onDismiss = {
+                    dismiss()
+                    connection.reset()
+                },
+            )
+        }
+
+        AppSheet.AddKomga -> {
+            val connection = remember {
+                KomgaConnection(context, dependencies.credentials, dependencies.pins, dependencies.pinStore)
+            }
+            KomgaSheet(
                 connection = connection,
                 onAdd = { host.library.addSource(it); host.library.readServers(dependencies.pins) },
                 onDismiss = {
@@ -124,6 +140,14 @@ private fun ReconnectSheet(host: AppHost, source: Source) {
                     .apply { prefill(source) }
             }
             KavitaSheet(connection, onAdd = done, onDismiss = dismiss)
+        }
+
+        SourceKind.KOMGA_SERVER -> {
+            val connection = remember(source.id) {
+                KomgaConnection(context, dependencies.credentials, dependencies.pins, dependencies.pinStore)
+                    .apply { prefill(source) }
+            }
+            KomgaSheet(connection, onAdd = done, onDismiss = dismiss)
         }
 
         SourceKind.OPDS_CATALOG -> {

@@ -23,7 +23,7 @@ internal val SourceKind.icon: ImageVector
         SourceKind.LOCAL_FOLDER -> Icons.Filled.Folder
         SourceKind.NETWORK_SHARE -> Icons.Filled.Storage
         SourceKind.OPDS_CATALOG -> Icons.Filled.RssFeed
-        SourceKind.KAVITA_SERVER -> Icons.Filled.Dns
+        SourceKind.KAVITA_SERVER, SourceKind.KOMGA_SERVER -> Icons.Filled.Dns
     }
 
 @get:StringRes
@@ -33,6 +33,7 @@ internal val SourceKind.titleRes: Int
         SourceKind.NETWORK_SHARE -> R.string.source_kind_network_share_title
         SourceKind.OPDS_CATALOG -> R.string.source_kind_opds_title
         SourceKind.KAVITA_SERVER -> R.string.source_kind_kavita_title
+        SourceKind.KOMGA_SERVER -> R.string.source_kind_komga_title
     }
 
 @get:StringRes
@@ -42,6 +43,7 @@ internal val SourceKind.explanationRes: Int
         SourceKind.NETWORK_SHARE -> R.string.source_kind_network_share_explanation
         SourceKind.OPDS_CATALOG -> R.string.source_kind_opds_explanation
         SourceKind.KAVITA_SERVER -> R.string.source_kind_kavita_explanation
+        SourceKind.KOMGA_SERVER -> R.string.source_kind_komga_explanation
     }
 
 @get:StringRes

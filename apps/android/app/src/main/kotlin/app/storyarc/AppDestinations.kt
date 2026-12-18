@@ -78,6 +78,7 @@ private fun SearchDestination(host: AppHost) {
         // screen a reader with no books at all is most likely to be standing on.
         onAddCatalogue = { host.sheet(AppSheet.AddOnlineLibrary) },
         onAddKavita = { host.sheet(AppSheet.AddKavita) },
+        onAddKomga = { host.sheet(AppSheet.AddKomga) },
         onAddShare = { host.sheet(AppSheet.AddSharedFolder) },
     )
 }
@@ -129,6 +130,7 @@ private fun LibraryDestination(host: AppHost) {
         onSearchOnServer = { source, term -> host.browse(source, term) },
         onAddCatalogue = { host.sheet(AppSheet.AddOnlineLibrary) },
         onAddKavita = { host.sheet(AppSheet.AddKavita) },
+        onAddKomga = { host.sheet(AppSheet.AddKomga) },
         onAddShare = { host.sheet(AppSheet.AddSharedFolder) },
         onProbeSources = { origin ->
             // Asks every source once and then keeps asking while anything is away, per

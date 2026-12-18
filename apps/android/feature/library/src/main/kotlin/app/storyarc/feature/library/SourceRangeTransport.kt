@@ -111,7 +111,7 @@ class SourceRangeTransport(
         connection.readTimeout = TIMEOUT_MILLIS
         val credential = origin?.let(::credentialFor)
         if (credential != null) {
-            connection.setRequestProperty("Authorization", credential.header)
+            connection.setRequestProperty(credential.headerName, credential.header)
         }
         if (connection is HttpsURLConnection) OpdsTrust.install(connection, pins)
         return connection

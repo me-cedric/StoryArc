@@ -577,4 +577,27 @@
     <string name="webdav_error_clear_text">This address would send your password without encryption. Use https, or an address on your own network.</string>
     <string name="webdav_error_hostile">The server sent an answer that the app will not read.</string>
     <string name="webdav_error_secret_not_stored">This device would not store the password, so the folder was not added. Nothing was saved half-finished.</string>
+    <string name="source_kind_komga_title">Komga server</string>
+    <string name="source_kind_komga_explanation">Libraries, read lists and synced progress</string>
+    <string name="komga_title">Komga server</string>
+    <string name="komga_address_prompt">komga.example.com</string>
+    <string name="komga_address_hint">The server’s address. Leave out /api.</string>
+    <string name="komga_user_label">User name (optional)</string>
+    <string name="komga_user_hint">Leave it empty to sign in with an API key.</string>
+    <string name="komga_secret_label">API key or password</string>
+    <string name="komga_secret_hint">It is kept in this device’s secure storage.</string>
+    <string name="komga_error_not_komga">That address answered, but not like a Komga server.</string>
+    <string name="komga_error_rejected">Komga refused that key or password. Check it in your Komga account settings.</string>
+    <string name="komga_error_clear_text">StoryArc will not send a password over an unencrypted connection to a server outside your network. Use https.</string>
+    <string name="komga_error_secret_not_stored">This device would not store the credentials, so the server was not added. Nothing was saved half-finished.</string>
+    <string name="komga_libraries">Libraries</string>
+    <string name="komga_library_unavailable">Unavailable</string>
+    <string name="komga_series_read">%1$d of %2$d read</string>
+    <string name="komga_book_unservable">The server cannot read this file.</string>
+    <string name="komga_book_pages">%1$d pages</string>
+    <string name="komga_mark_read">Mark as read</string>
+    <string name="komga_mark_unread">Mark as unread</string>
+    <string name="komga_read_lists">Read lists</string>
+    <string name="komga_collections">Collections</string>
+    <string name="komga_lists_unsupported">This server cannot list them.</string>
 </resources>

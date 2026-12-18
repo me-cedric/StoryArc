@@ -376,4 +376,5 @@
     <string name="kosync_status_refused">The server did not accept this user name and password.</string>
     <string name="kosync_untrusted">The certificate of %1$s is not trusted. Its fingerprint is %2$s. Trust it only if it matches the one your server shows.</string>
     <string name="kosync_trust">Trust this certificate</string>
+    <string name="sources_add_komga">Komga server</string>
 </resources>

@@ -76,6 +76,7 @@ internal fun SearchAtRest(
     /** The three the app layer owns, because each opens a sheet only it can put up. */
     onAddCatalogue: () -> Unit,
     onAddKavita: () -> Unit,
+    onAddKomga: () -> Unit = {},
     onAddShare: () -> Unit,
     /**
      * A long press on a suggestion opens [PublicationActionMenu] built from these.
@@ -98,6 +99,7 @@ internal fun SearchAtRest(
             onAddFolder = onAddFolder,
             onAddCatalogue = onAddCatalogue,
             onAddKavita = onAddKavita,
+            onAddKomga = onAddKomga,
             onAddShare = onAddShare,
             modifier = modifier,
         )
@@ -263,6 +265,7 @@ private fun SearchNothingToSuggest(
     onAddFolder: () -> Unit,
     onAddCatalogue: () -> Unit,
     onAddKavita: () -> Unit,
+    onAddKomga: () -> Unit = {},
     onAddShare: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -308,6 +311,7 @@ private fun SearchNothingToSuggest(
                     onAddFolder = onAddFolder,
                     onAddCatalogue = onAddCatalogue,
                     onAddKavita = onAddKavita,
+                    onAddKomga = onAddKomga,
                     onAddShare = onAddShare,
                 )
             }
@@ -329,6 +333,7 @@ private fun SearchAddSourceMenu(
     onAddFolder: () -> Unit,
     onAddCatalogue: () -> Unit,
     onAddKavita: () -> Unit,
+    onAddKomga: () -> Unit = {},
     onAddShare: () -> Unit,
 ) {
     var open by remember { mutableStateOf(false) }
@@ -355,6 +360,10 @@ private fun SearchAddSourceMenu(
         SearchAddSourceItem(R.string.kavita_title, Icons.Filled.Dns) {
             open = false
             onAddKavita()
+        }
+        SearchAddSourceItem(R.string.komga_title, Icons.Filled.Dns) {
+            open = false
+            onAddKomga()
         }
         SearchAddSourceItem(R.string.smb_title, Icons.Filled.Storage) {
             open = false

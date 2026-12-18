@@ -173,6 +173,9 @@ internal object ServerLibrary {
 
             // Already in the library: its files are what the scan walks.
             SourceKind.LOCAL_FOLDER -> null
+
+            // Komga adds nothing to the unified library: it is browsed on its own screen.
+            SourceKind.KOMGA_SERVER -> null
         }
 
     /** A source that refused, or was never configured, gave nothing and held nothing back. */

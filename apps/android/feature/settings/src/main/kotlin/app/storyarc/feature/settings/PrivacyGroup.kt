@@ -94,7 +94,7 @@ internal fun PrivacyGroup(
     // Bumped by a clear of the history, so the statistics read the store again.
     var cleared by remember { mutableIntStateOf(0) }
     val hasSynchronizingSource = remember {
-        SourceStore.open(context).registry().sources.any { it.kind == SourceKind.KAVITA_SERVER }
+        SourceStore.open(context).registry().sources.any { it.kind == SourceKind.KAVITA_SERVER || it.kind == SourceKind.KOMGA_SERVER }
     }
 
     if (confirmingHistory) {

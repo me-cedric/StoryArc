@@ -8,6 +8,7 @@ enum class SourceKind {
     NETWORK_SHARE,
     OPDS_CATALOG,
     KAVITA_SERVER,
+    KOMGA_SERVER,
     ;
 
     /**
@@ -31,7 +32,7 @@ enum class SourceKind {
     val hasItsOwnBrowser: Boolean
         get() = when (this) {
             LOCAL_FOLDER -> false
-            NETWORK_SHARE, OPDS_CATALOG, KAVITA_SERVER -> true
+            NETWORK_SHARE, OPDS_CATALOG, KAVITA_SERVER, KOMGA_SERVER -> true
         }
 
     /**
@@ -54,7 +55,7 @@ enum class SourceKind {
     val syncsReadingProgress: Boolean
         get() = when (this) {
             LOCAL_FOLDER, NETWORK_SHARE, OPDS_CATALOG -> false
-            KAVITA_SERVER -> true
+            KAVITA_SERVER, KOMGA_SERVER -> true
         }
 }
 

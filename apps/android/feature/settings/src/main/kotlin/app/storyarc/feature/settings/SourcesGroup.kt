@@ -93,6 +93,7 @@ internal fun SourcesGroup(
     onImport: () -> Unit = {},
     onAddCatalogue: () -> Unit = {},
     onAddKavita: () -> Unit = {},
+    onAddKomga: () -> Unit = {},
     onAddShare: () -> Unit = {},
     modifier: Modifier = Modifier,
     /**
@@ -186,6 +187,7 @@ internal fun SourcesGroup(
             onImport = onImport,
             onAddCatalogue = onAddCatalogue,
             onAddKavita = onAddKavita,
+            onAddKomga = onAddKomga,
             onAddShare = onAddShare,
         )
 
@@ -251,7 +253,7 @@ internal fun icon(kind: SourceKind): ImageVector = when (kind) {
     SourceKind.LOCAL_FOLDER -> Icons.Filled.Folder
     SourceKind.NETWORK_SHARE -> Icons.Filled.Storage
     SourceKind.OPDS_CATALOG -> Icons.Filled.RssFeed
-    SourceKind.KAVITA_SERVER -> Icons.Filled.Dns
+    SourceKind.KAVITA_SERVER, SourceKind.KOMGA_SERVER -> Icons.Filled.Dns
 }
 
 /**
@@ -267,6 +269,7 @@ private fun AddSourceButton(
     onImport: () -> Unit,
     onAddCatalogue: () -> Unit,
     onAddKavita: () -> Unit,
+    onAddKomga: () -> Unit = {},
     onAddShare: () -> Unit,
 ) {
     var open by remember { mutableStateOf(false) }
@@ -286,6 +289,7 @@ private fun AddSourceButton(
             )
             AddSourceItem(SourceKind.OPDS_CATALOG, R.string.sources_add_catalogue, onAddCatalogue) { open = false }
             AddSourceItem(SourceKind.KAVITA_SERVER, R.string.sources_add_kavita, onAddKavita) { open = false }
+            AddSourceItem(SourceKind.KOMGA_SERVER, R.string.sources_add_komga, onAddKomga) { open = false }
             AddSourceItem(SourceKind.NETWORK_SHARE, R.string.sources_add_share, onAddShare) { open = false }
         }
     }

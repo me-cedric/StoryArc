@@ -27,6 +27,9 @@ sealed class OpdsCredential {
     data class Basic(val user: String, val password: String) : OpdsCredential()
     data class Bearer(val token: String) : OpdsCredential()
 
+    /** A key in a header of its own, such as Komga's `X-API-Key`. */
+    data class Header(val name: String, val value: String) : OpdsCredential()
+
     /**
      * The credential written as one string, for the secure store.
      *
@@ -38,6 +41,7 @@ sealed class OpdsCredential {
         get() = when (this) {
             is Basic -> "basic\n$user\n$password"
             is Bearer -> "bearer\n$token"
+            is Header -> "header\n$name\n$value"
         }
 
     companion object {
@@ -57,6 +61,8 @@ sealed class OpdsCredential {
                     if (pair.size != 2) null else Basic(pair[0], pair[1])
                 }
                 "bearer" -> Bearer(head[1])
+                "header" -> head[1].split("\n", limit = 2).takeIf { it.size == 2 && it[0].isNotEmpty() }
+                    ?.let { Header(it[0], it[1]) }
                 "query" -> of(head[1].substringAfter('\n', ""))
                 else -> null
             }
@@ -97,7 +103,12 @@ sealed class OpdsCredential {
             is Basic -> "Basic " + java.util.Base64.getEncoder()
                 .encodeToString("$user:$password".toByteArray())
             is Bearer -> "Bearer $token"
+            is Header -> value
         }
+
+    /** The header [header] goes in: `Authorization`, unless the credential names its own. */
+    val headerName: String
+        get() = if (this is Header) name else "Authorization"
 }
 
 /**
@@ -381,7 +392,7 @@ class OpdsClient(
         connection.readTimeout = TIMEOUT_MILLIS
         connection.setRequestProperty("Accept", accept)
         if (credential != null && home?.admits(url) == true) {
-            connection.setRequestProperty("Authorization", credential.header)
+            connection.setRequestProperty(credential.headerName, credential.header)
         }
         // Open-ended, because the app wants the rest of the file and not a window into it.
         // `If-Range` travels with it and is not optional: it is the whole of what makes the

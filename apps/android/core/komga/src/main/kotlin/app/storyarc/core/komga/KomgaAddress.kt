@@ -1,5 +1,6 @@
 package app.storyarc.core.komga
 
+import app.storyarc.core.catalogue.OpdsCredential
 import app.storyarc.core.catalogue.WebDavAddress
 import java.net.URI
 import java.net.URLEncoder
@@ -24,6 +25,16 @@ data class KomgaAddress(
         } else {
             "Authorization" to "Basic " + Base64.getEncoder().encodeToString("$username:$secret".toByteArray())
         }
+
+    /** The credential as the secure store holds it: the catalogue's own format, so a download that resumes after a restart still carries it. */
+    val credential: OpdsCredential
+        get() = if (username.isNullOrEmpty()) {
+            OpdsCredential.Header("X-API-Key", secret)
+        } else {
+            OpdsCredential.Basic(username, secret)
+        }
+
+    val stored: String get() = credential.stored
 
     /**
      * Whether the credential may not be sent: `http` to a host that is not on the local network.
@@ -50,6 +61,13 @@ data class KomgaAddress(
         "KomgaAddress(base=$base, username=$username, secret=${if (secret.isEmpty()) "none" else "redacted"})"
 
     companion object {
+        /** An address read back from [stored], or null when it holds no credential this kind knows. */
+        fun fromStored(base: String, stored: String): KomgaAddress? = when (val held = OpdsCredential.of(stored)) {
+            is OpdsCredential.Header -> if (held.name == "X-API-Key") from(base, held.value) else null
+            is OpdsCredential.Basic -> from(base, held.password, held.user)
+            else -> null
+        }
+
         /**
          * An id as one path segment: whatever it holds, it cannot climb out of its route.
          * An id that is empty, `.` or `..` is refused with [KomgaError.BadAddress], because `.` is not encoded.

@@ -246,6 +246,7 @@ sealed interface Screen {
 sealed interface AppSheet {
     data object AddOnlineLibrary : AppSheet
     data object AddKavita : AppSheet
+    data object AddKomga : AppSheet
     data object AddSharedFolder : AppSheet
 
     /** The other transport of a network share: a WebDAV folder, added by its address. */

@@ -88,6 +88,18 @@ class KomgaTest {
     }
 
     @Test
+    fun theStoredSecretReadsBackAsTheSameAddress() {
+        for (user in listOf(null, "ann")) {
+            val address = KomgaAddress.from("https://k.example", "p\nw", user)!!
+            assertEquals(address, KomgaAddress.fromStored("https://k.example", address.stored))
+        }
+        assertEquals("header\nX-API-Key\nkey", KomgaAddress.from("https://k.example", "key")!!.stored)
+        assertEquals("basic\nann\npw", KomgaAddress.from("https://k.example", "pw", "ann")!!.stored)
+        assertNull(KomgaAddress.fromStored("https://k.example", "bearer\nsomething"))
+        assertNull(KomgaAddress.fromStored("https://k.example", "header\nOther\nkey"))
+    }
+
+    @Test
     fun clearTextToAPublicHostIsRefusedAndTheLocalNetworkIsNot() {
         fun refused(base: String) = KomgaAddress.from(base, "key")!!.refusesClearTextCredentials
         assertTrue(refused("http://komga.example.com"))

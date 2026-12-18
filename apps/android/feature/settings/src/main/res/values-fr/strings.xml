@@ -358,4 +358,5 @@
     <string name="kosync_status_refused">Le serveur n’a pas accepté ce nom d’utilisateur et ce mot de passe.</string>
     <string name="kosync_untrusted">Le certificat de %1$s n’est pas approuvé. Son empreinte est %2$s. Ne l’approuvez que si elle correspond à celle de votre serveur.</string>
     <string name="kosync_trust">Approuver ce certificat</string>
+    <string name="sources_add_komga">Serveur Komga</string>
 </resources>

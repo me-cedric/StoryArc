@@ -111,6 +111,7 @@ internal fun SettingsHost(
         onImportSource = { importSource.launch(arrayOf("*/*")) },
         onAddCatalogue = { host.sheet(AppSheet.AddOnlineLibrary) },
         onAddKavita = { host.sheet(AppSheet.AddKavita) },
+        onAddKomga = { host.sheet(AppSheet.AddKomga) },
         onAddShare = { host.sheet(AppSheet.AddSharedFolder) },
         onSourceAction = { source, action ->
             when (action) {

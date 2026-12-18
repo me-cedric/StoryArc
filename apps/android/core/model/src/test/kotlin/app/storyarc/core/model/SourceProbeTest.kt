@@ -71,5 +71,6 @@ class SourceProbeTest {
         assertTrue(SourceProbe.isRemote(SourceKind.NETWORK_SHARE))
         assertTrue(SourceProbe.isRemote(SourceKind.OPDS_CATALOG))
         assertTrue(SourceProbe.isRemote(SourceKind.KAVITA_SERVER))
+        assertTrue(SourceProbe.isRemote(SourceKind.KOMGA_SERVER))
     }
 }

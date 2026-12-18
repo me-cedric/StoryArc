@@ -291,6 +291,7 @@ internal fun HomeDestination(host: AppHost) {
         // what the library offers rather than a file and a folder alone.
         onAddCatalogue = { host.sheet(AppSheet.AddOnlineLibrary) },
         onAddKavita = { host.sheet(AppSheet.AddKavita) },
+        onAddKomga = { host.sheet(AppSheet.AddKomga) },
         onAddShare = { host.sheet(AppSheet.AddSharedFolder) },
         shelves = listing,
         serverArtwork = { shelf -> homeShelfArtwork(host, shelf) },

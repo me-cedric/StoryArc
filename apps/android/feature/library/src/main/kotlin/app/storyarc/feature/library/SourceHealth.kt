@@ -6,6 +6,8 @@ import app.storyarc.core.catalogue.OpdsError
 import app.storyarc.core.catalogue.WebDavClient
 import app.storyarc.core.kavita.KavitaClient
 import app.storyarc.core.kavita.KavitaError
+import app.storyarc.core.komga.KomgaClient
+import app.storyarc.core.komga.KomgaError
 import app.storyarc.core.model.Source
 import app.storyarc.core.model.SourceConnectionState
 import app.storyarc.core.model.SourceKind
@@ -28,6 +30,7 @@ object SourceHealth {
     fun canProbe(source: Source): Boolean =
         source.kind == SourceKind.OPDS_CATALOG ||
             source.kind == SourceKind.KAVITA_SERVER ||
+            source.kind == SourceKind.KOMGA_SERVER ||
             source.kind == SourceKind.NETWORK_SHARE
 
     /**
@@ -70,6 +73,17 @@ object SourceHealth {
                 KavitaClient(page.address).connect()
                 SourceConnectionState.Connected
             } catch (error: KavitaError.KeyRejected) {
+                SourceConnectionState.Unauthorized(unauthorizedReason)
+            } catch (error: Exception) {
+                SourceConnectionState.Unreachable(now)
+            }
+        }
+
+        KomgaSourcePage.of(source, credentials)?.let { page ->
+            return try {
+                KomgaClient(page.address, pins).connect()
+                SourceConnectionState.Connected
+            } catch (error: KomgaError.Unauthorized) {
                 SourceConnectionState.Unauthorized(unauthorizedReason)
             } catch (error: Exception) {
                 SourceConnectionState.Unreachable(now)

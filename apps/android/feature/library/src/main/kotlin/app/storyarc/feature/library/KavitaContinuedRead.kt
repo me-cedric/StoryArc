@@ -126,7 +126,7 @@ private fun LibraryViewModel.firstSliceFor(sourceId: UUID): Int =
         SourceKind.NETWORK_SHARE -> SmbContributor.FIRST_SLICE
         // A catalogue's first slice is one feed page, whatever size the server chose --
         // nothing here names that number, so there is no total to divide it into either.
-        SourceKind.OPDS_CATALOG, SourceKind.LOCAL_FOLDER, null -> 0
+        SourceKind.OPDS_CATALOG, SourceKind.LOCAL_FOLDER, SourceKind.KOMGA_SERVER, null -> 0
     }
 
 /**

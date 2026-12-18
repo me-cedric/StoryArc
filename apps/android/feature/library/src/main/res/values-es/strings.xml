@@ -521,4 +521,27 @@
     <string name="webdav_error_clear_text">Esta dirección enviaría tu contraseña sin cifrar. Usa https o una dirección de tu propia red.</string>
     <string name="webdav_error_hostile">El servidor envió una respuesta que la app no leerá.</string>
     <string name="webdav_error_secret_not_stored">Este dispositivo no quiso guardar la contraseña, así que no se añadió la carpeta. No se guardó nada a medias.</string>
+    <string name="source_kind_komga_title">Servidor Komga</string>
+    <string name="source_kind_komga_explanation">Bibliotecas, listas de lectura y progreso sincronizado</string>
+    <string name="komga_title">Servidor Komga</string>
+    <string name="komga_address_prompt">komga.example.com</string>
+    <string name="komga_address_hint">La dirección del servidor, sin /api.</string>
+    <string name="komga_user_label">Nombre de usuario (opcional)</string>
+    <string name="komga_user_hint">Déjalo vacío para iniciar sesión con una clave de API.</string>
+    <string name="komga_secret_label">Clave de API o contraseña</string>
+    <string name="komga_secret_hint">Se guarda en el almacenamiento seguro de este dispositivo.</string>
+    <string name="komga_error_not_komga">Esa dirección respondió, pero no como un servidor Komga.</string>
+    <string name="komga_error_rejected">Komga rechazó esa clave o contraseña. Compruébala en los ajustes de tu cuenta de Komga.</string>
+    <string name="komga_error_clear_text">StoryArc no enviará una contraseña sin cifrar a un servidor fuera de tu red. Usa https.</string>
+    <string name="komga_error_secret_not_stored">Este dispositivo no guardó las credenciales, así que no se añadió el servidor. No se guardó nada a medias.</string>
+    <string name="komga_libraries">Bibliotecas</string>
+    <string name="komga_library_unavailable">No disponible</string>
+    <string name="komga_series_read">%1$d de %2$d leídos</string>
+    <string name="komga_book_unservable">El servidor no puede leer este archivo.</string>
+    <string name="komga_book_pages">%1$d páginas</string>
+    <string name="komga_mark_read">Marcar como leído</string>
+    <string name="komga_mark_unread">Marcar como no leído</string>
+    <string name="komga_read_lists">Listas de lectura</string>
+    <string name="komga_collections">Colecciones</string>
+    <string name="komga_lists_unsupported">Este servidor no puede listarlas.</string>
 </resources>

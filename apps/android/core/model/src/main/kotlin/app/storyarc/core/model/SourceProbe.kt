@@ -68,6 +68,6 @@ object SourceProbe {
      */
     fun isRemote(kind: SourceKind): Boolean = when (kind) {
         SourceKind.LOCAL_FOLDER -> false
-        SourceKind.NETWORK_SHARE, SourceKind.OPDS_CATALOG, SourceKind.KAVITA_SERVER -> true
+        SourceKind.NETWORK_SHARE, SourceKind.OPDS_CATALOG, SourceKind.KAVITA_SERVER, SourceKind.KOMGA_SERVER -> true
     }
 }

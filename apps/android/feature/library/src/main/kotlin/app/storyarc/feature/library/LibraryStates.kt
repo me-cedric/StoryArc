@@ -81,6 +81,7 @@ internal fun EmptyLibrary(
     onAddFolder: () -> Unit,
     onAddCatalogue: () -> Unit,
     onAddKavita: () -> Unit,
+    onAddKomga: () -> Unit = {},
     onAddShare: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -132,6 +133,7 @@ internal fun EmptyLibrary(
             onOpenFile = onOpenFile,
             onAddCatalogue = onAddCatalogue,
             onAddKavita = onAddKavita,
+            onAddKomga = onAddKomga,
             onAddShare = onAddShare,
         )
     }
@@ -216,6 +218,7 @@ private fun AddBooksButton(
     onOpenFile: () -> Unit,
     onAddCatalogue: () -> Unit,
     onAddKavita: () -> Unit,
+    onAddKomga: () -> Unit = {},
     onAddShare: () -> Unit,
 ) {
     var open by remember { mutableStateOf(false) }
@@ -230,6 +233,7 @@ private fun AddBooksButton(
             onImport = onOpenFile,
             onAddCatalogue = onAddCatalogue,
             onAddKavita = onAddKavita,
+            onAddKomga = onAddKomga,
             onAddShare = onAddShare,
         )
     }

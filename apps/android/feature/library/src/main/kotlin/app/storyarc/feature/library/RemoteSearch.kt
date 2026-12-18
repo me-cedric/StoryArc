@@ -34,7 +34,7 @@ internal object RemoteSearch {
      */
     fun answers(source: Source): Boolean = when (source.kind) {
         SourceKind.KAVITA_SERVER, SourceKind.OPDS_CATALOG -> true
-        SourceKind.LOCAL_FOLDER, SourceKind.NETWORK_SHARE -> false
+        SourceKind.LOCAL_FOLDER, SourceKind.NETWORK_SHARE, SourceKind.KOMGA_SERVER -> false
     }
 
     /** A library that had nothing to say and no way to say why. */

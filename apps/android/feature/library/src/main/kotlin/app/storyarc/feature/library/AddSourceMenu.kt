@@ -32,6 +32,7 @@ fun AddSourceMenu(
     onAddFolder: () -> Unit,
     onAddCatalogue: () -> Unit,
     onAddKavita: () -> Unit = {},
+    onAddKomga: () -> Unit = {},
     onAddShare: () -> Unit = {},
     /**
      * Copies one publication into the app's own storage.
@@ -57,6 +58,7 @@ fun AddSourceMenu(
             onImport = onImport,
             onAddCatalogue = onAddCatalogue,
             onAddKavita = onAddKavita,
+            onAddKomga = onAddKomga,
             onAddShare = onAddShare,
         )
     }
@@ -83,6 +85,7 @@ internal fun AddSourceItems(
     onImport: () -> Unit,
     onAddCatalogue: () -> Unit,
     onAddKavita: () -> Unit,
+    onAddKomga: () -> Unit = {},
     onAddShare: () -> Unit,
 ) {
     SourceKindItem(SourceKind.LOCAL_FOLDER, onChosen, onAddFolder)
@@ -96,6 +99,7 @@ internal fun AddSourceItems(
     )
     SourceKindItem(SourceKind.OPDS_CATALOG, onChosen, onAddCatalogue)
     SourceKindItem(SourceKind.KAVITA_SERVER, onChosen, onAddKavita)
+    SourceKindItem(SourceKind.KOMGA_SERVER, onChosen, onAddKomga)
     SourceKindItem(SourceKind.NETWORK_SHARE, onChosen, onAddShare)
 }
 

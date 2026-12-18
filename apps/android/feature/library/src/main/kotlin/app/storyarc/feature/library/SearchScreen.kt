@@ -68,6 +68,7 @@ fun SearchScreen(
      */
     onAddCatalogue: () -> Unit,
     onAddKavita: () -> Unit,
+    onAddKomga: () -> Unit = {},
     onAddShare: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -178,6 +179,7 @@ fun SearchScreen(
             onAddFolder = { pickFolder.launch(null) },
             onAddCatalogue = onAddCatalogue,
             onAddKavita = onAddKavita,
+            onAddKomga = onAddKomga,
             onAddShare = onAddShare,
             modifier = Modifier.fillMaxSize().padding(padding),
         )
