@@ -34,7 +34,8 @@ struct SyncWiringTests {
         let actions = try source("App/StoryArcAppActions.swift")
         #expect(actions.contains("if let closed { await syncAfterLeaving(closed.publication) }"))
         let wiring = try source("App/LibrarySyncWiring.swift")
-        #expect(wiring.contains("leftPublication(ownedByKavita: kavitaProgress.origin(of: publication.id) != nil)"))
+        #expect(wiring.contains("leftPublication(ownedByKavita: kavitaProgress.origin(of: publication.id) != nil"))
+        #expect(wiring.contains("|| komgaProgress.origin(of: publication.id) != nil)"))
     }
 
     @Test("The background refresh is registered, declared, and runs the same sync")
