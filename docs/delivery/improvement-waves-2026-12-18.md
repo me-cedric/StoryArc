@@ -28,12 +28,12 @@ them. This page is the record to resume from. The integration branch is
 
 | Wave | Change | Scope | State |
 | --- | --- | --- | --- |
-| 1 | `lock-screen-download-progress` | iOS Live Activity and Android Live Update for the download queue | started |
-| 1 | `ios-app-actions` | App Intents and App Shortcuts on iOS, equal to the Android actions | started |
-| 1 | `private-trust-and-large-screens` | Private CA trust for Kavita; the reader orientation lock on large screens under API 37 | started |
-| 2 | `look-up-and-translate` | Look up and translate a text selection, with system sheets | open |
-| 2 | `reading-statistics` | Time read, books finished and streak, on the device only | open |
-| 2 | `e-ink-reading-mode` | No animation, high contrast, for e-ink Android devices | open |
+| 1 | `lock-screen-download-progress` | iOS Live Activity and Android Live Update for the download queue | built, device checks open |
+| 1 | `ios-app-actions` | App Intents and App Shortcuts on iOS, equal to the Android actions | built, device checks open |
+| 1 | `private-trust-and-large-screens` | Private CA trust for Kavita; the reader orientation lock on large screens under API 37 | built, device checks open |
+| 2 | `look-up-and-translate` | Look up and translate a text selection, with system sheets | started |
+| 2 | `reading-statistics` | Time read, books finished and streak, on the device only | started |
+| 2 | `e-ink-reading-mode` | No animation, high contrast, for e-ink Android devices | started |
 | 3 | `koreader-progress-sync` | Progress sync through a KOReader sync server | open |
 | 3 | `webdav-source` | WebDAV as a source kind | open |
 | 3 | `opds-page-streaming` | Read a comic from an OPDS-PSE catalogue with no full download | open |
