@@ -273,7 +273,7 @@ public struct SettingsView: View {
                 readerStore: readerStore,
                 downloadedBytes: bytesOnDisk,
                 onClearDownloads: onClearDownloads,
-                hasSynchronizingSource: sources.contains { $0.kind == .kavitaServer },
+                hasSynchronizingSource: sources.contains { $0.kind == .kavitaServer || $0.kind == .komgaServer },
                 highlight: highlight
             )
         case .about: AboutSettings()
