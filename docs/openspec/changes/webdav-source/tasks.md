@@ -15,6 +15,7 @@ watched it work on a device or against a real WebDAV server.
 - [x] 1.8 `WebDavBrowserScreen`, reached from the source tap (`Screen.WebDav`); `WebDavSourceTest` asserts the rows.
 - [ ] 1.9 Device check on API 36 against `scripts/webdav-server.mjs` and a Nextcloud: add, read, stream, download, offline grey, rejected password.
 - [x] 1.10 `WebDavTrustTest`: a self-signed server over TLS, driven end to end. The untrusted certificate is refused before any request or password reaches the server, the pinned one lists, a pin for another certificate does not. Seen to fail when the trust check was removed. The same file asserts that `HttpURLConnection` refuses `PROPFIND`, which is why the client is a socket client.
+- [x] 1.11 `WebDavTest`: a redirect whose `Location` is not a URI (a space, a brace) is `NotWebDav`, never an exception. Seen to fail before the fix.
 
 ## 2. iOS
 

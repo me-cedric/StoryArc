@@ -68,7 +68,8 @@ class WebDavClient(
             when (answer.status) {
                 207 -> return@withContext WebDavListing.parse(answer.body, target, address.origin)
                 301, 302, 307, 308 -> {
-                    val moved = answer.location?.let { URI(address.url(target)).resolve(it) }
+                    // A Location with a space or a brace is not a URI: it is no answer, not a crash.
+                    val moved = answer.location?.let { runCatching { URI(address.url(target)).resolve(it) }.getOrNull() }
                     if (moved == null || OpdsOrigin.of(moved.toString()) != address.origin) {
                         throw WebDavError.NotWebDav(answer.status)
                     }

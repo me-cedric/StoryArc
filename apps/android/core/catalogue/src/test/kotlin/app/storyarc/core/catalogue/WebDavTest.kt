@@ -236,6 +236,19 @@ class WebDavTest {
     }
 
     @Test
+    fun aRedirectToAnAddressThatIsNotAUriIsNotWebDavAndNeverACrash() = runBlocking {
+        for (location in listOf("/dav/my comics/", "/dav/{comics}/")) {
+            server.removeContext("/")
+            server.createContext("/") { exchange ->
+                exchange.responseHeaders.add("Location", location)
+                exchange.sendResponseHeaders(301, -1)
+                exchange.close()
+            }
+            assertEquals(WebDavError.NotWebDav(301), failure { WebDavClient(WebDavAddress.parse(base)!!).list() })
+        }
+    }
+
+    @Test
     fun anAnswerOverTheSizeCapIsRefused() = runBlocking {
         body = " ".repeat(5 * 1024 * 1024)
         assertEquals(WebDavError.Hostile, failure { WebDavClient(WebDavAddress.parse(base)!!).list() })
