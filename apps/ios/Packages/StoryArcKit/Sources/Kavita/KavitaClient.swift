@@ -29,14 +29,14 @@ public actor KavitaClient {
     /// What the server said about itself, once it has been asked.
     public private(set) var identity: KavitaIdentity?
 
+    // shortcut: a process-wide default, not a parameter on each of the call sites; make it
+    // a parameter when a second pin set can exist.
     /// The certificates a reader has pinned, applied by the same rule as an OPDS catalogue.
     ///
     /// Set once at launch to the app's one pin set. `Kavita` cannot see that set, which lives
     /// above `Persistence`, so the app hands it in. Empty until then, so a client built in a
     /// test pins nothing.
-    // shortcut: a process-wide default, not a parameter on each of the call sites; make it
-    // a parameter when a second pin set can exist.
-    public nonisolated(unsafe) static var defaultPins = CertificatePins()
+    nonisolated(unsafe) public static var defaultPins = CertificatePins()
 
     private let trust: OpdsTrustDelegate
 

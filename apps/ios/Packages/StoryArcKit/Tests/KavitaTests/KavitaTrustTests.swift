@@ -94,10 +94,12 @@ private final class TLSServer: @unchecked Sendable {
         )
         #expect(status == errSecSuccess)
         let entry = try #require((items as? [[String: Any]])?.first)
-        let identity = try #require(entry[kSecImportItemIdentity as String]) as! SecIdentity // swiftlint:disable:this force_cast
+        // swiftlint:disable:next force_cast
+        let identity = try #require(entry[kSecImportItemIdentity as String]) as! SecIdentity
 
         let tls = NWProtocolTLS.Options()
-        sec_protocol_options_set_local_identity(tls.securityProtocolOptions, try #require(sec_identity_create(identity)))
+        let local = try #require(sec_identity_create(identity))
+        sec_protocol_options_set_local_identity(tls.securityProtocolOptions, local)
         let listener = try NWListener(using: NWParameters(tls: tls, tcp: .init()))
         listener.newConnectionHandler = { connection in
             connection.start(queue: .global())
