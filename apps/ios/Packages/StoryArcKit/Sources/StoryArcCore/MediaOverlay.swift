@@ -66,7 +66,7 @@ public enum MediaOverlayParser {
     /// Full (`1:02:03.5`), partial (`02:03.5`) and timecount (`3.5s`, `1500ms`, `2min`, `1h`, or a
     /// bare number of seconds). Negative, non-finite and absurdly long values are refused.
     public static func clock(_ value: String) -> Double? {
-        let text = value.trimmingCharacters(in: .whitespaces)
+        let text = value.trimmingCharacters(in: blanks)
         guard !text.isEmpty else { return nil }
         let seconds: Double?
         if text.contains(":") {
@@ -123,9 +123,12 @@ public enum MediaOverlayParser {
 
     // MARK: - Private
 
+    /// What SMIL trims around a clock value: a space or a tab, and no Unicode space. Android trims the same two.
+    private static let blanks = CharacterSet(charactersIn: " \t")
+
     /// A non-negative decimal with an optional fraction, and nothing else.
     private static func number(_ text: String) -> Double? {
-        let trimmed = text.trimmingCharacters(in: .whitespaces)
+        let trimmed = text.trimmingCharacters(in: blanks)
         let sides = trimmed.split(separator: ".", omittingEmptySubsequences: false)
         guard (1...2).contains(sides.count),
               sides.allSatisfy({ $0.allSatisfy(\.isASCIIDigit) }),

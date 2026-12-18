@@ -30,6 +30,8 @@ class MediaOverlayTest {
         assertEquals(1.5, MediaOverlayParser.clock("1500ms")!!, 0.0)
         assertEquals(120.0, MediaOverlayParser.clock("2min")!!, 0.0)
         assertEquals(3600.0, MediaOverlayParser.clock("1h")!!, 0.0)
+        assertEquals(3.5, MediaOverlayParser.clock(" \t3.5s\t ")!!, 0.0)
+        assertNull(MediaOverlayParser.clock("\u00A03.5s"))
         assertEquals(4.0, MediaOverlayParser.clock("4")!!, 0.0)
         assertEquals(0.5, MediaOverlayParser.clock(" .5 ")!!, 0.0)
     }

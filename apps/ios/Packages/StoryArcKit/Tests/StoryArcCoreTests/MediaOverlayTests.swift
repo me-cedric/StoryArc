@@ -30,6 +30,8 @@ struct MediaOverlayTests {
         #expect(MediaOverlayParser.clock("1500ms") == 1.5)
         #expect(MediaOverlayParser.clock("2min") == 120)
         #expect(MediaOverlayParser.clock("1h") == 3600)
+        #expect(MediaOverlayParser.clock(" \t3.5s\t ") == 3.5)
+        #expect(MediaOverlayParser.clock("\u{00A0}3.5s") == nil)
         #expect(MediaOverlayParser.clock("4") == 4)
         #expect(MediaOverlayParser.clock(" .5 ") == 0.5)
     }
