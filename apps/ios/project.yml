@@ -104,6 +104,8 @@ targets:
         product: Formats
       - package: StoryArcKit
         product: Komga
+      - package: StoryArcKit
+        product: Audiobookshelf
       - package: StoryArcEpub
         product: EpubReaderFeature
       # Embedded in the app, which is the only way WidgetKit finds a widget.

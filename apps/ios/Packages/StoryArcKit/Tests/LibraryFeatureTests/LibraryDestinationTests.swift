@@ -102,6 +102,7 @@ struct BrowsableSourceTests {
         #expect(SourceKind.opdsCatalog.hasItsOwnBrowser)
         #expect(SourceKind.kavitaServer.hasItsOwnBrowser)
         #expect(SourceKind.komgaServer.hasItsOwnBrowser)
+        #expect(SourceKind.audiobookshelfServer.hasItsOwnBrowser)
         #expect(SourceKind.networkShare.hasItsOwnBrowser)
     }
 
@@ -109,7 +110,7 @@ struct BrowsableSourceTests {
     func everyKindAnswers() {
         // `hasItsOwnBrowser` is a `switch` over every case rather than a comparison against
         // one, so adding a kind is a compile error rather than a silent "yes".
-        #expect(SourceKind.allCases.count == 5)
-        #expect(SourceKind.allCases.filter(\.hasItsOwnBrowser).count == 4)
+        #expect(SourceKind.allCases.count == 6)
+        #expect(SourceKind.allCases.filter(\.hasItsOwnBrowser).count == 5)
     }
 }

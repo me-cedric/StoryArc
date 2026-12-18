@@ -117,7 +117,7 @@ enum ServerLibrary {
 
         // Already in the library: its files are what the scan walks. A Komga server is
         // browsed on its own screen and adds nothing to the library (komga-server).
-        case .localFolder, .komgaServer: return .none
+        case .localFolder, .komgaServer, .audiobookshelfServer: return .none
         }
     }
 
@@ -211,7 +211,7 @@ extension LibraryModel {
             case .networkShare: firstSliceRead = SmbContributor.firstSlice
             // A catalogue's first slice is one feed page, whatever size the server chose —
             // nothing here names that number, so there is no total to divide it into either.
-            case .opdsCatalog, .localFolder, .komgaServer, nil: firstSliceRead = 0
+            case .opdsCatalog, .localFolder, .komgaServer, .audiobookshelfServer, nil: firstSliceRead = 0
             }
             let resumed = SourceReadProgress.resumable(in: progressStore, source: sourceID, kind: kind)
             partialSources[sourceID] = .resuming(from: resumed, firstSliceRead: firstSliceRead)

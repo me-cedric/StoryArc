@@ -7,6 +7,7 @@ public enum SourceKind: String, Sendable, Codable, CaseIterable {
     case opdsCatalog
     case kavitaServer
     case komgaServer
+    case audiobookshelfServer
 
     /// Whether this kind has a browser of its own.
     ///
@@ -25,7 +26,7 @@ public enum SourceKind: String, Sendable, Codable, CaseIterable {
     public var hasItsOwnBrowser: Bool {
         switch self {
         case .localFolder: false
-        case .networkShare, .opdsCatalog, .kavitaServer, .komgaServer: true
+        case .networkShare, .opdsCatalog, .kavitaServer, .komgaServer, .audiobookshelfServer: true
         }
     }
 
@@ -47,7 +48,7 @@ public enum SourceKind: String, Sendable, Codable, CaseIterable {
     public var syncsReadingProgress: Bool {
         switch self {
         case .localFolder, .networkShare, .opdsCatalog: false
-        case .kavitaServer, .komgaServer: true
+        case .kavitaServer, .komgaServer, .audiobookshelfServer: true
         }
     }
 }

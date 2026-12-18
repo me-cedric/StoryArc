@@ -64,7 +64,7 @@ public enum SourceProbe {
     public static func isRemote(_ kind: SourceKind) -> Bool {
         switch kind {
         case .localFolder: false
-        case .networkShare, .opdsCatalog, .kavitaServer, .komgaServer: true
+        case .networkShare, .opdsCatalog, .kavitaServer, .komgaServer, .audiobookshelfServer: true
         }
     }
 }

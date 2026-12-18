@@ -45,6 +45,7 @@ struct SourcesSettings: View {
     var onAddCatalogue: () -> Void = {}
     var onAddKavita: () -> Void = {}
     var onAddKomga: () -> Void = {}
+    var onAddAudiobookshelf: () -> Void = {}
     var onAddShare: () -> Void = {}
 
     /// What is on disk, so a source's own screen can say what its downloads weigh and
@@ -95,6 +96,7 @@ struct SourcesSettings: View {
                     onAddCatalogue: onAddCatalogue,
                     onAddKavita: onAddKavita,
                     onAddKomga: onAddKomga,
+                    onAddAudiobookshelf: onAddAudiobookshelf,
                     onAddShare: onAddShare
                 )
             }
@@ -232,6 +234,7 @@ struct SourcesSettings: View {
         case .networkShare: "externaldrive.connected.to.line.below"
         case .opdsCatalog: "dot.radiowaves.up.forward"
         case .kavitaServer, .komgaServer: "server.rack"
+        case .audiobookshelfServer: "headphones"
         }
     }
 
@@ -342,6 +345,7 @@ struct AddSourceButton: View {
     let onAddCatalogue: () -> Void
     let onAddKavita: () -> Void
     let onAddKomga: () -> Void
+    let onAddAudiobookshelf: () -> Void
     let onAddShare: () -> Void
 
     var body: some View {
@@ -354,6 +358,7 @@ struct AddSourceButton: View {
             item(.opdsCatalog, onAddCatalogue)
             item(.kavitaServer, onAddKavita)
             item(.komgaServer, onAddKomga)
+            item(.audiobookshelfServer, onAddAudiobookshelf)
             item(.networkShare, onAddShare)
         } label: {
             Text("sources.add", bundle: .module)
@@ -365,33 +370,6 @@ struct AddSourceButton: View {
         Button(action: action) {
             Text(kind.addLabelKey, bundle: .module)
             Image(systemName: kind.addSymbolName)
-        }
-    }
-}
-
-/// How the four source kinds are named and drawn on this screen's own add button.
-///
-/// `SourceKind` lives in `StoryArcCore` and carries no resources, and a feature module never
-/// depends on another: `SourcesSettings.symbol(for:)` maps the same four icons for its own
-/// row and is `private` to that type, so this is its own copy rather than a shared one —
-/// SF Symbols only, matching DESIGN.md §8, the same rule that function's own doc states.
-private extension SourceKind {
-    var addSymbolName: String {
-        switch self {
-        case .localFolder: "folder"
-        case .networkShare: "externaldrive.connected.to.line.below"
-        case .opdsCatalog: "dot.radiowaves.up.forward"
-        case .kavitaServer, .komgaServer: "server.rack"
-        }
-    }
-
-    var addLabelKey: LocalizedStringKey {
-        switch self {
-        case .localFolder: "sources.add.folder"
-        case .networkShare: "sources.add.share"
-        case .opdsCatalog: "sources.add.catalogue"
-        case .kavitaServer: "sources.add.kavita"
-        case .komgaServer: "sources.add.komga"
         }
     }
 }

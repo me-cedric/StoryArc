@@ -112,6 +112,8 @@ public struct SourceBrowser: View {
                 progress: model.progressStore,
                 onOpen: onOpen
             )
+        } else if let page = AudiobookshelfSourcePage(source: source, credentials: credentials) {
+            AudiobookshelfBrowserView(source: source, account: page.account, onOpen: onOpen)
         } else {
             // No page could be built, which means the secret this source needs is not in
             // the keychain any more. Saying so beats the blank screen this used to push —

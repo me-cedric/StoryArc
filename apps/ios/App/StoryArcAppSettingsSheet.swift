@@ -33,6 +33,7 @@ extension StoryArcApp {
             onAddCatalogue: { settingsAddingSource = .catalogue },
             onAddKavita: { settingsAddingSource = .kavita },
             onAddKomga: { settingsAddingSource = .komga },
+            onAddAudiobookshelf: { settingsAddingSource = .audiobookshelf },
             onAddShare: { settingsAddingSource = .share },
             onReorderSource: { library.move($0, to: $1) },
             onSourceAction: { await perform($1, on: $0) },

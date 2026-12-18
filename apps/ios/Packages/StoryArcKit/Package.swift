@@ -92,7 +92,7 @@ let package = Package(
             name: "LibraryFeature",
             dependencies: [
                 "DesignSystem", "StoryArcCore", "Formats", "Playback",
-                "Persistence", "Catalogue", "Kavita", "Komga", "Smb",
+                "Persistence", "Catalogue", "Kavita", "Komga", "Smb", "Audiobookshelf",
             ],
             resources: [.process("Resources")]
         ),
@@ -210,7 +210,7 @@ let package = Package(
             name: "LibraryFeatureTests",
             dependencies: [
                 "LibraryFeature", "Catalogue", "Formats", "Kavita", "Persistence",
-                "Playback", "StoryArcCore", "Smb", "Komga",
+                "Playback", "StoryArcCore", "Smb", "Komga", "Audiobookshelf",
             ]
         ),
     ]

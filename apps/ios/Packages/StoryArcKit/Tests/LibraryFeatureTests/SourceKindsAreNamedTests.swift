@@ -38,6 +38,7 @@ struct SourceKindsAreNamedTests {
             addCatalogue: {},
             addKavita: {},
             addKomga: {},
+            addAudiobookshelf: {},
             addShare: {}
         )
 

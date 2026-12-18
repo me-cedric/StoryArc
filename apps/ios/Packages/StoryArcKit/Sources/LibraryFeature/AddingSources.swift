@@ -19,6 +19,8 @@ public enum AddedSource: String, Identifiable, CaseIterable, Sendable {
     case kavita
     /// A Komga server.
     case komga
+    /// An Audiobookshelf server.
+    case audiobookshelf
     /// An SMB share.
     case share
     /// A WebDAV folder, the other transport of a network share.
@@ -47,6 +49,7 @@ private struct AddingSources: ViewModifier {
     @State private var smb = SmbConnection(credentials: CredentialStore())
     @State private var kavita: KavitaConnection
     @State private var komga: KomgaConnection
+    @State private var audiobookshelf: AudiobookshelfConnection
     @State private var catalogue: CatalogueConnection
     @State private var webdav: WebDavConnection
 
@@ -62,6 +65,13 @@ private struct AddingSources: ViewModifier {
         )
         _komga = State(
             initialValue: KomgaConnection(
+                credentials: CredentialStore(),
+                pins: pins,
+                pinStore: CertificatePinStore()
+            )
+        )
+        _audiobookshelf = State(
+            initialValue: AudiobookshelfConnection(
                 credentials: CredentialStore(),
                 pins: pins,
                 pinStore: CertificatePinStore()
@@ -96,6 +106,7 @@ private struct AddingSources: ViewModifier {
             case .catalogue: CatalogueSheet(connection: catalogue) { added($0) }
             case .kavita: KavitaSheet(connection: kavita) { added($0) }
             case .komga: KomgaSheet(connection: komga) { added($0) }
+            case .audiobookshelf: AudiobookshelfSheet(connection: audiobookshelf) { added($0) }
             case .share: SmbSheet(connection: smb, onWebDav: { sheet = .webdav }, onAdd: { added($0) })
             case .webdav: WebDavSheet(connection: webdav) { added($0) }
             }

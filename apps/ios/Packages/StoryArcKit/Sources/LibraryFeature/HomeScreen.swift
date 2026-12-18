@@ -150,6 +150,7 @@ public struct HomeScreen: View {
                         addCatalogue: { addingSource = .catalogue },
                         addKavita: { addingSource = .kavita },
                         addKomga: { addingSource = .komga },
+                        addAudiobookshelf: { addingSource = .audiobookshelf },
                         addShare: { addingSource = .share }
                     )
                 } else {

@@ -159,6 +159,9 @@ extension StoryArcApp {
                 source: NarratedSource(book)
             )
 
+            // The server's position first, so the resume below finds what another device reached.
+            await pullFromAudiobookshelf(publication, at: url)
+
             // **The book opens where the listener left it.** `NarratedSource.place` starts at
             // `.start` and moves only from the periodic observer that follows the audio, so
             // without this an audiobook began at zero however far into it a listener was. The
@@ -250,7 +253,10 @@ extension StoryArcApp {
             )
             // One after the other: a jump and the pause that follows it are two writes, and
             // two free tasks can land in the wrong order and leave the older place stored.
-            writes.enqueue { _ = try? await store.save(record) }
+            writes.enqueue { [session = audiobookshelf, url = reached.book.url] in
+                _ = try? await store.save(record)
+                await session.saved(record, at: url)
+            }
         }
     }
 

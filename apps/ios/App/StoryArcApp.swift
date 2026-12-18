@@ -103,6 +103,8 @@ struct StoryArcApp: App {
     /// from. Held here because this is where the reader closes.
     let kavitaProgress = KavitaProgressStore()
     let komgaProgress = KomgaProgressStore()
+    /// Pull on open and push on save for a book downloaded from an Audiobookshelf server.
+    let audiobookshelf = AudiobookshelfSession()
     let credentials = CredentialStore()
 
     /// What is on the device. Held here because Settings can be reached without ever
@@ -128,6 +130,7 @@ struct StoryArcApp: App {
     init() {
         KavitaConnection.shareAppPins()
         KomgaConnection.shareAppPins()
+        AudiobookshelfConnection.shareAppPins()
         // First, so no reader of the registry below sees a catalogue key in the clear.
         CatalogueKeyMigration.run(SourceStore(), credentials: CredentialStore())
 

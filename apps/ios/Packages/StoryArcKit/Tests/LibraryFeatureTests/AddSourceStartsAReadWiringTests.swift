@@ -31,8 +31,8 @@ struct AddSourceStartsAReadWiringTests {
         let code = try source("Packages/StoryArcKit/Sources/LibraryFeature/AddingSources.swift")
         let calls = code.components(separatedBy: "{ added($0) }").count - 1
         let explanation = "AddingSources.swift calls added($0)" +
-            " \(calls) time(s); expected 5 (the catalogue, Kavita, Komga, share and WebDAV sheets)."
-        #expect(calls == 5, "\(explanation)")
+            " \(calls) time(s); expected 6 (the catalogue, Kavita, Komga, Audiobookshelf, share and WebDAV sheets)."
+        #expect(calls == 6, "\(explanation)")
         let added = "model.add(source, credentials: CredentialStore())\n        Task { await model.readServers() }"
         #expect(code.contains(added), "added(_:) does not read every server after adding.")
     }

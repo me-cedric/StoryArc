@@ -9393,6 +9393,35 @@
           }
         }
       }
+    },
+    "sources.add.audiobookshelf": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Audiobookshelf-Server"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Audiobookshelf server"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Servidor Audiobookshelf"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Serveur Audiobookshelf"
+          }
+        }
+      }
     }
   },
   "version": "1.0"

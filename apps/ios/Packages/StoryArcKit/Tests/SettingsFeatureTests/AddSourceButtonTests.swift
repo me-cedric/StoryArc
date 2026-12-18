@@ -22,6 +22,7 @@ struct AddSourceButtonTests {
             onAddCatalogue: {},
             onAddKavita: {},
             onAddKomga: {},
+            onAddAudiobookshelf: {},
             onAddShare: {}
         )
 
@@ -49,7 +50,9 @@ struct AddSourceButtonTests {
     }
 
     private static let kindKeys: Set<String> = [
-        "sources.add.folder", "sources.add.catalogue", "sources.add.kavita", "sources.add.komga", "sources.add.share",
+        "sources.add.folder", "sources.add.catalogue", "sources.add.kavita", "sources.add.komga",
+        "sources.add.audiobookshelf",
+        "sources.add.share",
     ]
 
     @Test("Each of the four kinds is named on the button")

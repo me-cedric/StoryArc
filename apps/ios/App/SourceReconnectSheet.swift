@@ -33,6 +33,7 @@ struct SourceReconnectSheet: View {
     /// typed still there — the same reason `LibraryView` holds its own three.
     @State private var kavita: KavitaConnection
     @State private var komga: KomgaConnection
+    @State private var audiobookshelf: AudiobookshelfConnection
     @State private var catalogue: CatalogueConnection
     @State private var smb: SmbConnection
     @State private var webdav: WebDavConnection
@@ -44,6 +45,7 @@ struct SourceReconnectSheet: View {
         let store = CertificatePinStore()
         let kavita = KavitaConnection(credentials: CredentialStore(), pins: .app, pinStore: store)
         let komga = KomgaConnection(credentials: CredentialStore(), pins: .app, pinStore: store)
+        let audiobookshelf = AudiobookshelfConnection(credentials: CredentialStore(), pins: .app, pinStore: store)
         let catalogue = CatalogueConnection(
             pins: .app,
             credentials: CredentialStore(),
@@ -57,6 +59,7 @@ struct SourceReconnectSheet: View {
         switch source.kind {
         case .kavitaServer: kavita.prefill(from: source)
         case .komgaServer: komga.prefill(from: source)
+        case .audiobookshelfServer: audiobookshelf.prefill(from: source)
         case .opdsCatalog: catalogue.prefill(from: source)
         case .networkShare:
             if Self.isWebDav(source) { webdav.prefill(from: source) } else { smb.prefill(from: source) }
@@ -65,6 +68,7 @@ struct SourceReconnectSheet: View {
 
         _kavita = State(initialValue: kavita)
         _komga = State(initialValue: komga)
+        _audiobookshelf = State(initialValue: audiobookshelf)
         _catalogue = State(initialValue: catalogue)
         _smb = State(initialValue: smb)
         _webdav = State(initialValue: webdav)
@@ -81,6 +85,8 @@ struct SourceReconnectSheet: View {
             KavitaSheet(connection: kavita, onAdd: onReconnected)
         case .komgaServer:
             KomgaSheet(connection: komga, onAdd: onReconnected)
+        case .audiobookshelfServer:
+            AudiobookshelfSheet(connection: audiobookshelf, onAdd: onReconnected)
         case .opdsCatalog:
             CatalogueSheet(connection: catalogue, onAdd: onReconnected)
         case .networkShare:

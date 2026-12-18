@@ -50,6 +50,7 @@ public struct SettingsView: View {
     private let onAddCatalogue: () -> Void
     private let onAddKavita: () -> Void
     private let onAddKomga: () -> Void
+    private let onAddAudiobookshelf: () -> Void
     private let onAddShare: () -> Void
     /// Moves a source to the position a drag reports. `sources`: the order persists, and
     /// decides which of two sources holding one title the library shows.
@@ -123,6 +124,7 @@ public struct SettingsView: View {
         onAddCatalogue: @escaping () -> Void = {},
         onAddKavita: @escaping () -> Void = {},
         onAddKomga: @escaping () -> Void = {},
+        onAddAudiobookshelf: @escaping () -> Void = {},
         onAddShare: @escaping () -> Void = {},
         onReorderSource: @escaping (Source.ID, Int) -> Void = { _, _ in },
         onSourceAction: @escaping (Source, SourceAction) async -> Void = { _, _ in },
@@ -153,6 +155,7 @@ public struct SettingsView: View {
         self.onAddCatalogue = onAddCatalogue
         self.onAddKavita = onAddKavita
         self.onAddKomga = onAddKomga
+        self.onAddAudiobookshelf = onAddAudiobookshelf
         self.onAddShare = onAddShare
         self.onReorderSource = onReorderSource
         self.onSourceAction = onSourceAction
@@ -290,7 +293,7 @@ public struct SettingsView: View {
                 onImportSource: onImportSource,
                 onAddCatalogue: onAddCatalogue,
                 onAddKavita: onAddKavita,
-                onAddKomga: onAddKomga,
+                onAddKomga: onAddKomga, onAddAudiobookshelf: onAddAudiobookshelf,
                 onAddShare: onAddShare,
                 downloads: downloads,
                 perform: onSourceAction,

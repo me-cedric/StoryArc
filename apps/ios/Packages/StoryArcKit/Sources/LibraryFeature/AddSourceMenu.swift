@@ -21,6 +21,7 @@ struct AddSourceMenu: View {
     let addCatalogue: () -> Void
     let addKavita: () -> Void
     let addKomga: () -> Void
+    let addAudiobookshelf: () -> Void
     let addShare: () -> Void
 
     var body: some View {
@@ -30,6 +31,7 @@ struct AddSourceMenu: View {
             item(.opdsCatalog, addCatalogue)
             item(.kavitaServer, addKavita)
             item(.komgaServer, addKomga)
+            item(.audiobookshelfServer, addAudiobookshelf)
             item(.networkShare, addShare)
         } label: {
             Label {

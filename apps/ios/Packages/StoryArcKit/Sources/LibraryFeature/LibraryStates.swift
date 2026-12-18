@@ -76,6 +76,7 @@ struct EmptyLibraryView: View {
     var addCatalogue: () -> Void = {}
     var addKavita: () -> Void = {}
     var addKomga: () -> Void = {}
+    var addAudiobookshelf: () -> Void = {}
     var addShare: () -> Void = {}
 
     var body: some View {
@@ -106,6 +107,7 @@ struct EmptyLibraryView: View {
                 addCatalogue: addCatalogue,
                 addKavita: addKavita,
                 addKomga: addKomga,
+                addAudiobookshelf: addAudiobookshelf,
                 addShare: addShare
             )
         }
