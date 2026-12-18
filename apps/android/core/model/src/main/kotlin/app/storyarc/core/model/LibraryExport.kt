@@ -41,7 +41,7 @@ data class LibrarySnapshot(
     fun ownedByKavita(identity: PublicationIdentity): Boolean {
         identity.serverIdentifier?.let { server ->
             val source = sources.sources.firstOrNull { it.id == server.sourceId }
-            if (source?.kind == SourceKind.KAVITA_SERVER) return true
+            if (source?.kind == SourceKind.KAVITA_SERVER || source?.kind == SourceKind.KOMGA_SERVER) return true
             if (source == null && server.remoteId.startsWith(KAVITA_CHAPTER)) return true
         }
         return identity.stableId in kavitaKept

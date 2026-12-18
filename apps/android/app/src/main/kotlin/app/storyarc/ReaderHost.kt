@@ -16,6 +16,8 @@ import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.lifecycleScope
 import app.storyarc.core.kavita.KavitaExchange
+import app.storyarc.core.komga.KomgaAddress
+import app.storyarc.core.komga.KomgaSync
 import app.storyarc.core.model.Download
 import app.storyarc.core.model.ReadingAddress
 import app.storyarc.core.model.ReadingPosition
@@ -128,11 +130,23 @@ internal fun ReaderHost(host: AppHost, screen: Screen.Reader, onClose: () -> Uni
         }
     }
 
+    val reportToKomga: suspend () -> Unit = komga@{
+        val origin = dependencies.komgaProgress.origin(publication.id) ?: return@komga
+        val recorded = dependencies.progress.progress(publication.identity) ?: return@komga
+        val address = host.library.registry.value.sources
+            .firstOrNull { it.id.toString() == origin.sourceId }
+            ?.let { KomgaAddress.of(it, dependencies.credentials) }
+        KomgaSync.reportPosition(recorded, origin, address, dependencies.komgaProgress, dependencies.progress)
+    }
+
     val owner = LocalLifecycleOwner.current
     DisposableEffect(owner) {
         val watcher = LifecycleEventObserver { _, event ->
             if (event == Lifecycle.Event.ON_STOP) {
-                activity.lifecycleScope.launch { report() }
+                activity.lifecycleScope.launch {
+                    report()
+                    reportToKomga()
+                }
             }
         }
         owner.lifecycle.addObserver(watcher)
@@ -148,7 +162,10 @@ internal fun ReaderHost(host: AppHost, screen: Screen.Reader, onClose: () -> Uni
             viewModel = viewModel,
             onClose = {
                 onClose()
-                activity.lifecycleScope.launch { report() }
+                activity.lifecycleScope.launch {
+                    report()
+                    reportToKomga()
+                }
                 host.syncAfterLeaving(publication)
             },
             // D7: `null` when this publication was never a download.

@@ -32,6 +32,8 @@ class LibraryArchive(
     private val progress: ProgressLedger,
     /** Which publications Kavita owns. An archive built without it marks none. */
     private val kavita: KavitaProgressStore? = null,
+    /** Which publications Komga owns, the same way. */
+    private val komga: KomgaProgressStore? = null,
     /**
      * Where chosen covers are kept. `:core:persistence` cannot see `:core:format`, so the app
      * hands the store in; an archive built without one neither reads nor writes covers.
@@ -51,6 +53,7 @@ class LibraryArchive(
             reader = ReaderPreferences.open(context),
             progress = ProgressStore.open(context),
             kavita = KavitaProgressStore.open(context),
+            komga = KomgaProgressStore.open(context),
             covers = covers,
         )
     }
@@ -86,7 +89,7 @@ class LibraryArchive(
         removedShelves = shelves.removed(),
         settingsChangedAt = settings.changedAt(),
         themesChangedAt = reader.themesChangedAt(),
-        kavitaKept = kavita?.rememberedPublications().orEmpty(),
+        kavitaKept = kavita?.rememberedPublications().orEmpty() + komga?.rememberedPublications().orEmpty(),
     )
 
     /**

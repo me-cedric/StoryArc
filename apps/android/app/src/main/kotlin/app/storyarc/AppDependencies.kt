@@ -18,6 +18,7 @@ import app.storyarc.core.persistence.CredentialStore
 import app.storyarc.core.persistence.DownloadStore
 import app.storyarc.core.persistence.KavitaCardStore
 import app.storyarc.core.persistence.KavitaProgressStore
+import app.storyarc.core.persistence.KomgaProgressStore
 import app.storyarc.core.persistence.LibraryPreferences
 import app.storyarc.core.persistence.PlaybackPreferences
 import app.storyarc.core.persistence.ProgressStore
@@ -90,6 +91,7 @@ internal class AppDependencies private constructor(private val context: Context)
     /** D7's "Keep" action on the end screen. */
     val cleanupChoices: CleanupChoices = CleanupChoices.open(context)
     val kavitaProgress: KavitaProgressStore = KavitaProgressStore.open(context)
+    val komgaProgress: KomgaProgressStore = KomgaProgressStore.open(context)
 
     /**
      * What each Kavita server said about the downloads it produced. Held because removing a

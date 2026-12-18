@@ -2,6 +2,10 @@ package app.storyarc.core.komga
 
 import app.storyarc.core.catalogue.OpdsCredential
 import app.storyarc.core.catalogue.WebDavAddress
+import app.storyarc.core.model.Source
+import app.storyarc.core.model.SourceKind
+import app.storyarc.core.model.reachesOnlyAnotherDevice
+import app.storyarc.core.persistence.CredentialStore
 import java.net.URI
 import java.net.URLEncoder
 import java.util.Base64
@@ -61,6 +65,17 @@ data class KomgaAddress(
         "KomgaAddress(base=$base, username=$username, secret=${if (secret.isEmpty()) "none" else "redacted"})"
 
     companion object {
+        /**
+         * The address a saved Komga source answers at, or null for another kind, a source that
+         * reaches only another device, or one whose secret has gone (which asks the reader to sign in).
+         */
+        fun of(source: Source, credentials: CredentialStore?): KomgaAddress? {
+            if (source.kind != SourceKind.KOMGA_SERVER || source.reachesOnlyAnotherDevice) return null
+            val base = source.locator ?: return null
+            val reference = source.credentialReference ?: return null
+            return credentials?.secret(reference)?.let { fromStored(base, it) }
+        }
+
         /** An address read back from [stored], or null when it holds no credential this kind knows. */
         fun fromStored(base: String, stored: String): KomgaAddress? = when (val held = OpdsCredential.of(stored)) {
             is OpdsCredential.Header -> if (held.name == "X-API-Key") from(base, held.value) else null

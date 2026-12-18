@@ -5,6 +5,8 @@ import app.storyarc.core.kavita.KavitaAddress
 import app.storyarc.core.kavita.KavitaClient
 import app.storyarc.core.kavita.KavitaExchange
 import app.storyarc.core.kavita.KavitaPosition
+import app.storyarc.core.komga.KomgaAddress
+import app.storyarc.core.komga.KomgaSync
 import app.storyarc.core.model.PublicationIdentity
 import app.storyarc.core.model.ReadingPosition
 import app.storyarc.core.model.Source
@@ -14,6 +16,7 @@ import app.storyarc.core.persistence.CredentialStore
 import app.storyarc.core.persistence.KavitaOrigin
 import app.storyarc.core.persistence.KavitaProgressStore
 import app.storyarc.core.persistence.KavitaUnsent
+import app.storyarc.core.persistence.KomgaProgressStore
 import app.storyarc.core.persistence.ProgressStore
 import app.storyarc.core.persistence.SourceStore
 
@@ -31,6 +34,7 @@ import app.storyarc.core.persistence.SourceStore
  * `core:persistence`.
  */
 internal suspend fun reportToKavita(context: Context, identity: PublicationIdentity) {
+    reportToKomga(context, identity)
     val kavitaProgress = KavitaProgressStore.open(context)
     val origin = kavitaProgress.origin(identity.stableId) ?: return
     val progress = ProgressStore.open(context)
@@ -97,4 +101,19 @@ internal fun kavitaAddressOf(source: Source, credentials: CredentialStore?): Kav
     val reference = source.credentialReference ?: return null
     val key = credentials?.secret(reference) ?: return null
     return KavitaAddress(base, key)
+}
+
+/**
+ * The same leaving, for a book that came from Komga: only the read state travels, because a
+ * reflowable position has no page on the server. A no-op for any other book.
+ */
+private suspend fun reportToKomga(context: Context, identity: PublicationIdentity) {
+    val store = KomgaProgressStore.open(context)
+    val origin = store.origin(identity.stableId) ?: return
+    val progress = ProgressStore.open(context)
+    val recorded = progress.progress(identity) ?: return
+    val address = SourceStore.open(context).registry().sources
+        .firstOrNull { it.id.toString() == origin.sourceId }
+        ?.let { KomgaAddress.of(it, CredentialStore.open(context)) }
+    KomgaSync.reportPosition(recorded, origin, address, store, progress)
 }

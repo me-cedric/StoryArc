@@ -154,12 +154,7 @@ internal fun describeKomga(context: Context, error: KomgaError): String = when (
 /** A Komga source with its address and secret, ready to browse. Null for another kind, or without a secret. */
 data class KomgaSourcePage(val id: String, val title: String, val address: KomgaAddress) {
     companion object {
-        fun of(source: Source, credentials: CredentialStore?): KomgaSourcePage? {
-            if (source.kind != SourceKind.KOMGA_SERVER || source.reachesOnlyAnotherDevice) return null
-            val base = source.locator ?: return null
-            val reference = source.credentialReference ?: return null
-            val address = credentials?.secret(reference)?.let { KomgaAddress.fromStored(base, it) } ?: return null
-            return KomgaSourcePage(source.id.toString(), source.displayName, address)
-        }
+        fun of(source: Source, credentials: CredentialStore?): KomgaSourcePage? =
+            KomgaAddress.of(source, credentials)?.let { KomgaSourcePage(source.id.toString(), source.displayName, it) }
     }
 }
