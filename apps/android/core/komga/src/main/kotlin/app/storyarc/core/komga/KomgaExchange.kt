@@ -1,5 +1,6 @@
 package app.storyarc.core.komga
 
+import app.storyarc.core.model.PublicationIdentity
 import app.storyarc.core.model.ReadingPosition
 import app.storyarc.core.model.ReadingProgress
 
@@ -44,6 +45,30 @@ object KomgaExchange {
         if (existing != null || page <= 0 || pages <= 0) return null
         val paged = position(page, pages, like = null)
         return if (reflowable) ReadingPosition.Reflowable(paged.fraction, locator = "") else paged
+    }
+
+    /**
+     * The record to file before a book is opened for the first time, or null. A book the server
+     * calls completed is filed finished at its last page: left unfiled, closing it would write
+     * page one with `completed: false` and mark it unread on the server.
+     */
+    fun openSeedRecord(
+        identity: PublicationIdentity,
+        page: Int,
+        pages: Int,
+        completed: Boolean,
+        existing: ReadingProgress?,
+        reflowable: Boolean = false,
+        nowEpochMillis: Long = System.currentTimeMillis(),
+    ): ReadingProgress? {
+        val position = openSeed(if (completed) pages else page, pages, existing, reflowable) ?: return null
+        return settled(
+            ReadingProgress(
+                identity, position, isFinished = completed,
+                finishedAtEpochMillis = if (completed) nowEpochMillis else null,
+                updatedAtEpochMillis = nowEpochMillis,
+            ),
+        )
     }
 
     /** The record a server has just taken this position from, or agreed it with. */

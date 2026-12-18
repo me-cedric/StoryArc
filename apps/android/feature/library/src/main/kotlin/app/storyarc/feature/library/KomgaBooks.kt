@@ -12,7 +12,6 @@ import app.storyarc.core.komga.KomgaExchange
 import app.storyarc.core.komga.KomgaPage
 import app.storyarc.core.model.Publication
 import app.storyarc.core.model.PublicationFormat
-import app.storyarc.core.model.ReadingProgress
 import app.storyarc.core.persistence.KomgaOrigin
 import app.storyarc.core.persistence.KomgaProgressStore
 import app.storyarc.core.persistence.ProgressStore
@@ -141,15 +140,13 @@ internal class KomgaOpening(
 
     private suspend fun seed(publication: Publication, book: KomgaBook) {
         val server = book.readProgress ?: return
-        if (progress == null || server.completed) return
+        if (progress == null) return
         val existing = progress.progress(publication.identity)
-        val position = KomgaExchange.openSeed(
-            server.page, book.media.pagesCount, existing, reflowable = publication.format == PublicationFormat.EPUB && !publication.isFixedLayout,
-        ) ?: return
         progress.save(
-            KomgaExchange.settled(
-                ReadingProgress(publication.identity, position, updatedAtEpochMillis = System.currentTimeMillis()),
-            ),
+            KomgaExchange.openSeedRecord(
+                publication.identity, server.page, book.media.pagesCount, server.completed, existing,
+                reflowable = publication.format == PublicationFormat.EPUB && !publication.isFixedLayout,
+            ) ?: return,
         )
     }
 

@@ -49,6 +49,21 @@ class KomgaExchangeTest {
     }
 
     @Test
+    fun aCompletedBookIsSeededFinishedAtItsLastPageSoClosingItDoesNotMarkItUnread() {
+        val identity = PublicationIdentity(normalizedPath = "a")
+        val seeded = KomgaExchange.openSeedRecord(identity, 20, 20, completed = true, existing = null, nowEpochMillis = 5)!!
+        assertEquals(ReadingPosition.Page(19, 20), seeded.position)
+        assertTrue(seeded.isFinished)
+        assertEquals(5L, seeded.finishedAtEpochMillis)
+        assertEquals(seeded.position, seeded.syncedPosition)
+        assertEquals(KomgaWrite(20, true), KomgaExchange.write(seeded.position, seeded.isFinished, 20))
+        val reading = KomgaExchange.openSeedRecord(identity, 7, 20, completed = false, existing = null)!!
+        assertEquals(ReadingPosition.Page(6, 20), reading.position)
+        assertEquals(false, reading.isFinished)
+        assertNull(KomgaExchange.openSeedRecord(identity, 20, 20, completed = true, existing = record(ReadingPosition.Page(1, 20))))
+    }
+
+    @Test
     fun aSettledRecordCarriesTheStamp() {
         val record = record(ReadingPosition.Page(2, 9))
         assertEquals(record.position, KomgaExchange.settled(record).syncedPosition)
