@@ -54,7 +54,6 @@ import app.storyarc.core.komga.KomgaCollection
 import app.storyarc.core.komga.KomgaLibrary
 import app.storyarc.core.komga.KomgaReadList
 import app.storyarc.core.komga.KomgaSeries
-import app.storyarc.core.komga.KomgaSync
 import app.storyarc.core.model.Publication
 import app.storyarc.core.persistence.KomgaProgressStore
 import app.storyarc.core.persistence.ProgressStore
@@ -124,7 +123,7 @@ fun KomgaBrowserScreen(
         val edges = PaddingValues(StoryArcSpace.gutter)
         val books = KomgaBookContext(page, client, store, progress, queue, onOpen)
         when (level) {
-            KomgaLevel.Libraries -> KomgaLibraries(page, client, store, progress, onLevel, body, edges)
+            KomgaLevel.Libraries -> KomgaLibraries(page, client, onLevel, body, edges)
 
             is KomgaLevel.Library -> KomgaSeriesGrid(
                 pager = remember(client, level) {
@@ -177,8 +176,6 @@ fun KomgaBrowserScreen(
 private fun KomgaLibraries(
     page: KomgaSourcePage,
     client: KomgaClient,
-    store: KomgaProgressStore,
-    progress: ProgressStore?,
     onLevel: (KomgaLevel) -> Unit,
     modifier: Modifier,
     contentPadding: PaddingValues,
@@ -190,12 +187,10 @@ private fun KomgaLibraries(
     var loaded by remember(client) { mutableStateOf(false) }
 
     LaunchedEffect(client) {
+        // No flush here: a held page sent before the pull would move the server back over a
+        // position another device wrote. The pull flushes once it has the server's answer.
         runCatching { client.libraries() }
-            .onSuccess {
-                libraries = it
-                // Reaching the server is the "next successful connection" a held write waits for.
-                KomgaSync.flush(page.id, page.address, store, progress)
-            }
+            .onSuccess { libraries = it }
             .onFailure { failure = KomgaMessage.of(context, it, page.title) }
         loaded = true
     }

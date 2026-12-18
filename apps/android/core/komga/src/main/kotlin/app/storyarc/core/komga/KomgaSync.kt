@@ -139,7 +139,13 @@ object KomgaSync {
         val pull = ProgressPull.merging(remote) { local[it.stableId] }
         val owing = pull.toPush.map { it.identity.stableId }.toSet()
         // A record still owed is written as it stands and stamped once the server took it.
-        pull.toSave.forEach { progress.save(if (it.identity.stableId in owing) it else KomgaExchange.settled(it)) }
+        for (record in pull.toSave) {
+            val stillOwed = record.identity.stableId in owing
+            progress.save(if (stillOwed) record else KomgaExchange.settled(record))
+            // The server's position was kept, so an older held page is stale: sending it would
+            // move the server back, and the stamp above would hide that.
+            if (!stillOwed) origins[record.identity.stableId]?.let { store.drop(KomgaUnsent(it).key) }
+        }
         for (record in pull.toPush) {
             val origin = origins[record.identity.stableId] ?: continue
             val body = KomgaExchange.write(record.position, record.isFinished, origin.pages) ?: continue
