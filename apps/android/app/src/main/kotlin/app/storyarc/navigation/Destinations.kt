@@ -244,6 +244,9 @@ sealed interface AppSheet {
     data object AddKavita : AppSheet
     data object AddSharedFolder : AppSheet
 
+    /** The other transport of a network share: a WebDAV folder, added by its address. */
+    data object AddWebDav : AppSheet
+
     /** Signing in again to a source whose credential was refused. */
     data class Reconnect(val source: Source) : AppSheet
 }

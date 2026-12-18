@@ -76,6 +76,18 @@ internal object SmbContributor {
         address: SmbAddress,
         queue: List<String>,
         list: suspend (String) -> List<SmbEntry>,
+    ): Page = page(sourceId, queue, list) { SmbLocator.entry(it.path, address) }
+
+    /**
+     * The same walk with the address of a file decided by [locate]. A WebDAV folder is walked
+     * by it too, with the file's `https` address, so one walk and one set of bounds serve both
+     * transports of a network share.
+     */
+    internal suspend fun page(
+        sourceId: UUID,
+        queue: List<String>,
+        list: suspend (String) -> List<SmbEntry>,
+        locate: (SmbEntry) -> String,
     ): Page {
         val found = mutableListOf<Publication>()
         val pending = ArrayDeque(queue)
@@ -93,7 +105,7 @@ internal object SmbContributor {
                     continue
                 }
                 if (found.size >= FIRST_SLICE) break
-                publication(sourceId, entry, address, folder = path)?.let(found::add)
+                publication(sourceId, entry, locate(entry), folder = path)?.let(found::add)
             }
         }
         // Either budget running out is the walk stopping before the share did, and so is a
@@ -124,16 +136,15 @@ internal object SmbContributor {
      * without a server identifier, which is `PublicationIdentity.matches` doing what
      * ADR-0006 built it for.
      */
-    internal fun publication(
-        sourceId: UUID,
-        entry: SmbEntry,
-        address: SmbAddress,
-        folder: String,
-    ): Publication? {
+    internal fun publication(sourceId: UUID, entry: SmbEntry, address: SmbAddress, folder: String): Publication? =
+        publication(sourceId, entry, SmbLocator.entry(entry.path, address), folder)
+
+    /** One file as a row, filed under [location], the address it is read from. */
+    internal fun publication(sourceId: UUID, entry: SmbEntry, location: String, folder: String): Publication? {
         val format = format(entry.name) ?: return null
         val facts = FilenameMetadata.of(entry.name, seriesHint = folder.substringAfterLast('/'))
         return Publication(
-            identity = PublicationIdentity(normalizedPath = SmbLocator.entry(entry.path, address)),
+            identity = PublicationIdentity(normalizedPath = location),
             format = format,
             // The filename without its extension. `FilenameMetadata` answers series,
             // number, volume and year and deliberately not a title -- what is left of a

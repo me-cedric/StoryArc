@@ -361,4 +361,6 @@
     <string name="sync_folder_is_library">This folder is one of your libraries. Choose another folder for sync.</string>
     <string name="sources_other_device">Added on another device</string>
     <string name="sources_other_device_loopback">Added on another device. Its address names that device, so this device does not try it.</string>
+    <string name="sources_detail_transport_webdav_encrypted">StoryArc reads this folder over WebDAV. The connection is encrypted.</string>
+    <string name="sources_detail_transport_webdav_plain">StoryArc reads this folder over WebDAV. The connection is not encrypted.</string>
 </resources>

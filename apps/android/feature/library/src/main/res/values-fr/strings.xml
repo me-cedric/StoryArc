@@ -508,4 +508,18 @@
     <string name="cover_remove">Retirer la couverture</string>
     <string name="cover_tied_to_path">Si vous déplacez cette publication, la couverture choisie est perdue.</string>
     <string name="cover_unreadable">Cette image n’a pas pu être utilisée.</string>
+    <string name="webdav_title">Ajouter un dossier WebDAV</string>
+    <string name="webdav_address_label">Adresse du dossier</string>
+    <string name="webdav_address_prompt">https://nas.local/dav/comics</string>
+    <string name="webdav_address_hint">Utilisez https. Une adresse http simple ne fonctionne que sur votre propre réseau, car le mot de passe est envoyé en clair.</string>
+    <string name="webdav_user">Nom d’utilisateur (facultatif)</string>
+    <string name="webdav_use_instead">Ajouter plutôt une adresse WebDAV</string>
+    <string name="webdav_error_not_an_address">Ce n’est pas l’adresse d’un dossier. Écrivez-la ainsi : https://nas.local/dav/comics.</string>
+    <string name="webdav_error_host_unreachable">Ce serveur n’a pas répondu. Vérifiez l’adresse et que l’appareil est sur le même réseau.</string>
+    <string name="webdav_error_not_found">Le serveur n’a aucun dossier à cette adresse.</string>
+    <string name="webdav_error_authentication">Le serveur n’a pas accepté ce nom d’utilisateur et ce mot de passe.</string>
+    <string name="webdav_error_not_webdav">Cette adresse a répondu, mais pas comme un serveur WebDAV.</string>
+    <string name="webdav_error_clear_text">Cette adresse enverrait votre mot de passe sans chiffrement. Utilisez https, ou une adresse de votre propre réseau.</string>
+    <string name="webdav_error_hostile">Le serveur a envoyé une réponse que l’app ne lira pas.</string>
+    <string name="webdav_error_secret_not_stored">Cet appareil n’a pas voulu enregistrer le mot de passe, donc le dossier n’a pas été ajouté. Rien n’a été enregistré à moitié.</string>
 </resources>

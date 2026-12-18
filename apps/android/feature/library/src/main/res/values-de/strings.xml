@@ -506,4 +506,18 @@
     <string name="cover_remove">Cover entfernen</string>
     <string name="cover_tied_to_path">Wenn Sie diese Publikation verschieben, geht das gewählte Cover verloren.</string>
     <string name="cover_unreadable">Dieses Bild konnte nicht verwendet werden.</string>
+    <string name="webdav_title">WebDAV-Ordner hinzufügen</string>
+    <string name="webdav_address_label">Adresse des Ordners</string>
+    <string name="webdav_address_prompt">https://nas.local/dav/comics</string>
+    <string name="webdav_address_hint">Nutzen Sie https. Eine einfache http-Adresse funktioniert nur im eigenen Netzwerk, weil das Passwort unverschlüsselt gesendet wird.</string>
+    <string name="webdav_user">Benutzername (optional)</string>
+    <string name="webdav_use_instead">Stattdessen eine WebDAV-Adresse hinzufügen</string>
+    <string name="webdav_error_not_an_address">Das ist keine Ordneradresse. Schreiben Sie sie so: https://nas.local/dav/comics.</string>
+    <string name="webdav_error_host_unreachable">Der Server hat nicht geantwortet. Prüfen Sie die Adresse und ob das Gerät im selben Netzwerk ist.</string>
+    <string name="webdav_error_not_found">Der Server hat unter dieser Adresse keinen Ordner.</string>
+    <string name="webdav_error_authentication">Der Server hat diesen Benutzernamen und dieses Passwort nicht akzeptiert.</string>
+    <string name="webdav_error_not_webdav">Die Adresse hat geantwortet, aber nicht als WebDAV-Server.</string>
+    <string name="webdav_error_clear_text">Diese Adresse würde Ihr Passwort unverschlüsselt senden. Nutzen Sie https oder eine Adresse im eigenen Netzwerk.</string>
+    <string name="webdav_error_hostile">Der Server hat eine Antwort gesendet, die die App nicht liest.</string>
+    <string name="webdav_error_secret_not_stored">Dieses Gerät wollte das Passwort nicht speichern, daher wurde der Ordner nicht hinzugefügt. Nichts wurde halb gespeichert.</string>
 </resources>

@@ -343,4 +343,6 @@
     <string name="sync_folder_is_library">Esta carpeta es una de tus bibliotecas. Elige otra carpeta para la sincronización.</string>
     <string name="sources_other_device">Añadida en otro dispositivo</string>
     <string name="sources_other_device_loopback">Añadida en otro dispositivo. Su dirección indica ese dispositivo, así que este dispositivo no la intenta.</string>
+    <string name="sources_detail_transport_webdav_encrypted">StoryArc lee esta carpeta por WebDAV. La conexión está cifrada.</string>
+    <string name="sources_detail_transport_webdav_plain">StoryArc lee esta carpeta por WebDAV. La conexión no está cifrada.</string>
 </resources>

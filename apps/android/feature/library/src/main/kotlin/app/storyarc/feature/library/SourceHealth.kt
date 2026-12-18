@@ -3,6 +3,7 @@ package app.storyarc.feature.library
 import app.storyarc.core.catalogue.CertificatePins
 import app.storyarc.core.catalogue.OpdsClient
 import app.storyarc.core.catalogue.OpdsError
+import app.storyarc.core.catalogue.WebDavClient
 import app.storyarc.core.kavita.KavitaClient
 import app.storyarc.core.kavita.KavitaError
 import app.storyarc.core.model.Source
@@ -45,6 +46,14 @@ object SourceHealth {
     ): SourceConnectionState {
         // Task 5.8: an address from another device that names that device is never tried here.
         if (source.reachesOnlyAnotherDevice) return SourceConnectionState.Unreachable(now)
+        WebDavPage.of(source, credentials)?.let { page ->
+            return try {
+                WebDavClient(page.address, pins).list()
+                SourceConnectionState.Connected
+            } catch (error: Exception) {
+                WebDavSourceState.of(error, now, unauthorizedReason)
+            }
+        }
         SmbPage.of(source, credentials)?.let { page ->
             return try {
                 SmbClient(page.address).use { it.connect() }

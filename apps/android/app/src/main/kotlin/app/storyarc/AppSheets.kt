@@ -2,6 +2,7 @@ package app.storyarc
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
+import app.storyarc.core.catalogue.WebDavAddress
 import app.storyarc.core.model.Source
 import app.storyarc.core.model.SourceKind
 import app.storyarc.feature.library.CatalogueConnection
@@ -10,6 +11,8 @@ import app.storyarc.feature.library.KavitaConnection
 import app.storyarc.feature.library.KavitaSheet
 import app.storyarc.feature.library.SmbConnection
 import app.storyarc.feature.library.SmbSheet
+import app.storyarc.feature.library.WebDavConnection
+import app.storyarc.feature.library.WebDavSheet
 import app.storyarc.feature.library.addSource
 import app.storyarc.feature.library.reconnectSource
 import app.storyarc.navigation.AppSheet
@@ -75,6 +78,21 @@ internal fun AppSheets(host: AppHost, sheet: AppSheet?) {
                     dismiss()
                     connection.reset()
                 },
+                onWebDav = { host.sheet(AppSheet.AddWebDav) },
+            )
+        }
+
+        AppSheet.AddWebDav -> {
+            val connection = remember {
+                WebDavConnection(context, dependencies.pins, dependencies.pinStore, dependencies.credentials)
+            }
+            WebDavSheet(
+                connection = connection,
+                onAdd = { host.library.addSource(it); host.library.readServers(dependencies.pins) },
+                onDismiss = {
+                    dismiss()
+                    connection.reset()
+                },
             )
         }
 
@@ -120,7 +138,13 @@ private fun ReconnectSheet(host: AppHost, source: Source) {
             CatalogueSheet(connection, onAdd = done, onDismiss = dismiss)
         }
 
-        SourceKind.NETWORK_SHARE -> {
+        SourceKind.NETWORK_SHARE -> if (source.locator?.let(WebDavAddress::isWebDavLocator) == true) {
+            val connection = remember(source.id) {
+                WebDavConnection(context, dependencies.pins, dependencies.pinStore, dependencies.credentials)
+                    .apply { prefill(source) }
+            }
+            WebDavSheet(connection, onAdd = done, onDismiss = dismiss)
+        } else {
             val connection = remember(source.id) {
                 SmbConnection(context, dependencies.credentials).apply { prefill(source) }
             }

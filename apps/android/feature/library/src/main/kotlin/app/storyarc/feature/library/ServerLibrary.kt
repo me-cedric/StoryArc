@@ -150,7 +150,12 @@ internal object ServerLibrary {
                 fetched.slice
             }
 
-            SourceKind.NETWORK_SHARE -> SmbPage.of(source, credentials)?.let { page ->
+            SourceKind.NETWORK_SHARE -> WebDavPage.of(source, credentials)?.let { page ->
+                // Same walk, same frontier, other transport: a WebDAV folder is a share too.
+                val fetched = page.walk(source.id, pins)
+                smbFrontiers[source.id] = fetched.queue
+                fetched.slice
+            } ?: SmbPage.of(source, credentials)?.let { page ->
                 val fetched = SmbContributor.page(
                     source.id,
                     SmbClient(page.address),

@@ -343,4 +343,6 @@
     <string name="sync_folder_is_library">Dieser Ordner ist eine Ihrer Bibliotheken. Wählen Sie einen anderen Ordner für die Synchronisierung.</string>
     <string name="sources_other_device">Auf einem anderen Gerät hinzugefügt</string>
     <string name="sources_other_device_loopback">Auf einem anderen Gerät hinzugefügt. Ihre Adresse bezeichnet jenes Gerät, daher versucht dieses Gerät sie nicht.</string>
+    <string name="sources_detail_transport_webdav_encrypted">StoryArc liest diesen Ordner über WebDAV. Die Verbindung ist verschlüsselt.</string>
+    <string name="sources_detail_transport_webdav_plain">StoryArc liest diesen Ordner über WebDAV. Die Verbindung ist nicht verschlüsselt.</string>
 </resources>

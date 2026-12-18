@@ -28,8 +28,14 @@ import app.storyarc.core.model.SourceKind
  *   has not reached it since it started.
  * @return the sentence to draw, or `null` when this kind of source has no transport to state.
  */
-internal fun transportNote(kind: SourceKind, transport: ShareTransport?): TransportNote? = when {
+internal fun transportNote(kind: SourceKind, transport: ShareTransport?, locator: String? = null): TransportNote? = when {
     kind != SourceKind.NETWORK_SHARE -> null
+    // A WebDAV folder is told apart by its address. https is encrypted and http is not, and
+    // that is known from the address alone.
+    locator?.startsWith("https://", ignoreCase = true) == true ->
+        TransportNote(R.string.sources_detail_transport_webdav_encrypted)
+    locator?.startsWith("http://", ignoreCase = true) == true ->
+        TransportNote(R.string.sources_detail_transport_webdav_plain)
     transport == null -> TransportNote(R.string.sources_detail_transport_unknown)
     transport.isEncrypted -> TransportNote(R.string.sources_detail_transport_encrypted, transport.dialect)
     else -> TransportNote(R.string.sources_detail_transport_plain, transport.dialect)

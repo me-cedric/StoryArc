@@ -562,4 +562,18 @@
     <string name="cover_remove">Remove cover</string>
     <string name="cover_tied_to_path">Moving this publication loses the cover you chose.</string>
     <string name="cover_unreadable">That picture could not be used.</string>
+    <string name="webdav_title">Add a WebDAV folder</string>
+    <string name="webdav_address_label">Folder address</string>
+    <string name="webdav_address_prompt">https://nas.local/dav/comics</string>
+    <string name="webdav_address_hint">Use https. A plain http address works only on your own network, because the password is sent as typed.</string>
+    <string name="webdav_user">User name (optional)</string>
+    <string name="webdav_use_instead">Add a WebDAV address instead</string>
+    <string name="webdav_error_not_an_address">That is not a folder address. Write it like https://nas.local/dav/comics.</string>
+    <string name="webdav_error_host_unreachable">That server did not answer. Check the address and that the device is on the same network.</string>
+    <string name="webdav_error_not_found">The server has no folder at that address.</string>
+    <string name="webdav_error_authentication">The server did not accept that user name and password.</string>
+    <string name="webdav_error_not_webdav">That address answered, but not as a WebDAV server.</string>
+    <string name="webdav_error_clear_text">This address would send your password without encryption. Use https, or an address on your own network.</string>
+    <string name="webdav_error_hostile">The server sent an answer that the app will not read.</string>
+    <string name="webdav_error_secret_not_stored">This device would not store the password, so the folder was not added. Nothing was saved half-finished.</string>
 </resources>

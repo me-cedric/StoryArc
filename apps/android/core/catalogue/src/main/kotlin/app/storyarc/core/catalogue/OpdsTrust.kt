@@ -40,6 +40,8 @@ object OpdsTrust {
     }
 
     /** The platform's own trust manager, which decides first and usually decides finally. */
+    internal fun platformManager() = platform()
+
     private fun platform(): X509TrustManager {
         val factory = TrustManagerFactory.getInstance(TrustManagerFactory.getDefaultAlgorithm())
         factory.init(null as KeyStore?)

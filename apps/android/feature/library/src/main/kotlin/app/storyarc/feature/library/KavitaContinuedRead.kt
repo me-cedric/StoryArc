@@ -176,7 +176,7 @@ internal fun LibraryViewModel.continueReadingServers(pins: CertificatePins) {
         val page = KavitaPage.of(source, credentials) ?: continue
         viewModelScope.launch { continueReadingKavita(source, KavitaClient(page.address)) }
     }
-    continueReadingShares()
+    continueReadingShares(pins)
     continueReadingCatalogues(pins)
 }
 

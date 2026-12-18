@@ -1,10 +1,10 @@
 package app.storyarc.feature.library
 
 import androidx.lifecycle.viewModelScope
+import app.storyarc.core.catalogue.CertificatePins
 import app.storyarc.core.model.Source
 import app.storyarc.core.model.SourceKind
 import app.storyarc.core.persistence.SourceReadProgressStore
-import app.storyarc.core.smb.SmbAddress
 import app.storyarc.core.smb.SmbClient
 import java.util.UUID
 import kotlinx.coroutines.launch
@@ -20,12 +20,20 @@ import kotlinx.coroutines.launch
  * had not reached yet -- rather than restarted at the share's root on every page, which a
  * share with more folders than `SmbContributor.MAX_FOLDERS` could never walk past.
  */
-internal fun LibraryViewModel.continueReadingShares() {
+internal fun LibraryViewModel.continueReadingShares(pins: CertificatePins) {
     for (source in _registry.value.sources) {
         if (source.kind != SourceKind.NETWORK_SHARE) continue
         if (partialSources[source.id] == null) continue
+        val dav = WebDavPage.of(source, credentials)
+        if (dav != null) {
+            viewModelScope.launch { continueReadingShare(source, dav.address.rootPath) { dav.walk(source.id, pins, it) } }
+            continue
+        }
         val page = SmbPage.of(source, credentials) ?: continue
-        viewModelScope.launch { continueReadingShare(source, SmbClient(page.address), page.address) }
+        val client = SmbClient(page.address)
+        viewModelScope.launch {
+            continueReadingShare(source, page.address.path) { SmbContributor.page(source.id, client, page.address, it) }
+        }
     }
 }
 
@@ -37,14 +45,15 @@ internal fun LibraryViewModel.continueReadingShares() {
  * so the very next [continueReadingShares] asks for the same frontier again rather than
  * losing the share's place -- the same contract `continueReadingKavita` keeps for a server.
  */
-private suspend fun LibraryViewModel.continueReadingShare(source: Source, client: SmbClient, address: SmbAddress) {
+private suspend fun LibraryViewModel.continueReadingShare(
+    source: Source,
+    root: String,
+    page: suspend (List<String>) -> SmbContributor.Page,
+) {
     readSourceOnward(
         progress = { partialSources[source.id] },
-        cursor = { smbQueues[source.id] ?: listOf(address.path) },
-        fetch = { queue ->
-            runCatching { SmbContributor.page(source.id, client, address, queue) }.getOrNull()
-                ?.let { it.slice to it.queue }
-        },
+        cursor = { smbQueues[source.id] ?: listOf(root) },
+        fetch = { queue -> runCatching { page(queue) }.getOrNull()?.let { it.slice to it.queue } },
         advance = { queue -> smbQueues = smbQueues + (source.id to queue) },
         land = { slice, step ->
             landContinuedSlice(source.id, slice, step)

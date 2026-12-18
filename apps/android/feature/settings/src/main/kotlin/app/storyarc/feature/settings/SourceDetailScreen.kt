@@ -220,7 +220,7 @@ internal fun SourceDetailScreen(
             // [transportNote] chooses it, from what the last session with this share
             // negotiated. This block used to draw one fixed string, so the screen stated a
             // fact about a reader's security that no code had measured.
-            transportNote(source.kind, diagnosis.transport)?.let { note ->
+            transportNote(source.kind, diagnosis.transport, source.locator)?.let { note ->
                 Text(
                     text = note.dialect?.let { stringResource(note.text, it) }
                         ?: stringResource(note.text),

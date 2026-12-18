@@ -4,6 +4,7 @@ import android.content.Context
 import android.os.Build
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import app.storyarc.core.catalogue.WebDavAddress
 import app.storyarc.core.model.Publication
 import app.storyarc.core.model.Source
 import app.storyarc.core.model.SourceConnectionState
@@ -253,6 +254,8 @@ object SmbLocator {
     }
 
     fun parse(locator: String, password: String?): SmbAddress? {
+        // A WebDAV folder is the same source kind with an `http(s)` locator. See `WebDavPage`.
+        if (WebDavAddress.isWebDavLocator(locator)) return null
         val body = locator.removePrefix("smb://")
         val user = body.substringBefore('@', "").takeIf { body.contains('@') }
         val rest = if (user != null) body.substringAfter('@') else body

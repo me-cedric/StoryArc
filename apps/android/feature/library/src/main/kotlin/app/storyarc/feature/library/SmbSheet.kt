@@ -28,6 +28,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.mutableStateOf
@@ -67,6 +68,8 @@ fun SmbSheet(
     connection: SmbConnection,
     onAdd: (Source) -> Unit,
     onDismiss: () -> Unit,
+    /** Switches to the WebDAV sheet, the other transport of a network share. Absent when re-entering a password. */
+    onWebDav: (() -> Unit)? = null,
 ) {
     val palette = LocalStoryArcPalette.current
     val step by connection.step.collectAsStateWithLifecycle()
@@ -87,7 +90,10 @@ fun SmbSheet(
 
             when (val current = step) {
                 is SmbConnection.Step.Browsing -> Chooser(connection, current, onAdd, onDismiss)
-                else -> Details(connection, current)
+                else -> {
+                    Details(connection, current)
+                    onWebDav?.let { TextButton(onClick = it) { Text(stringResource(R.string.webdav_use_instead)) } }
+                }
             }
         }
     }

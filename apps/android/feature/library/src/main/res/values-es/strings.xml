@@ -506,4 +506,18 @@
     <string name="cover_remove">Quitar la portada</string>
     <string name="cover_tied_to_path">Si mueve esta publicación, se pierde la portada elegida.</string>
     <string name="cover_unreadable">No se ha podido usar esa imagen.</string>
+    <string name="webdav_title">Añadir una carpeta WebDAV</string>
+    <string name="webdav_address_label">Dirección de la carpeta</string>
+    <string name="webdav_address_prompt">https://nas.local/dav/comics</string>
+    <string name="webdav_address_hint">Usa https. Una dirección http sin cifrar solo funciona en tu propia red, porque la contraseña se envía sin cifrar.</string>
+    <string name="webdav_user">Usuario (opcional)</string>
+    <string name="webdav_use_instead">Añadir una dirección WebDAV</string>
+    <string name="webdav_error_not_an_address">Esa no es la dirección de una carpeta. Escríbela así: https://nas.local/dav/comics.</string>
+    <string name="webdav_error_host_unreachable">Ese servidor no respondió. Comprueba la dirección y que el dispositivo esté en la misma red.</string>
+    <string name="webdav_error_not_found">El servidor no tiene ninguna carpeta en esa dirección.</string>
+    <string name="webdav_error_authentication">El servidor no aceptó ese usuario y esa contraseña.</string>
+    <string name="webdav_error_not_webdav">Esa dirección respondió, pero no como un servidor WebDAV.</string>
+    <string name="webdav_error_clear_text">Esta dirección enviaría tu contraseña sin cifrar. Usa https o una dirección de tu propia red.</string>
+    <string name="webdav_error_hostile">El servidor envió una respuesta que la app no leerá.</string>
+    <string name="webdav_error_secret_not_stored">Este dispositivo no quiso guardar la contraseña, así que no se añadió la carpeta. No se guardó nada a medias.</string>
 </resources>
