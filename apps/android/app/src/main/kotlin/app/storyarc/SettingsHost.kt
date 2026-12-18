@@ -103,6 +103,7 @@ internal fun SettingsHost(
             host.downloads.value =
                 removeDownloads(source, dependencies.queue, dependencies.kavitaCards)
             host.library.removeSource(source, dependencies.credentials)
+            dependencies.komgaProgress.forget(source.id.toString())
             host.library.forgetPinIfUnshared(source, dependencies.pins, dependencies.pinStore)
         },
         onRenameSource = { source, name -> host.library.renameSource(source, name) },
@@ -129,6 +130,7 @@ internal fun SettingsHost(
                     host.downloads.value =
                         removeDownloads(source, dependencies.queue, dependencies.kavitaCards)
                     host.library.removeSource(source, dependencies.credentials)
+                    dependencies.komgaProgress.forget(source.id.toString())
                     host.library.forgetPinIfUnshared(source, dependencies.pins, dependencies.pinStore)
                 }
             }
