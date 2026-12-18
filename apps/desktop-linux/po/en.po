@@ -1173,6 +1173,18 @@ msgstr "Not on this device right now"
 msgid "home.upNext"
 msgstr "Up next"
 
+msgid "intent.audiobook.title"
+msgstr "Resume audiobook"
+
+msgid "intent.continue.title"
+msgstr "Continue reading"
+
+msgid "intent.downloads.title"
+msgstr "Open downloads"
+
+msgid "intent.library.title"
+msgstr "Open library"
+
 msgid "kavita.add"
 msgstr "Add"
 

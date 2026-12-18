@@ -1173,6 +1173,18 @@ msgstr "Pas sur cet appareil pour l’instant"
 msgid "home.upNext"
 msgstr "À suivre"
 
+msgid "intent.audiobook.title"
+msgstr "Reprendre le livre audio"
+
+msgid "intent.continue.title"
+msgstr "Continuer la lecture"
+
+msgid "intent.downloads.title"
+msgstr "Ouvrir les téléchargements"
+
+msgid "intent.library.title"
+msgstr "Ouvrir la bibliothèque"
+
 msgid "kavita.add"
 msgstr "Ajouter"
 

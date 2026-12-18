@@ -1466,6 +1466,22 @@
     <value>A continuación</value>
     <comment>home.upNext</comment>
   </data>
+  <data name="intent_audiobook_title" xml:space="preserve">
+    <value>Reanudar audiolibro</value>
+    <comment>intent.audiobook.title</comment>
+  </data>
+  <data name="intent_continue_title" xml:space="preserve">
+    <value>Seguir leyendo</value>
+    <comment>intent.continue.title</comment>
+  </data>
+  <data name="intent_downloads_title" xml:space="preserve">
+    <value>Abrir descargas</value>
+    <comment>intent.downloads.title</comment>
+  </data>
+  <data name="intent_library_title" xml:space="preserve">
+    <value>Abrir biblioteca</value>
+    <comment>intent.library.title</comment>
+  </data>
   <data name="kavita_add" xml:space="preserve">
     <value>Añadir</value>
     <comment>kavita.add</comment>
