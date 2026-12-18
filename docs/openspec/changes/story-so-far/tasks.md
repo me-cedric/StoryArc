@@ -15,14 +15,14 @@ watched it work on a device.
 
 ## 3. Reader (StoryArcEpub)
 
-- [ ] 3.1 `SystemRecapModel` and the text walk in `EpubStorySoFar.swift`.
-- [ ] 3.2 State on `EpubReaderModel`; gap read at open.
-- [ ] 3.3 Menu row, sheet and offer alert in `EpubReaderMenu.swift` and `EpubReaderView.swift`.
-- [ ] 3.4 Four-language strings.
+- [x] 3.1 `SystemRecapModel` and the text walk in `EpubStorySoFar.swift`.
+- [x] 3.2 State on `EpubReaderModel`; gap read at open.
+- [x] 3.3 Menu row, sheet and offer alert in `EpubReaderMenu.swift` and `EpubReaderView.swift`.
+- [x] 3.4 Four-language strings.
 
 ## 4. Release notes
 
-- [ ] 4.1 One line in `RELEASE_NOTES.md` under `## Unreleased`, four languages, if the Play text stays within 500 characters.
+- [x] 4.1 One line in `RELEASE_NOTES.md` under `## Unreleased`, four languages, if the Play text stays within 500 characters.
 
 ## 5. Open, needs a device
 

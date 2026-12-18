@@ -3390,6 +3390,46 @@
     <value>Los botones de volumen no pueden cambiar de página en iOS: el sistema los reserva, y el único atajo se rompe cuando algo más reproduce audio.</value>
     <comment>reading.volumeButtons.unavailable</comment>
   </data>
+  <data name="recap_failed" xml:space="preserve">
+    <value>No se pudo crear un resumen aquí.</value>
+    <comment>recap.failed</comment>
+  </data>
+  <data name="recap_label" xml:space="preserve">
+    <value>Creado en este dispositivo. Puede contener errores.</value>
+    <comment>recap.label</comment>
+  </data>
+  <data name="recap_offer_accept" xml:space="preserve">
+    <value>Mostrar resumen</value>
+    <comment>recap.offer.accept</comment>
+  </data>
+  <data name="recap_offer_decline" xml:space="preserve">
+    <value>Ahora no</value>
+    <comment>recap.offer.decline</comment>
+  </data>
+  <data name="recap_offer_message" xml:space="preserve">
+    <value>Hace tiempo que no lees este libro. Se crea un breve resumen en este dispositivo.</value>
+    <comment>recap.offer.message</comment>
+  </data>
+  <data name="recap_offer_title" xml:space="preserve">
+    <value>¿Recordar la historia?</value>
+    <comment>recap.offer.title</comment>
+  </data>
+  <data name="recap_partial" xml:space="preserve">
+    <value>Esto cubre solo la parte más reciente del libro hasta tu posición.</value>
+    <comment>recap.partial</comment>
+  </data>
+  <data name="recap_row" xml:space="preserve">
+    <value>La historia hasta ahora</value>
+    <comment>recap.row</comment>
+  </data>
+  <data name="recap_title" xml:space="preserve">
+    <value>La historia hasta ahora</value>
+    <comment>recap.title</comment>
+  </data>
+  <data name="recap_working" xml:space="preserve">
+    <value>Creando el resumen en este dispositivo…</value>
+    <comment>recap.working</comment>
+  </data>
   <data name="restore_missing" xml:space="preserve">
     <value>No se pudo volver a abrir: {0}</value>
     <comment>restore.missing</comment>

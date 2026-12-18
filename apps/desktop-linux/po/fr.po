@@ -2688,6 +2688,36 @@ msgstr "Désactivé par défaut : pendant la lecture, les touches de volume ne r
 msgid "reading.volumeButtons.unavailable"
 msgstr "Les touches de volume ne peuvent pas tourner les pages sur iOS : le système les réserve, et le seul contournement casse dès qu’un autre son est joué."
 
+msgid "recap.failed"
+msgstr "Impossible de créer un résumé ici."
+
+msgid "recap.label"
+msgstr "Créé sur cet appareil. Il peut contenir des erreurs."
+
+msgid "recap.offer.accept"
+msgstr "Afficher le résumé"
+
+msgid "recap.offer.decline"
+msgstr "Pas maintenant"
+
+msgid "recap.offer.message"
+msgstr "Vous n'avez pas lu ce livre depuis un moment. Un court résumé est créé sur cet appareil."
+
+msgid "recap.offer.title"
+msgstr "Un rappel de l'histoire ?"
+
+msgid "recap.partial"
+msgstr "Ce résumé ne couvre que la partie la plus récente du livre jusqu'à votre position."
+
+msgid "recap.row"
+msgstr "L'histoire jusqu'ici"
+
+msgid "recap.title"
+msgstr "L'histoire jusqu'ici"
+
+msgid "recap.working"
+msgstr "Création du résumé sur cet appareil…"
+
 #, c-format
 msgid "restore.missing"
 msgstr "Impossible de rouvrir : %s"

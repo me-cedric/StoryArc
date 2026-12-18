@@ -2688,6 +2688,36 @@ msgstr "Off by default: while reading, the volume buttons would stop changing th
 msgid "reading.volumeButtons.unavailable"
 msgstr "Volume buttons cannot turn pages on iOS: the system reserves them, and the only way around that breaks whenever something else plays audio."
 
+msgid "recap.failed"
+msgstr "A recap could not be made here."
+
+msgid "recap.label"
+msgstr "Made on this device. It can be wrong."
+
+msgid "recap.offer.accept"
+msgstr "Show recap"
+
+msgid "recap.offer.decline"
+msgstr "Not now"
+
+msgid "recap.offer.message"
+msgstr "You have not read this book for a while. A short recap is made on this device."
+
+msgid "recap.offer.title"
+msgstr "Remind you of the story?"
+
+msgid "recap.partial"
+msgstr "This covers only the most recent part of the book up to your place."
+
+msgid "recap.row"
+msgstr "Story so far"
+
+msgid "recap.title"
+msgstr "Story so far"
+
+msgid "recap.working"
+msgstr "Making a recap on this device…"
+
 #, c-format
 msgid "restore.missing"
 msgstr "Could not reopen: %s"

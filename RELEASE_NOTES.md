@@ -24,6 +24,7 @@ only. Play shows the first two groups; the GitHub release shows all three.
 - Add a Komga server.
 - Sync your place with a KOReader sync server.
 - Android: a setting for e-ink screens.
+- iOS: recap the story so far.
 
 ### de-DE
 
@@ -39,6 +40,7 @@ only. Play shows the first two groups; the GitHub release shows all three.
 - Komga-Server hinzufügen.
 - Lesestand mit einem KOReader-Sync-Server abgleichen.
 - Android: Einstellung für E-Ink-Bildschirme.
+- iOS: Die Geschichte bisher.
 
 ### es-ES
 
@@ -54,6 +56,7 @@ only. Play shows the first two groups; the GitHub release shows all three.
 - Añade un servidor Komga.
 - Sincroniza tu posición con un servidor KOReader.
 - Android: un ajuste para pantallas e-ink.
+- iOS: la historia hasta ahora.
 
 ### fr-FR
 
@@ -69,6 +72,7 @@ only. Play shows the first two groups; the GitHub release shows all three.
 - Ajoutez un serveur Komga.
 - Synchronisez votre position avec un serveur KOReader.
 - Android : un réglage pour écran e-ink.
+- iOS : l’histoire jusqu’ici.
 
 ## 0.2.4
 

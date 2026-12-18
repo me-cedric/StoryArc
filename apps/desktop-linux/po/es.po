@@ -2688,6 +2688,36 @@ msgstr "Desactivado por defecto: al leer, los botones de volumen dejarían de aj
 msgid "reading.volumeButtons.unavailable"
 msgstr "Los botones de volumen no pueden cambiar de página en iOS: el sistema los reserva, y el único atajo se rompe cuando algo más reproduce audio."
 
+msgid "recap.failed"
+msgstr "No se pudo crear un resumen aquí."
+
+msgid "recap.label"
+msgstr "Creado en este dispositivo. Puede contener errores."
+
+msgid "recap.offer.accept"
+msgstr "Mostrar resumen"
+
+msgid "recap.offer.decline"
+msgstr "Ahora no"
+
+msgid "recap.offer.message"
+msgstr "Hace tiempo que no lees este libro. Se crea un breve resumen en este dispositivo."
+
+msgid "recap.offer.title"
+msgstr "¿Recordar la historia?"
+
+msgid "recap.partial"
+msgstr "Esto cubre solo la parte más reciente del libro hasta tu posición."
+
+msgid "recap.row"
+msgstr "La historia hasta ahora"
+
+msgid "recap.title"
+msgstr "La historia hasta ahora"
+
+msgid "recap.working"
+msgstr "Creando el resumen en este dispositivo…"
+
 #, c-format
 msgid "restore.missing"
 msgstr "No se pudo volver a abrir: %s"

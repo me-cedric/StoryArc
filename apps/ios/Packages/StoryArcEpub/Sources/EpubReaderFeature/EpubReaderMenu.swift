@@ -49,6 +49,7 @@ extension EpubReaderView {
                         isShowingTheme = true
                     }
                     readAloudRow
+                    recapRow
                 } header: {
                     Text(LocalizedStringKey(ReaderMenuEntry.settings.titleKey), bundle: .module)
                 }

@@ -43,5 +43,6 @@ extension EpubReaderView {
             }
         }
         .transition(.opacity)
+        .modifier(RecapPresentation(model: model))
     }
 }

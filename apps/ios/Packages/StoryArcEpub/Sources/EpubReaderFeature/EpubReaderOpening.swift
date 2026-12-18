@@ -85,14 +85,13 @@ extension EpubReaderModel {
             locator = resumed
             readingOrder = opened.readingOrder.map(\.href)
             progression = resumed.map(totalProgression(of:)) ?? 0
-            // Painted once the navigator exists, not when the marks were loaded: a
-            // decoration applied to a navigator that is not on screen yet is a decoration
-            // Readium has nowhere to put.
+            // Painted once the navigator exists: a decoration applied to a navigator that is
+            // not on screen yet is a decoration Readium has nowhere to put.
             await drawAnnotations()
-            // Built here rather than on the first press, because whether this book can be
-            // read aloud at all decides whether the control appears.
+            // Built here, not on the first press: whether it can be read aloud decides the control.
             await prepareReadAloud(opened)
             await deriveCoverColours()
+            prepareRecap()
         } catch {
             failure = String(localized: "epub.failure.unreadable", bundle: .module.inChosenLanguage, locale: .storyArc)
         }
@@ -104,6 +103,7 @@ extension EpubReaderModel {
         await pullFromServer()
         guard let record = try? await progress?.progress(for: publication.identity), !record.isFinished
         else { return nil }
+        recapOffer = StorySoFar.isAway(since: record.updatedAt, now: Date()) // `story-so-far`, before a save
         // `nonisolated`: hands `opened` to Readium's async lookup without sending a
         // main-actor value across -- the same `nonisolated(unsafe)` escape as
         // `EpubBookmarks.markup`, passing the property through rather than a local copy.

@@ -2688,6 +2688,36 @@ msgstr "Standardmäßig aus: beim Lesen würden die Lautstärketasten die Lautst
 msgid "reading.volumeButtons.unavailable"
 msgstr "Lautstärketasten können auf iOS nicht blättern: das System reserviert sie, und der einzige Umweg bricht, sobald etwas anderes Audio abspielt."
 
+msgid "recap.failed"
+msgstr "Hier konnte keine Zusammenfassung erstellt werden."
+
+msgid "recap.label"
+msgstr "Auf diesem Gerät erstellt. Kann Fehler enthalten."
+
+msgid "recap.offer.accept"
+msgstr "Zusammenfassung zeigen"
+
+msgid "recap.offer.decline"
+msgstr "Nicht jetzt"
+
+msgid "recap.offer.message"
+msgstr "Du hast dieses Buch länger nicht gelesen. Eine kurze Zusammenfassung wird auf diesem Gerät erstellt."
+
+msgid "recap.offer.title"
+msgstr "Die Geschichte in Erinnerung rufen?"
+
+msgid "recap.partial"
+msgstr "Dies deckt nur den jüngsten Teil des Buchs bis zu deiner Stelle ab."
+
+msgid "recap.row"
+msgstr "Die Geschichte bisher"
+
+msgid "recap.title"
+msgstr "Die Geschichte bisher"
+
+msgid "recap.working"
+msgstr "Zusammenfassung wird auf diesem Gerät erstellt …"
+
 #, c-format
 msgid "restore.missing"
 msgstr "Erneutes Öffnen nicht möglich: %s"

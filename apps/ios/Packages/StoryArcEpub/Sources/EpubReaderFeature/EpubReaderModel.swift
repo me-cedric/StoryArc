@@ -173,6 +173,11 @@ public final class EpubReaderModel {
     /// appear only when something else happened to redraw the chrome.
     public internal(set) var canReadAloud = false
 
+    /// `story-so-far`: the sheet's state. `recapOffer` is set once at open, after a gap of 7 days or more.
+    var recap: RecapState = .idle
+    var recapOffer = false
+    var isShowingRecap = false
+
     /// Whether the publication carries a media overlay, which read aloud then plays first.
     public internal(set) var hasNarration = false
 

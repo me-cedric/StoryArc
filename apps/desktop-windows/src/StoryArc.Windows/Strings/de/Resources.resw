@@ -3390,6 +3390,46 @@
     <value>Lautstärketasten können auf iOS nicht blättern: das System reserviert sie, und der einzige Umweg bricht, sobald etwas anderes Audio abspielt.</value>
     <comment>reading.volumeButtons.unavailable</comment>
   </data>
+  <data name="recap_failed" xml:space="preserve">
+    <value>Hier konnte keine Zusammenfassung erstellt werden.</value>
+    <comment>recap.failed</comment>
+  </data>
+  <data name="recap_label" xml:space="preserve">
+    <value>Auf diesem Gerät erstellt. Kann Fehler enthalten.</value>
+    <comment>recap.label</comment>
+  </data>
+  <data name="recap_offer_accept" xml:space="preserve">
+    <value>Zusammenfassung zeigen</value>
+    <comment>recap.offer.accept</comment>
+  </data>
+  <data name="recap_offer_decline" xml:space="preserve">
+    <value>Nicht jetzt</value>
+    <comment>recap.offer.decline</comment>
+  </data>
+  <data name="recap_offer_message" xml:space="preserve">
+    <value>Du hast dieses Buch länger nicht gelesen. Eine kurze Zusammenfassung wird auf diesem Gerät erstellt.</value>
+    <comment>recap.offer.message</comment>
+  </data>
+  <data name="recap_offer_title" xml:space="preserve">
+    <value>Die Geschichte in Erinnerung rufen?</value>
+    <comment>recap.offer.title</comment>
+  </data>
+  <data name="recap_partial" xml:space="preserve">
+    <value>Dies deckt nur den jüngsten Teil des Buchs bis zu deiner Stelle ab.</value>
+    <comment>recap.partial</comment>
+  </data>
+  <data name="recap_row" xml:space="preserve">
+    <value>Die Geschichte bisher</value>
+    <comment>recap.row</comment>
+  </data>
+  <data name="recap_title" xml:space="preserve">
+    <value>Die Geschichte bisher</value>
+    <comment>recap.title</comment>
+  </data>
+  <data name="recap_working" xml:space="preserve">
+    <value>Zusammenfassung wird auf diesem Gerät erstellt …</value>
+    <comment>recap.working</comment>
+  </data>
   <data name="restore_missing" xml:space="preserve">
     <value>Erneutes Öffnen nicht möglich: {0}</value>
     <comment>restore.missing</comment>
