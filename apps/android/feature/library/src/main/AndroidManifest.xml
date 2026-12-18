@@ -24,6 +24,9 @@
     <!-- The notification the service is required to show. A reader may refuse it; the
          download then runs unprotected rather than not at all. -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <!-- API 36 Live Update: lets the download notification ask to be promoted. Not a runtime
+         permission, and ignored below API 36. -->
+    <uses-permission android:name="android.permission.POST_PROMOTED_NOTIFICATIONS" />
 
     <application>
         <service

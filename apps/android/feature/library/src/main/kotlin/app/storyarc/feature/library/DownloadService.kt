@@ -8,7 +8,9 @@ import android.content.Context
 import android.content.Intent
 import android.content.pm.ServiceInfo
 import android.os.Build
+import android.os.Bundle
 import android.os.IBinder
+import app.storyarc.core.model.Download
 import androidx.core.app.NotificationCompat
 import app.storyarc.core.persistence.chosenLanguage
 import app.storyarc.core.persistence.speaking
@@ -43,11 +45,12 @@ class DownloadService : Service() {
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         val running = intent?.getIntExtra(EXTRA_RUNNING, 0) ?: 0
+        val percent = intent?.getIntExtra(EXTRA_PERCENT, UNKNOWN) ?: UNKNOWN
         if (running <= 0) {
             stopSelf()
             return START_NOT_STICKY
         }
-        startForeground(NOTIFICATION, notification(running), type())
+        startForeground(NOTIFICATION, notification(running, percent), type())
         // Not sticky: a restarted service with no queue behind it would show a notification
         // for work nobody is doing. The queue starts it again when it has something.
         return START_NOT_STICKY
@@ -59,7 +62,7 @@ class DownloadService : Service() {
         0
     }
 
-    private fun notification(running: Int): Notification {
+    private fun notification(running: Int, percent: Int): Notification {
         val manager = getSystemService(NotificationManager::class.java)
         manager?.createNotificationChannel(
             NotificationChannel(
@@ -69,11 +72,29 @@ class DownloadService : Service() {
                 NotificationManager.IMPORTANCE_LOW,
             ),
         )
+        val title = resources.getQuantityString(R.plurals.downloads_running, running, running)
+        // `offline-downloads`, *Progress outside the app*. API 36 has the Live Update: a
+        // promoted ongoing notification with a progress style. The system decides whether to
+        // promote it; it is a valid ongoing notification either way.
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.BAKLAVA) {
+            val style = Notification.ProgressStyle()
+                .setStyledByProgress(true)
+                .setProgressSegments(listOf(Notification.ProgressStyle.Segment(MAX)))
+            if (percent == UNKNOWN) style.setProgressIndeterminate(true) else style.setProgress(percent)
+            return Notification.Builder(this, CHANNEL)
+                .setSmallIcon(android.R.drawable.stat_sys_download)
+                .setContentTitle(title)
+                .setOngoing(true)
+                .setStyle(style)
+                // The extra, not `setRequestPromotedOngoing`: that setter is API 36.1.
+                .addExtras(Bundle().apply { putBoolean(Notification.EXTRA_REQUEST_PROMOTED_ONGOING, true) })
+                .build()
+        }
         return NotificationCompat.Builder(this, CHANNEL)
             .setSmallIcon(android.R.drawable.stat_sys_download)
-            .setContentTitle(resources.getQuantityString(R.plurals.downloads_running, running, running))
+            .setContentTitle(title)
             .setOngoing(true)
-            .setProgress(0, 0, true)
+            .setProgress(MAX, percent.coerceAtLeast(0), percent == UNKNOWN)
             .build()
     }
 
@@ -81,6 +102,21 @@ class DownloadService : Service() {
         private const val CHANNEL = "downloads"
         private const val NOTIFICATION = 1
         private const val EXTRA_RUNNING = "running"
+        private const val EXTRA_PERCENT = "percent"
+        private const val MAX = 100
+        private const val UNKNOWN = -1
+
+        /**
+         * How far the active downloads have come, 0 to 100, or -1 when none states a size.
+         * Bytes are summed across the downloads that state one, so an unsized download adds
+         * nothing to either side and the bar never shows a number nobody gave.
+         */
+        fun percent(downloads: List<Download>): Int {
+            val sized = downloads.filter { it.state.isActive && (it.expectedBytes ?: 0) > 0 }
+            val total = sized.sumOf { it.expectedBytes ?: 0 }
+            if (total <= 0) return UNKNOWN
+            return (sized.sumOf { it.downloadedBytes } * MAX / total).toInt().coerceIn(0, MAX)
+        }
 
         /**
          * Matches the service to the work: started with a count, stopped when it reaches zero.
@@ -90,9 +126,10 @@ class DownloadService : Service() {
          * one that crashes the app. A reader who denied notifications still gets the
          * service; only its notification is hidden.
          */
-        fun follow(context: Context, running: Int) {
+        fun follow(context: Context, running: Int, percent: Int = UNKNOWN) {
             val intent = Intent(context, DownloadService::class.java)
                 .putExtra(EXTRA_RUNNING, running)
+                .putExtra(EXTRA_PERCENT, percent)
             runCatching {
                 if (running > 0) {
                     context.startForegroundService(intent)

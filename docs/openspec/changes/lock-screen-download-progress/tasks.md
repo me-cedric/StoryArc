@@ -1,7 +1,7 @@
 ## 1. Summary rule (iOS)
 
-- [ ] 1.1 Test first: `DownloadActivitySummaryTests` in `StoryArcCoreTests`: empty library, one running with size, two with one unsized, reader-paused and failed left out, waiting-for-Wi-Fi counted and `waiting` true. `pnpm test:ios:host`
-- [ ] 1.2 `DownloadActivitySummary` in `StoryArcCore`. `pnpm test:ios:host`
+- [x] 1.1 Test first: `DownloadActivitySummaryTests` in `StoryArcCoreTests`: empty library, one running with size, two with one unsized, reader-paused and failed left out, waiting-for-Wi-Fi counted and `waiting` true. `pnpm test:ios:host`
+- [x] 1.2 `DownloadActivitySummary` in `StoryArcCore`. `pnpm test:ios:host`
 
 ## 2. Live Activity (iOS)
 
@@ -12,8 +12,8 @@
 
 ## 3. Live Update (Android)
 
-- [ ] 3.1 Test first: percent rule in `DownloadProgressTest`; service test at API 36 (promoted, progress style) and API 34 (progress bar). `pnpm gradle :feature:library:testDebugUnitTest`
-- [ ] 3.2 `DownloadService` builds the notification per API level; manifest permission; `DownloadQueue` passes the percent. `pnpm gradle :feature:library:lint :feature:library:testDebugUnitTest`
+- [x] 3.1 Test first: percent rule in `DownloadProgressTest`; service test at API 34 (progress bar); Robolectric 4.16 has no API 36 image, so the Live Update branch is task 4.4. `pnpm gradle :feature:library:testDebugUnitTest`
+- [x] 3.2 `DownloadService` builds the notification per API level; manifest permission; `DownloadQueue` passes the percent. `pnpm gradle :feature:library:lint :feature:library:testDebugUnitTest`
 
 ## 4. Close
 

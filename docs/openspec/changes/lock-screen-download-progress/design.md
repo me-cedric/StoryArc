@@ -44,12 +44,13 @@ An empty summary (`titles == 0`) ends the surface.
 
 ### Android
 
-- The progress percent is computed in `DownloadQueue` from the same rule and sent to
+- The progress percent, over the running and queued downloads, is computed in `DownloadQueue` from the same rule and sent to
   `DownloadService.follow(context, running, percent)`. `percent` is `-1` for unknown. The
   queue calls `follow` again only when the percent changes, so updates are at most 101.
 - API 36 and later: `Notification.Builder` with `Notification.ProgressStyle`
   (`setStyledByProgress(true)`, one segment of 100, `setProgress(percent)` or
-  `setProgressIndeterminate(true)`), and `setRequestPromotedOngoing(true)`. The manifest
+  `setProgressIndeterminate(true)`), and the `EXTRA_REQUEST_PROMOTED_ONGOING` extra (the
+  `setRequestPromotedOngoing` setter is API 36.1). The manifest
   requests `POST_PROMOTED_NOTIFICATIONS`. The channel stays `IMPORTANCE_LOW`, which the
   promotion rules allow. The title stays the existing count plural. The system decides
   whether to promote; the notification is a valid ongoing notification either way.

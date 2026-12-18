@@ -549,7 +549,14 @@ class DownloadQueue(
      * to continue as far as the platform allows, and on Android that is exactly as far as the
      * process lives.
      */
-    private fun follow() = DownloadService.follow(context, running.size)
+    private fun follow() {
+        val percent = DownloadService.percent(_library.value.downloads)
+        lastPercent = percent
+        DownloadService.follow(context, running.size, percent)
+    }
+
+    /** What the last [follow] sent, so progress tells the platform only when the bar moves. */
+    private var lastPercent = -1
 
     private suspend fun transfer(download: Download, seriesHint: String?) {
         while (true) {
@@ -614,7 +621,10 @@ class DownloadQueue(
                 partial,
                 // `offline-downloads` wants a reader to see a transfer move, not every
                 // packet relayed to them -- [OpdsClient] already throttles this call.
-                onProgress = { written -> _library.update { it.advancing(download.id, written) } },
+                onProgress = { written ->
+                    _library.update { it.advancing(download.id, written) }
+                    if (DownloadService.percent(_library.value.downloads) != lastPercent) follow()
+                },
                 // Told when the server answers, so the row states it while it is drawn.
                 onAttempt = { attempt -> _library.update { it.recordingAttempt(download.id, attempt) } },
             )
