@@ -19,7 +19,11 @@ read on 2026-12-18. Fixtures are recorded JSON of those documented answers.
 - `GET /api/items/<id>/cover` gives the cover image.
 - `GET /api/me/progress/<id>` gives `currentTime`, `duration`, `isFinished`, `lastUpdate`
   (milliseconds). 404 is no record.
-- `PATCH /api/me/progress/<id>` with `currentTime`, `duration`, `progress`, `isFinished`.
+- `POST /api/me/sync-local-progress` with `localMediaProgress[]` (`libraryItemId`, `currentTime`,
+  `duration`, `progress`, `isFinished`, `lastUpdate`). The server keeps the record with the newer
+  `lastUpdate`. shortcut: the docs mark this route deprecated. `PATCH /api/me/progress/<id>` is the
+  plain route, but Android `HttpURLConnection` refuses PATCH (found by the first client test).
+  Both platforms use the POST route so they stay the same. Move to PATCH when the route goes.
 
 ## Decisions
 
