@@ -1,6 +1,7 @@
 package app.storyarc.feature.library
 
 import app.storyarc.core.catalogue.CertificatePins
+import app.storyarc.core.catalogue.OpdsCredential
 import app.storyarc.core.catalogue.WebDavAddress
 import app.storyarc.core.catalogue.WebDavClient
 import app.storyarc.core.catalogue.WebDavEntry
@@ -20,14 +21,21 @@ import java.util.UUID
 data class WebDavPage(val id: String, val title: String, val address: WebDavAddress) {
     companion object {
         /** Null when the source is not a WebDAV folder, has no address, or has lost its password. */
-        fun of(source: Source, credentials: CredentialStore?): WebDavPage? {
+        fun of(source: Source, credentials: CredentialStore?): WebDavPage? =
+            of(source) { credentials?.secret(it) }
+
+        /** [of], with the secure store replaced by [secret], which a JVM test can supply. */
+        internal fun of(source: Source, secret: (String) -> String?): WebDavPage? {
             if (source.kind != SourceKind.NETWORK_SHARE || source.reachesOnlyAnotherDevice) return null
             val locator = source.locator ?: return null
             if (!WebDavAddress.isWebDavLocator(locator)) return null
-            val password = source.credentialReference?.let { credentials?.secret(it) }
-            if (source.credentialReference != null && password == null) return null
-            val address = WebDavAddress.fromLocator(locator, password) ?: return null
-            return WebDavPage(source.id.toString(), source.displayName, address)
+            // Stored as `OpdsCredential` is, so that `SourceRangeTransport` and the download queue,
+            // which read every source's secret that way, send this folder's credential too.
+            val stored = source.credentialReference?.let(secret)
+            val basic = stored?.let(OpdsCredential::of) as? OpdsCredential.Basic
+            if (source.credentialReference != null && basic == null) return null
+            val address = WebDavAddress.fromLocator(locator, basic?.password) ?: return null
+            return WebDavPage(source.id.toString(), source.displayName, address.copy(username = basic?.user ?: address.username))
         }
     }
 

@@ -1,6 +1,7 @@
 package app.storyarc.feature.library
 
 import app.storyarc.core.catalogue.CertificatePins
+import app.storyarc.core.catalogue.OpdsCredential
 import app.storyarc.core.catalogue.WebDavError
 import app.storyarc.core.model.Source
 import app.storyarc.core.model.SourceConnectionState
@@ -66,6 +67,18 @@ class WebDavSourceTest {
         val smb = source("smb://nas/comics")
         assertNull(WebDavPage.of(smb, null))
         assertNotNull(SmbPage.of(smb, null))
+    }
+
+    @Test
+    fun `the secret is read the way the ranged reader reads it, so a stream is signed in`() {
+        val signedIn = source("https://ann@nas.example.com/dav").copy(credentialReference = "ref")
+        val page = WebDavPage.of(signedIn) { OpdsCredential.Basic("ann", "s3cret").stored }!!
+        assertEquals("s3cret", page.address.password)
+        assertEquals("ann", page.address.username)
+        assertEquals(OpdsCredential.Basic("ann", "s3cret"), page.address.credential)
+        // What `SourceRangeTransport` and the download queue do with the same secret.
+        assertEquals(OpdsCredential.Basic("ann", "s3cret"), OpdsCredential.of(OpdsCredential.Basic("ann", "s3cret").stored))
+        assertNull(WebDavPage.of(signedIn) { "not a credential" })
     }
 
     @Test

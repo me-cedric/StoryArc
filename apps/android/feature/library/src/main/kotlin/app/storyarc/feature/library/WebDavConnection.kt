@@ -106,9 +106,12 @@ class WebDavConnection(
         val target = resolved ?: return null
         val id = replacing?.id ?: UUID.randomUUID()
         var reference: String? = null
-        if (!target.isGuest) {
+        val credential = target.credential
+        if (credential != null) {
             val key = replacing?.credentialReference ?: CredentialStore.reference(id)
-            if (credentials == null || !credentials.save(target.password.orEmpty(), key)) {
+            // The form every source's secret is stored in, which the ranged reader and the
+            // download queue read back by origin.
+            if (credentials == null || !credentials.save(credential.stored, key)) {
                 _step.value = Step.Failed(readersLanguage.getString(R.string.webdav_error_secret_not_stored))
                 return null
             }
