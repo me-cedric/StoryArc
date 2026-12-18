@@ -18,6 +18,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.role
@@ -94,12 +95,21 @@ internal fun ReaderSettingsRows(
     // `comic-reader` scopes the lock to the reader, so it is here rather than in Settings.
     // A switch rather than the padlock it replaces: the padlock's two glyphs were the only
     // statement of which state it was in.
-    SwitchRow(
-        label = stringResource(R.string.reader_orientation_lock),
-        checked = isOrientationLocked,
-        onCheckedChange = onToggleOrientation,
-    )
+    // Not on a large screen: from API 37 the system ignores the request there, and a switch
+    // would promise a lock that does not happen.
+    if (systemHonoursOrientation(LocalConfiguration.current.smallestScreenWidthDp)) {
+        SwitchRow(
+            label = stringResource(R.string.reader_orientation_lock),
+            checked = isOrientationLocked,
+            onCheckedChange = onToggleOrientation,
+        )
+    }
 }
+
+/** Whether the system honours `requestedOrientation` on a screen this wide. */
+internal fun systemHonoursOrientation(smallestWidthDp: Int): Boolean = smallestWidthDp < LARGE_SCREEN_DP
+
+private const val LARGE_SCREEN_DP = 600
 
 /**
  * The page-transition row.
