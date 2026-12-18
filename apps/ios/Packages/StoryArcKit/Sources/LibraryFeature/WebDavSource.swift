@@ -68,3 +68,20 @@ enum WebDavSourceState {
         return .unreachable(since: moment)
     }
 }
+
+extension WebDavPage {
+    /// One listing of the folder says whether the source answers.
+    func reach(pins: CertificatePins) async -> SourceConnectionState {
+        do {
+            _ = try await WebDavClient(address: address, pins: pins).list()
+            return .connected
+        } catch {
+            return WebDavSourceState.of(
+                error,
+                at: Date(),
+                unauthorizedReason: String(localized: "source.state.unauthorized",
+                                           bundle: .module.inChosenLanguage, locale: .storyArc)
+            )
+        }
+    }
+}

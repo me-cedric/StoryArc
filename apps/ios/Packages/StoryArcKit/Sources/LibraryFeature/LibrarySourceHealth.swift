@@ -151,34 +151,28 @@ extension LibraryModel {
         return true
     }
 
+    private static func reach(smb page: SmbPage) async -> SourceConnectionState {
+        do {
+            _ = try await SmbClient(address: page.address).connect()
+            return .connected
+        } catch let refusal as SmbError {
+            return SmbSourceState.of(refusal, at: Date())
+        } catch {
+            return .unreachable(since: Date())
+        }
+    }
+
     private func reach(
         _ source: Source,
         credentials: CredentialStore?,
         pins: CertificatePins
     ) async -> SourceConnectionState {
         if let page = WebDavPage(source: source, credentials: credentials) {
-            do {
-                _ = try await WebDavClient(address: page.address, pins: pins).list()
-                return .connected
-            } catch {
-                return WebDavSourceState.of(
-                    error,
-                    at: Date(),
-                    unauthorizedReason: String(localized: "source.state.unauthorized",
-                                               bundle: .module.inChosenLanguage, locale: .storyArc)
-                )
-            }
+            return await page.reach(pins: pins)
         }
 
         if let page = SmbPage(source: source, credentials: credentials) {
-            do {
-                _ = try await SmbClient(address: page.address).connect()
-                return .connected
-            } catch let refusal as SmbError {
-                return SmbSourceState.of(refusal, at: Date())
-            } catch {
-                return .unreachable(since: Date())
-            }
+            return await Self.reach(smb: page)
         }
 
         if let page = KavitaPage(source: source, credentials: credentials) {

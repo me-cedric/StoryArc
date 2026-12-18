@@ -34,13 +34,15 @@ struct WebDavSourceTests {
         #expect(page.address.username == "ann")
         #expect(page.address.credential == .basic(user: "ann", password: "s3cret"))
         #expect(WebDavPage(source: signedIn, secret: { _ in "not a credential" }) == nil)
-        #expect(WebDavPage(source: signedIn, secret: { _ in nil }) == nil, "a folder whose password is gone has no page")
+        let gone = WebDavPage(source: signedIn, secret: { _ in nil })
+        #expect(gone == nil, "a folder whose password is gone has no page")
     }
 
     @Test func theWalkFilesEachPublicationUnderItsOwnAddressAndSkipsWhatIsNotOne() async throws {
         let asked = Asked()
         DavFolderStub.answer = { request in
-            let path = request.url?.path(percentEncoded: false).trimmingCharacters(in: CharacterSet(charactersIn: "/")) ?? ""
+            let raw = request.url?.path(percentEncoded: false) ?? ""
+            let path = raw.trimmingCharacters(in: CharacterSet(charactersIn: "/"))
             asked.paths.append(path)
             switch path {
             case "dav":
@@ -75,7 +77,8 @@ struct WebDavSourceTests {
                 == .unauthorized(reason: "refused")
         )
         for error in [WebDavError.unreachable, .notFound, .notWebDav(status: 200), .hostile] {
-            #expect(WebDavSourceState.of(error, at: moment, unauthorizedReason: "refused") == .unreachable(since: moment))
+            let state = WebDavSourceState.of(error, at: moment, unauthorizedReason: "refused")
+            #expect(state == .unreachable(since: moment))
         }
     }
 
@@ -88,12 +91,14 @@ struct WebDavSourceTests {
     }
 
     private static func folder(_ href: String) -> String {
-        "<d:response><d:href>\(href)</d:href><d:propstat><d:prop><d:resourcetype><d:collection/></d:resourcetype></d:prop>"
+        "<d:response><d:href>\(href)</d:href><d:propstat><d:prop>"
+            + "<d:resourcetype><d:collection/></d:resourcetype></d:prop>"
             + "<d:status>HTTP/1.1 200 OK</d:status></d:propstat></d:response>"
     }
 
     private static func file(_ href: String, _ length: Int) -> String {
-        "<d:response><d:href>\(href)</d:href><d:propstat><d:prop><d:resourcetype/><d:getcontentlength>\(length)</d:getcontentlength>"
+        "<d:response><d:href>\(href)</d:href><d:propstat><d:prop><d:resourcetype/>"
+            + "<d:getcontentlength>\(length)</d:getcontentlength>"
             + "</d:prop><d:status>HTTP/1.1 200 OK</d:status></d:propstat></d:response>"
     }
 }

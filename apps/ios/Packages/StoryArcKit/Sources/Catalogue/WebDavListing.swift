@@ -30,7 +30,8 @@ enum WebDavListing {
     static func parse(_ body: Data, folder: String, origin: OpdsOrigin) throws -> [WebDavEntry] {
         // Refused before the parser sees it. A declaration is the only way an entity gets in,
         // and nothing a server legitimately sends here has one.
-        let lowered = String(decoding: body.prefix(64 * 1024), as: UTF8.self).lowercased()
+        let head = body.prefix(64 * 1024)
+        let lowered = (String(bytes: head, encoding: .isoLatin1) ?? "").lowercased()
         if lowered.contains("<!doctype") || lowered.contains("<!entity") { throw WebDavError.hostile }
 
         let reader = Reader(folder: folder.hasSuffix("/") ? String(folder.dropLast()) : folder, origin: origin)
@@ -71,7 +72,12 @@ enum WebDavListing {
             refuse(parser)
         }
 
-        func parser(_ parser: XMLParser, foundExternalEntityDeclarationWithName name: String, publicID: String?, systemID: String?) {
+        func parser(
+        _ parser: XMLParser,
+        foundExternalEntityDeclarationWithName name: String,
+        publicID: String?,
+        systemID: String?
+    ) {
             refuse(parser)
         }
 

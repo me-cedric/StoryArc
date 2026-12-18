@@ -106,19 +106,7 @@ enum ServerLibrary {
             return fetched.slice
 
         case .networkShare:
-            if let dav = WebDavPage(source: source, credentials: credentials) {
-                // Same walk, same frontier, other transport: a WebDAV folder is a share too.
-                let fetched = await dav.walk(source: source.id, pins: .app)
-                reading.smbQueues[source.id] = fetched.queue
-                return fetched.slice
-            }
-            guard let page = SmbPage(source: source, credentials: credentials) else { return .none }
-            let fetched = await SmbContributor.page(
-                source: source.id,
-                client: SmbClient(address: page.address),
-                address: page.address,
-                queue: [page.address.path]
-            )
+            guard let fetched = await shareSlice(of: source, credentials: credentials) else { return .none }
             // Learned here, where the walk's first page stops, for the same reason the
             // catalogue branch above keeps its `next` link: the continuation resumes from the
             // folders this page left unlisted. Thrown away before, so the first continuation
@@ -130,6 +118,20 @@ enum ServerLibrary {
         // Already in the library: its files are what the scan walks.
         case .localFolder: return .none
         }
+    }
+
+    /// A share's first page. Same walk, same frontier, either transport: a WebDAV folder is a share too.
+    private static func shareSlice(of source: Source, credentials: CredentialStore?) async -> SmbContributor.Page? {
+        if let dav = WebDavPage(source: source, credentials: credentials) {
+            return await dav.walk(source: source.id, pins: .app)
+        }
+        guard let page = SmbPage(source: source, credentials: credentials) else { return nil }
+        return await SmbContributor.page(
+            source: source.id,
+            client: SmbClient(address: page.address),
+            address: page.address,
+            queue: [page.address.path]
+        )
     }
 
     /// The client the OPDS branch of [publications] reads a catalogue with.

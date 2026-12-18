@@ -27,10 +27,14 @@ public enum WebDavError: Error, Equatable, Sendable {
 public actor WebDavClient {
     private let session: URLSession
     private let trust: OpdsTrustDelegate
-    public nonisolated let address: WebDavAddress
-    public nonisolated let pins: CertificatePins
+    nonisolated public let address: WebDavAddress
+    nonisolated public let pins: CertificatePins
 
-    public init(address: WebDavAddress, pins: CertificatePins = CertificatePins(), configuration: URLSessionConfiguration? = nil) {
+    public init(
+        address: WebDavAddress,
+        pins: CertificatePins = CertificatePins(),
+        configuration: URLSessionConfiguration? = nil
+    ) {
         self.address = address
         self.pins = pins
         let delegate = OpdsTrustDelegate(pins: pins)

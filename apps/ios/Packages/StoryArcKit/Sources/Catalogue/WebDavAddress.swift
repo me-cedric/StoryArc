@@ -100,7 +100,8 @@ public struct WebDavAddress: Sendable, Equatable {
         else { return nil }
         let port = parts.port.map { ":\($0)" } ?? ""
         let shown = host.contains(":") ? "[\(host)]" : host
-        let path = parts.percentEncodedPath.hasSuffix("/") ? String(parts.percentEncodedPath.dropLast()) : parts.percentEncodedPath
+        let encoded = parts.percentEncodedPath
+        let path = encoded.hasSuffix("/") ? String(encoded.dropLast()) : encoded
         // A user name written into the address is the same as one typed in the field.
         let user = (username?.isEmpty == false) ? username : parts.user.flatMap { $0.isEmpty ? nil : $0 }
         return WebDavAddress(url: "\(scheme)://\(shown)\(port)\(path)", username: user, password: password)
@@ -115,7 +116,8 @@ public struct WebDavAddress: Sendable, Equatable {
     static func isLocalHost(_ host: String) -> Bool {
         let name = host.lowercased().trimmingCharacters(in: CharacterSet(charactersIn: "[]"))
         if name == "localhost" || name.hasSuffix(".local") || name == "::1" { return true }
-        if name.hasPrefix("fe80:") || (name.contains(":") && (name.hasPrefix("fc") || name.hasPrefix("fd"))) { return true }
+        let uniqueLocal = name.hasPrefix("fc") || name.hasPrefix("fd")
+        if name.hasPrefix("fe80:") || (name.contains(":") && uniqueLocal) { return true }
         let parts = name.split(separator: ".", omittingEmptySubsequences: false)
         let octets = parts.compactMap { Int($0) }
         if parts.count == 4, octets.count == 4, octets.allSatisfy({ (0...255).contains($0) }) {

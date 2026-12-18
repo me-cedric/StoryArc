@@ -7,7 +7,7 @@ import org.junit.Test
 /**
  * `sources`' corrected note for task 22.1: a server added during a session used to join the
  * library only at the next pull or launch, because `addSource` wrote the registry and nothing
- * asked the new source for anything. Each of the three add-a-source sheets now reads every
+ * asked the new source for anything. Each of the four add-a-source sheets now reads every
  * server right after adding one, through the same `readServers` the library's own restore
  * calls.
  *
@@ -26,9 +26,9 @@ class AddSourceStartsAReadWiringTest {
             """onAdd = \{ host\.library\.addSource\(it\); host\.library\.readServers\(dependencies\.pins\) }""",
         ).findAll(code()).count()
         assertTrue(
-            "AppSheets.kt calls addSource then readServers $calls time(s); expected 3" +
-                " (the catalogue, Kavita and SMB sheets).",
-            calls == 3,
+            "AppSheets.kt calls addSource then readServers $calls time(s); expected 4" +
+                " (the catalogue, Kavita, SMB and WebDAV sheets).",
+            calls == 4,
         )
     }
 

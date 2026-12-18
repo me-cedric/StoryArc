@@ -62,7 +62,10 @@ struct WebDavTests {
 
     // MARK: - The parse
 
-    private let origin = OpdsOrigin(url: URL(string: "http://nas/")!)!
+    private let origin: OpdsOrigin = {
+        guard let origin = URL(string: "http://nas/").flatMap(OpdsOrigin.init(url:)) else { preconditionFailure() }
+        return origin
+    }()
 
     private func parse(_ xml: String, folder: String = "/dav/comics") throws -> [WebDavEntry] {
         try WebDavListing.parse(Data(xml.utf8), folder: folder, origin: origin)
@@ -78,18 +81,22 @@ struct WebDavTests {
     }
 
     @Test func aPropertyTheServerCouldNotGiveIsIgnored() throws {
-        let xml = Self.wrap(Self.response("/dav/comics/a.cbz", "<d:getcontentlength>99</d:getcontentlength>", status: "HTTP/1.1 404 Not Found"))
+        let missing = Self.response(
+            "/dav/comics/a.cbz", "<d:getcontentlength>99</d:getcontentlength>", status: "HTTP/1.1 404 Not Found"
+        )
+        let xml = Self.wrap(missing)
         #expect(try parse(xml).first?.length == 0)
     }
 
     @Test func aDocumentTypeIsRefused() {
         let xml = #"<?xml version="1.0"?><!DOCTYPE x [<!ENTITY a "aaaa"><!ENTITY b "&a;&a;&a;&a;">]>"#
-            + Self.listing.components(separatedBy: "?>").last!
+            + (Self.listing.components(separatedBy: "?>").last ?? "")
         #expect(throws: WebDavError.hostile) { try parse(xml) }
     }
 
     @Test func anExternalEntityIsRefusedAndReadsNothing() {
-        let xml = #"<?xml version="1.0"?><!DOCTYPE x [<!ENTITY e SYSTEM "file:///etc/passwd">]><d:multistatus xmlns:d="DAV:">&e;</d:multistatus>"#
+        let xml = #"<?xml version="1.0"?><!DOCTYPE x [<!ENTITY e SYSTEM "file:///etc/passwd">]>"#
+            + #"<d:multistatus xmlns:d="DAV:">&e;</d:multistatus>"#
         #expect(throws: WebDavError.hostile) { try parse(xml) }
     }
 
@@ -98,7 +105,8 @@ struct WebDavTests {
         let xml = #"<?xml version="1.0"?><d:multistatus xmlns:d="DAV:">"# + padding + #"</d:multistatus>"#
         // Not a declaration, so it parses; the point is that the parser, not the scan, is the last gate.
         #expect(throws: Never.self) { try parse(xml) }
-        let hidden = #"<?xml version="1.0"?><!-- "# + padding + #" --><!DOCTYPE x [<!ENTITY e "x">]><d:multistatus xmlns:d="DAV:"/>"#
+        let hidden = #"<?xml version="1.0"?><!-- "# + padding
+            + #" --><!DOCTYPE x [<!ENTITY e "x">]><d:multistatus xmlns:d="DAV:"/>"#
         #expect(throws: WebDavError.hostile) { try parse(hidden) }
     }
 
@@ -243,7 +251,8 @@ struct WebDavTests {
     }
 
     static func response(_ href: String, _ props: String, status: String = "HTTP/1.1 200 OK") -> String {
-        "<d:response><d:href>\(href)</d:href><d:propstat><d:prop>\(props)</d:prop><d:status>\(status)</d:status></d:propstat></d:response>"
+        "<d:response><d:href>\(href)</d:href><d:propstat><d:prop>\(props)</d:prop>"
+            + "<d:status>\(status)</d:status></d:propstat></d:response>"
     }
 
     static func wrap(_ inner: String) -> String {
@@ -271,7 +280,9 @@ final class WebDavStub: URLProtocol {
 
     override func startLoading() {
         guard case let .answer(status, headers, body)? = Self.answer?(request), let url = request.url,
-              let response = HTTPURLResponse(url: url, statusCode: status, httpVersion: "HTTP/1.1", headerFields: headers)
+              let response = HTTPURLResponse(
+                  url: url, statusCode: status, httpVersion: "HTTP/1.1", headerFields: headers
+              )
         else {
             client?.urlProtocol(self, didFailWithError: URLError(.cannotConnectToHost))
             return
