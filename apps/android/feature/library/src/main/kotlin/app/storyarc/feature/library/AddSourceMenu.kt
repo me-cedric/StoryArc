@@ -104,7 +104,6 @@ internal fun AddSourceItems(
     SourceKindItem(SourceKind.KAVITA_SERVER, onChosen, onAddKavita)
     SourceKindItem(SourceKind.KOMGA_SERVER, onChosen, onAddKomga)
     SourceKindItem(SourceKind.AUDIOBOOKSHELF_SERVER, onChosen, onAddAudiobookshelf)
-    SourceKindItem(SourceKind.KOMGA_SERVER, onChosen, onAddAudiobookshelf)
     SourceKindItem(SourceKind.NETWORK_SHARE, onChosen, onAddShare)
 }
 
