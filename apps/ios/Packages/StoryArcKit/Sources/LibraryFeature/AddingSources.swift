@@ -84,7 +84,7 @@ private struct AddingSources: ViewModifier {
             // next pull or launch.
             case .catalogue: CatalogueSheet(connection: catalogue) { added($0) }
             case .kavita: KavitaSheet(connection: kavita) { added($0) }
-            case .share: SmbSheet(connection: smb, onWebDav: { sheet = .webdav }) { added($0) }
+            case .share: SmbSheet(connection: smb, onWebDav: { sheet = .webdav }, onAdd: { added($0) })
             case .webdav: WebDavSheet(connection: webdav) { added($0) }
             }
         }

@@ -87,13 +87,13 @@ struct WebDavConnectionTests {
 
     @Test func clearTextCredentialsOffTheLocalNetworkAreRefusedBeforeAnyRequest() async {
         let asked = Counter()
-        let dav = connection { _ in asked.count += 1; return (207, "") }
+        let dav = connection { _ in asked.hits.append(1); return (207, "") }
         dav.address = "http://nas.example.com/dav"
         dav.user = "ann"
         dav.password = "pw"
         await dav.connect()
         #expect(failure(dav) != nil)
-        #expect(asked.count == 0)
+        #expect(asked.hits.isEmpty)
     }
 
     @Test func aRefusedPasswordIsReplacedInPlaceAndComesBackBlank() async throws {
@@ -121,7 +121,7 @@ struct WebDavConnectionTests {
         return nil
     }
 
-    private final class Counter: @unchecked Sendable { var count = 0 }
+    private final class Counter: @unchecked Sendable { var hits: [Int] = [] }
 }
 
 private final class ConnectionStub: URLProtocol {
