@@ -102,7 +102,7 @@ let package = Package(
             // and `StoryArcEpub`'s `EpubReaderFeature` already sit on, needed here so opening
             // a comic or a PDF can ask ``PlayerCentre/handover(opening:)`` and displace a
             // voice already speaking. D18.
-            dependencies: ["DesignSystem", "StoryArcCore", "Formats", "Persistence", "Playback"],
+            dependencies: ["DesignSystem", "StoryArcCore", "Formats", "Persistence", "Playback", "Kosync"],
             resources: [.process("Resources")]
         ),
         // The player's model, with no engine in it. Here rather than beside the
@@ -140,7 +140,7 @@ let package = Package(
         .target(name: "Catalogue", dependencies: ["StoryArcCore"]),
         .target(name: "Kavita", dependencies: ["StoryArcCore", "Catalogue"]),
         // KOReader sync server. `Persistence` only for `CredentialStore`, which holds the key.
-        .target(name: "Kosync", dependencies: ["StoryArcCore", "Persistence"]),
+        .target(name: "Kosync", dependencies: ["StoryArcCore", "Persistence", "Catalogue"]),
         // Depends on `Kavita` for one reason: `KavitaOrigin` lives here, and turning a
         // reflowable position into the page number Kavita's `progress` route wants is
         // `KavitaExchange.pageNumber`'s job, not a second copy of its arithmetic.
@@ -148,7 +148,7 @@ let package = Package(
         .target(
             name: "SettingsFeature",
             dependencies: [
-                "DesignSystem", "StoryArcCore", "Persistence",
+                "DesignSystem", "StoryArcCore", "Persistence", "Kosync", "Catalogue",
                 .product(name: "StoryArcLicences", package: "licences"),
             ],
             resources: [.process("Resources")]
@@ -174,14 +174,14 @@ let package = Package(
         .testTarget(name: "PersistenceTests", dependencies: ["Persistence"]),
         .testTarget(name: "CatalogueTests", dependencies: ["Catalogue"]),
         .testTarget(name: "KavitaTests", dependencies: ["Kavita", "Catalogue"]),
-        .testTarget(name: "KosyncTests", dependencies: ["Kosync", "StoryArcCore", "Persistence"]),
+        .testTarget(name: "KosyncTests", dependencies: ["Kosync", "StoryArcCore", "Persistence", "Catalogue"]),
         // `Playback`, for `ReaderVoiceHandoverTests`: D18 needs a `PlaybackSource` double and
         // a `PlayerCentre` of the suite's own to assert the comic and PDF reader's handover.
         .testTarget(name: "ReaderFeatureTests", dependencies: ["ReaderFeature", "Playback", "StoryArcCore"]),
         // `Persistence` is explicit rather than left to transitive visibility:
         // `SourceProgressNoteTests` names `ImportedCopies.sourceID`, which is the source the
         // detail screen has to *not* say "kept on this device only" about.
-        .testTarget(name: "SettingsFeatureTests", dependencies: ["SettingsFeature", "Persistence", "StoryArcCore"]),
+        .testTarget(name: "SettingsFeatureTests", dependencies: ["SettingsFeature", "Persistence", "StoryArcCore", "Kosync"]),
         // The adaptive layout decides what a sidebar holds, and there is no simulator in
         // this repository's loop. What can be asserted without one is asserted here.
         // `Catalogue` and `Kavita` are here because what the library does with an address

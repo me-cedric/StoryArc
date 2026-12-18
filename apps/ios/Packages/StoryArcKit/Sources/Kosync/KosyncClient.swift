@@ -1,5 +1,6 @@
 public import Foundation
 
+public import Catalogue
 internal import CryptoKit
 public import Persistence
 
@@ -63,17 +64,35 @@ public enum KosyncError: Error, Equatable {
     case unreachable
     /// The server refused the user or the key (401).
     case refused
+    /// The server's certificate is not one the system trusts and the reader has not pinned.
+    case untrusted(UntrustedCertificate)
 }
 
 /// Talks to the server the reader configured, and to no other.
-public struct KosyncClient: Sendable {
+public final class KosyncClient: Sendable {
+    /// Every certificate a reader accepted before this launch. `Kosync` sits below
+    /// `LibraryFeature`, which holds the app's shared set, so it loads the store itself; a pin
+    /// accepted in Settings is added here at once.
+    nonisolated(unsafe) public static var defaultPins = CertificatePins(CertificatePinStore().pins())
+
     private let account: KosyncAccount
     private let session: URLSession
+    private let trust: OpdsTrustDelegate
 
-    public init(account: KosyncAccount, session: URLSession = URLSession(configuration: .ephemeral)) {
+    public init(
+        account: KosyncAccount,
+        configuration: URLSessionConfiguration? = nil,
+        pins: CertificatePins = KosyncClient.defaultPins
+    ) {
         self.account = account
-        self.session = session
+        trust = OpdsTrustDelegate(pins: pins)
+        // The trust rule is installed whatever configuration a caller passes, so a test
+        // session has it too.
+        session = URLSession(configuration: configuration ?? .ephemeral, delegate: trust, delegateQueue: nil)
     }
+
+    /// A `URLSession` holds its delegate until it is invalidated, and the client going away does not do it.
+    deinit { session.finishTasksAndInvalidate() }
 
     /// Whether the server accepts this user and key.
     public func authorize() async throws {
@@ -93,7 +112,11 @@ public struct KosyncClient: Sendable {
     private func send(_ request: URLRequest) async throws -> Data {
         let data: Data
         let response: URLResponse
-        do { (data, response) = try await session.data(for: request) } catch { throw KosyncError.unreachable }
+        do { (data, response) = try await session.data(for: request) } catch {
+            // The certificate is the story, and the `URLError` is not.
+            if let refused = trust.takeRefusal() { throw KosyncError.untrusted(refused) }
+            throw KosyncError.unreachable
+        }
         guard let http = response as? HTTPURLResponse else { throw KosyncError.unreachable }
         if http.statusCode == 401 { throw KosyncError.refused }
         // A book the server has never seen can answer 404 on some servers; that is no record.
