@@ -44,18 +44,20 @@ public final class NowPlaying {
     /// Puts what is playing on the lock screen and in Control Centre.
     public func publish() {
         #if os(iOS)
-        guard let centre, let label = centre.book?.label else { return }
+        guard let centre, let fields = NowPlayingFields.of(centre) else { return }
         wire()
 
         var info: [String: Any] = [
-            MPMediaItemPropertyTitle: label.title,
-            MPNowPlayingInfoPropertyPlaybackRate: centre.isPlaying ? centre.speed.rate : 0.0,
-            MPNowPlayingInfoPropertyElapsedPlaybackTime: centre.time.elapsed,
+            MPMediaItemPropertyTitle: fields.title,
+            MPNowPlayingInfoPropertyMediaType: MPNowPlayingInfoMediaType.audio.rawValue,
+            MPNowPlayingInfoPropertyPlaybackRate: fields.rate,
+            MPNowPlayingInfoPropertyDefaultPlaybackRate: fields.defaultRate,
+            MPNowPlayingInfoPropertyElapsedPlaybackTime: fields.elapsed,
         ]
-        if let detail = label.detail { info[MPMediaItemPropertyArtist] = detail }
+        if let detail = fields.detail { info[MPMediaItemPropertyArtist] = detail }
         // Only when it is known. See the type's note: a zero here is a scrubber, not a
         // blank.
-        if let total = centre.time.total { info[MPMediaItemPropertyPlaybackDuration] = total }
+        if let total = fields.total { info[MPMediaItemPropertyPlaybackDuration] = total }
         // The same picture the player draws, never a glyph. `audio-playback`: "a lock screen
         // showing a headphones symbol is the one place a listener looks for an hour."
         if let art = art(for: centre) { info[MPMediaItemPropertyArtwork] = art }
@@ -280,6 +282,35 @@ struct TransportCommands {
             skipBySentence: skipUnit == .sentence,
             nextPreviousTrack: true,
             scrub: isScrubbable
+        )
+    }
+}
+
+/// The facts the lock screen and a paired watch are told, as a value.
+///
+/// `MPNowPlayingInfoCenter` exists only on iOS, so the dictionary built from this is the one
+/// part no host test reaches. **The rate is the speed while playing and zero while paused**,
+/// which stops the system's clock; **the default rate is always the chosen speed**, so a
+/// paused book still shows, and resumes at, 1.5x.
+struct NowPlayingFields: Equatable {
+    let title: String
+    let detail: String?
+    let elapsed: TimeInterval
+    let total: TimeInterval?
+    let rate: Double
+    let defaultRate: Double
+
+    /// Nil when nothing is playing.
+    @MainActor
+    static func of(_ centre: PlayerCentre) -> NowPlayingFields? {
+        guard let label = centre.book?.label else { return nil }
+        return NowPlayingFields(
+            title: label.title,
+            detail: label.detail,
+            elapsed: centre.time.elapsed,
+            total: centre.time.total,
+            rate: centre.isPlaying ? centre.speed.rate : 0,
+            defaultRate: centre.speed.rate
         )
     }
 }
