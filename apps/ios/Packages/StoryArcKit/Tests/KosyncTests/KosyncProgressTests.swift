@@ -14,9 +14,9 @@ struct KosyncProgressTests {
         KosyncRemote(document: "d", progress: progress, percentage: percentage, device: "KOReader", deviceID: "x")
     }
 
-    private func record(_ position: ReadingPosition, finished: Bool = false, synced: ReadingPosition? = nil)
-        -> ReadingProgress
-    {
+    private func record(
+        _ position: ReadingPosition, finished: Bool = false, synced: ReadingPosition? = nil
+    ) -> ReadingProgress {
         ReadingProgress(
             identity: PublicationIdentity(contentDigest: "a"), position: position,
             isFinished: finished, updatedAt: Date(timeIntervalSince1970: 1_700_000_000),

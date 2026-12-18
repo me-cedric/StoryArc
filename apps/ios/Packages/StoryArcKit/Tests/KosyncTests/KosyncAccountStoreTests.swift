@@ -10,7 +10,7 @@ struct KosyncAccountStoreTests {
 
     private func store() -> KosyncAccountStore {
         KosyncAccountStore(
-            defaults: UserDefaults(suiteName: "kosync.tests.\(UUID().uuidString)")!,
+            defaults: UserDefaults(suiteName: "kosync.tests.\(UUID().uuidString)") ?? .standard,
             credentials: CredentialStore(service: "app.storyarc.tests.\(UUID().uuidString)")
         )
     }
@@ -23,7 +23,8 @@ struct KosyncAccountStoreTests {
     @Test("A saved account reads back, and the key is not in the defaults")
     func roundTrip() throws {
         let store = store()
-        let account = KosyncAccount(address: URL(string: "https://k.example")!, user: "ann", key: "abc123", deviceID: "d")
+        let address = try #require(URL(string: "https://k.example"))
+        let account = KosyncAccount(address: address, user: "ann", key: "abc123", deviceID: "d")
         #expect(store.save(account))
         #expect(store.load() == account)
         let leaked = store.defaults.dictionaryRepresentation().values.contains { "\($0)".contains("abc123") }
