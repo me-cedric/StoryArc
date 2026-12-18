@@ -65,7 +65,7 @@ extension EpubReaderModel {
         }
         recap = .working
         // The property itself, not a local copy: see `EpubReaderModel.opened`.
-        let elements = await Self.elements(in: opened, readingOrder: readingOrder, upTo: locator)
+        let (elements, walked) = await Self.elements(in: opened, readingOrder: readingOrder, upTo: locator)
         let before = StorySoFar.text(
             upTo: (TotalProgression.index(of: locator.href.string, in: readingOrder),
                    locator.locations.progression ?? 0),
@@ -74,7 +74,7 @@ extension EpubReaderModel {
         let prepared = StorySoFar.prepare(before)
         do {
             let text = try await StorySoFar.recap(chunks: prepared.chunks, model: SystemRecapModel())
-            let made = Recap(text: text, isPartial: prepared.isPartial)
+            let made = Recap(text: text, isPartial: prepared.isPartial || !walked)
             store.save(made, for: publication.id, at: fraction)
             recap = .done(made)
         } catch is CancellationError {
@@ -86,25 +86,33 @@ extension EpubReaderModel {
 
     /// The text of the publication from the start, as far as the current resource.
     ///
-    /// The walk stops at the first element past the position, so text after it is never even
-    /// read. `StorySoFar.text(upTo:in:)` then applies the rule again on what was read.
+    /// The walk stops after the first element past the position. That one is kept only to mark
+    /// where the element before it ends, and `StorySoFar.text(upTo:in:)` never returns it, nor
+    /// any text after the position. `walked` is false when the iterator failed: the text is then
+    /// only what was read before the error, and the recap says it is partial.
     nonisolated private static func elements(
         in publication: ReadiumShared.Publication?,
         readingOrder: [String],
         upTo locator: Locator
-    ) async -> [RecapElement] {
-        guard let iterator = publication?.content()?.iterator() else { return [] }
+    ) async -> (elements: [RecapElement], walked: Bool) {
+        guard let iterator = publication?.content()?.iterator() else { return ([], true) }
         let chapter = TotalProgression.index(of: locator.href.string, in: readingOrder)
         let position = locator.locations.progression ?? 0
         var elements: [RecapElement] = []
-        while let element = try? await iterator.next() {
-            let index = TotalProgression.index(of: element.locator.href.string, in: readingOrder)
-            let progression = element.locator.locations.progression
-            if index > chapter || (index == chapter && (progression ?? 1) >= position) { break }
-            if index >= 0, let text = (element as? any TextualContentElement)?.text {
-                elements.append(RecapElement(chapter: index, progression: progression, text: text))
+        var walked = true
+        do {
+            while let element = try await iterator.next() {
+                let index = TotalProgression.index(of: element.locator.href.string, in: readingOrder)
+                let progression = element.locator.locations.progression
+                let past = index > chapter || (index == chapter && (progression ?? 1) >= position)
+                if index >= 0, let text = (element as? any TextualContentElement)?.text {
+                    elements.append(RecapElement(chapter: index, progression: progression, text: text))
+                }
+                if past { break }
             }
+        } catch {
+            walked = false
         }
-        return elements
+        return (elements, walked)
     }
 }
