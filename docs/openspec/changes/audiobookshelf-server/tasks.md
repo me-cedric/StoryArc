@@ -42,6 +42,9 @@ on a device.
 - [ ] 6.1 Mock server `scripts/audiobookshelf-server.mjs` on port 5004, row in AGENTS.md section 7.
 - [ ] 6.2 Run against a real Audiobookshelf server: login, browse, download, play, progress.
 - [ ] 6.3 `pnpm snap:ios:record` for the new screens on a simulator.
-- [ ] 6.5 iOS pin test against a self-signed server.
+- [ ] 6.5 iOS pin test against a self-signed server. It must prove that the per-task delegate
+      forwards the challenge to `OpdsTrustDelegate`. `KomgaTrustTests` has the pattern (an
+      `openssl` certificate, imported with `kSecImportToMemoryOnly`, behind an `NWListener`), but
+      its `TLSServer` is private to that file, so the helper must move to a shared test target first.
 - [ ] 6.4 `RELEASE_NOTES.md` line in four languages, when the source screens land (a line now
       would announce a feature the reader cannot use).

@@ -196,7 +196,7 @@ public final class AudiobookshelfClient: Sendable {
         guard AudiobookshelfAccount.accepts(address) else { throw AbsError.unreachable }
         let bytes: URLSession.AsyncBytes
         let response: URLResponse
-        do { (bytes, response) = try await session.bytes(for: request, delegate: NoRedirect()) } catch {
+        do { (bytes, response) = try await session.bytes(for: request, delegate: NoRedirect(trust: trust)) } catch {
             // The certificate is the story, and the `URLError` is not.
             if let refused = trust.takeRefusal() { throw AbsError.untrusted(refused) }
             throw AbsError.unreachable
@@ -217,8 +217,19 @@ public final class AudiobookshelfClient: Sendable {
 }
 
 /// Follows no redirect: one would carry the token to another origin, and `URLSession` then
-/// answers with the redirect itself, which is an unreachable server.
+/// answers with the redirect itself, which is an unreachable server. A per-task delegate takes the
+/// authentication challenge before the session's, so it forwards the challenge to the trust rule.
 private final class NoRedirect: NSObject, URLSessionTaskDelegate, Sendable {
+    let trust: OpdsTrustDelegate
+
+    init(trust: OpdsTrustDelegate) { self.trust = trust }
+
+    func urlSession(
+        _ session: URLSession, task: URLSessionTask, didReceive challenge: URLAuthenticationChallenge
+    ) async -> (URLSession.AuthChallengeDisposition, URLCredential?) {
+        await trust.urlSession(session, didReceive: challenge)
+    }
+
     func urlSession(
         _ session: URLSession, task: URLSessionTask,
         willPerformHTTPRedirection response: HTTPURLResponse, newRequest request: URLRequest
