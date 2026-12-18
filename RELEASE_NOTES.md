@@ -21,6 +21,7 @@ only. Play shows the first two groups; the GitHub release shows all three.
 - Add a Kavita server that has a private certificate.
 - Read comics page by page from OPDS catalogues, with no download.
 - Android: a setting for e-ink screens.
+- Add a WebDAV folder.
 
 ### de-DE
 
@@ -33,6 +34,7 @@ only. Play shows the first two groups; the GitHub release shows all three.
 - Kavita-Server mit privatem Zertifikat hinzufügen.
 - Comics aus OPDS-Katalogen Seite für Seite lesen, ohne Download.
 - Android: eine Einstellung für E-Ink-Bildschirme.
+- WebDAV-Ordner hinzufügen.
 
 ### es-ES
 
@@ -45,6 +47,7 @@ only. Play shows the first two groups; the GitHub release shows all three.
 - Añade un servidor Kavita con certificado privado.
 - Lee cómics página a página desde catálogos OPDS, sin descargar.
 - Android: un ajuste para pantallas e-ink.
+- Añade una carpeta WebDAV.
 
 ### fr-FR
 
@@ -57,6 +60,7 @@ only. Play shows the first two groups; the GitHub release shows all three.
 - Ajoutez un serveur Kavita à certificat privé.
 - Lisez des BD page par page depuis les catalogues OPDS, sans téléchargement.
 - Android : un réglage pour écran e-ink.
+- Ajoutez un dossier WebDAV.
 
 ## 0.2.4
 
