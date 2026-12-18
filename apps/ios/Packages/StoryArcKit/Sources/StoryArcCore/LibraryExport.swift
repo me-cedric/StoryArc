@@ -65,7 +65,7 @@ public struct LibrarySnapshot: Sendable, Equatable {
     public func ownedByKavita(_ identity: PublicationIdentity) -> Bool {
         if let server = identity.serverIdentifier {
             let source = sources.sources.first { $0.id == server.sourceID }
-            if source?.kind == .kavitaServer { return true }
+            if source?.kind == .kavitaServer || source?.kind == .komgaServer { return true }
             if source == nil, server.remoteID.hasPrefix("chapter:") { return true }
         }
         return kavitaKept.contains(identity.stableID)

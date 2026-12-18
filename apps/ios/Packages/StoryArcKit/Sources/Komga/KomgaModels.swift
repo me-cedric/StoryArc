@@ -22,6 +22,19 @@ public struct KomgaPage<Element: Decodable & Sendable>: Decodable, Sendable {
 
     private enum CodingKeys: String, CodingKey { case content, number, last, totalElements }
 
+    public init(content: [Element], number: Int, last: Bool, totalElements: Int) {
+        self.content = content
+        self.number = number
+        self.last = last
+        self.totalElements = totalElements
+    }
+
+    /// The same page with its rows turned into something else, for a screen that shows only a
+    /// name and a cover.
+    public func map<Other: Decodable & Sendable>(_ transform: (Element) -> Other) -> KomgaPage<Other> {
+        KomgaPage<Other>(content: content.map(transform), number: number, last: last, totalElements: totalElements)
+    }
+
     public init(from decoder: any Decoder) throws {
         let fields = try decoder.container(keyedBy: CodingKeys.self)
         content = try fields.value(.content, [])

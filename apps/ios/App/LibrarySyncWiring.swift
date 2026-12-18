@@ -73,7 +73,8 @@ extension StoryArcApp {
 
     /// Task 4.2: the reader left a publication. A Kavita publication's position goes to Kavita.
     func syncAfterLeaving(_ publication: Publication) async {
-        await syncRunner?.leftPublication(ownedByKavita: kavitaProgress.origin(of: publication.id) != nil)
+        await syncRunner?.leftPublication(ownedByKavita: kavitaProgress.origin(of: publication.id) != nil
+            || komgaProgress.origin(of: publication.id) != nil)
     }
 
     /// Task 4.3: what iOS runs when it grants the refresh. One sync, then the next one asked for.

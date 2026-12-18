@@ -64,7 +64,9 @@ public struct LibraryArchive: @unchecked Sendable {
             removedShelves: shelves.removed(),
             settingsChangedAt: SettingsStore(defaults: defaults).changedAt(),
             themesChangedAt: ReaderPreferences(defaults: defaults).themesChangedAt(),
+            // A kept Komga book is owned by Komga for the same reason a Kavita one is.
             kavitaKept: KavitaProgressStore(defaults: defaults).rememberedPublications()
+                .union(KomgaProgressStore(defaults: defaults).rememberedPublications())
         )
         library.covers = covers?.chosen(including: Self.coverKeys(in: library)) ?? []
         return library

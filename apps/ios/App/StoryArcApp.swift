@@ -7,6 +7,7 @@ import Playback
 import ReaderFeature
 import SettingsFeature
 import Formats
+import Komga
 import Smb
 import StoryArcCore
 import SwiftUI
@@ -101,6 +102,7 @@ struct StoryArcApp: App {
     /// The link between a publication the reader just closed and the Kavita chapter it came
     /// from. Held here because this is where the reader closes.
     let kavitaProgress = KavitaProgressStore()
+    let komgaProgress = KomgaProgressStore()
     let credentials = CredentialStore()
 
     /// What is on the device. Held here because Settings can be reached without ever
@@ -125,6 +127,7 @@ struct StoryArcApp: App {
 
     init() {
         KavitaConnection.shareAppPins()
+        KomgaConnection.shareAppPins()
         // First, so no reader of the registry below sees a catalogue key in the clear.
         CatalogueKeyMigration.run(SourceStore(), credentials: CredentialStore())
 
