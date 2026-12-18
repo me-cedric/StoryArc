@@ -48,6 +48,9 @@ public enum QuickActionRequest: Sendable, Equatable {
     case continueReading(id: String)
     case library
     case downloads
+    /// From Siri, Shortcuts or Spotlight, which cannot name a book: the one most recently
+    /// read, or the most recent audiobook. ``QuickActions/latest(in:audiobook:)`` picks it.
+    case latest(audiobook: Bool)
 
     /// Reads a request back from the identifier the system stored, and the publication
     /// the entry was carrying.
@@ -125,5 +128,14 @@ public enum QuickActions {
         if hasDownloads { actions.append(.downloads) }
 
         return actions
+    }
+
+    /// The publication a request for "the latest" means.
+    ///
+    /// `publications` is ``LibraryIndex/continueReading(_:limit:progress:)``, which is already
+    /// ordered most recent first, so the first match is the answer. `nil` sends the reader
+    /// to the library rather than to the wrong book.
+    public static func latest(in publications: [Publication], audiobook: Bool) -> Publication? {
+        audiobook ? publications.first { $0.format.isAudio } : publications.first
     }
 }

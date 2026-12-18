@@ -72,8 +72,14 @@ struct ReadingContinuity: ViewModifier {
     /// ``QuickActionRequest/continueReading(id:)`` — that one is waited for here.
     let onShow: (QuickActionRequest) -> Void
 
-    /// A publication asked for by identifier, still waiting to be found.
-    @State private var wanted: String?
+    /// A publication asked for, still waiting to be found: by identifier, or as the latest
+    /// one when Siri, Shortcuts or Spotlight asked and cannot name a book.
+    private enum Wanted: Equatable {
+        case id(String)
+        case latest(audiobook: Bool)
+    }
+
+    @State private var wanted: Wanted?
 
     @Environment(\.scenePhase) private var scenePhase
 
@@ -142,7 +148,7 @@ struct ReadingContinuity: ViewModifier {
             // Handoff from another device, and a tap on the Spotlight result, arrive here
             // as the same thing: a publication named by identifier.
             .onContinueUserActivity(ReadingActivity.type) { activity in
-                wanted = ReadingActivity.publicationID(in: activity)
+                wanted = ReadingActivity.publicationID(in: activity).map(Wanted.id)
             }
             .task(id: wanted) { await settle() }
     }
@@ -152,8 +158,18 @@ struct ReadingContinuity: ViewModifier {
         guard let request else { return }
         QuickActionInbox.shared.clear()
         switch request {
-        case let .continueReading(id): wanted = id
+        case let .continueReading(id): wanted = .id(id)
+        case let .latest(audiobook): wanted = .latest(audiobook: audiobook)
         case .library, .downloads: onShow(request)
+        }
+    }
+
+    private func place(_ wanted: Wanted) -> Publication? {
+        switch wanted {
+        case let .id(id):
+            library.publications.first { $0.id == id }
+        case let .latest(audiobook):
+            QuickActions.latest(in: library.continueReading, audiobook: audiobook)
         }
     }
 
@@ -164,9 +180,9 @@ struct ReadingContinuity: ViewModifier {
     /// still empty. Giving up is part of the behaviour, not a failure of it — the reader
     /// lands on the library, which is where they would have landed anyway.
     private func settle() async {
-        guard let id = wanted else { return }
+        guard let request = wanted else { return }
         for _ in 0 ..< Self.attempts {
-            if let publication = library.publications.first(where: { $0.id == id }) {
+            if let publication = place(request) {
                 wanted = nil
                 onOpen(publication)
                 return

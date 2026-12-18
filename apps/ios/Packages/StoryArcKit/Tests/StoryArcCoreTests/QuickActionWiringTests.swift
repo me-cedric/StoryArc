@@ -277,6 +277,62 @@ struct QuickActionWiringTests {
         )
     }
 
+    // MARK: Siri, Shortcuts and Spotlight
+
+    /// `native-experience`, *System actions*: four intents, each filed in the inbox the menu
+    /// uses, and one provider so the system lists them with no set-up. Tripwires on source
+    /// text, for the reason this suite's header gives.
+    @Test("The four actions are declared, filed in the quick action inbox, and offered")
+    func theIntentsAreDeclared() throws {
+        let shortcuts = try source("App/StoryArcShortcuts.swift")
+        for name in ["ContinueReadingIntent", "ResumeAudiobookIntent", "OpenLibraryIntent", "OpenDownloadsIntent"] {
+            #expect(shortcuts.contains("struct \(name): AppIntent"), "`\(name)` is not declared")
+            #expect(shortcuts.contains("intent: \(name)()"), "`\(name)` is not offered by the provider")
+        }
+        #expect(shortcuts.contains(": AppShortcutsProvider"), "nothing offers the intents to the system")
+        #expect(
+            shortcuts.contains("QuickActionInbox.shared.receive("),
+            "the intents no longer reach the app through the inbox the home-screen menu uses"
+        )
+        #expect(
+            shortcuts.components(separatedBy: "openAppWhenRun = true").count == 5,
+            "an intent no longer opens the app, so it would file a request nobody reads"
+        )
+    }
+
+    @Test(
+        "Each action title is in all four languages",
+        arguments: ["intent.continue.title", "intent.audiobook.title", "intent.library.title", "intent.downloads.title"]
+    )
+    func eachActionIsNamedInEveryLanguage(key: String) throws {
+        #expect(try source("App/StoryArcShortcuts.swift").contains("\"\(key)\""), "no intent uses `\(key)`")
+        try expectFourLanguages(in: Self.appCatalogue, key: key)
+    }
+
+    @Test("Each spoken phrase is in all four languages")
+    func eachPhraseIsInEveryLanguage() throws {
+        let shortcuts = try source("App/StoryArcShortcuts.swift")
+        let phrases = shortcuts.matches(of: /"([^"]+ \\\(\.applicationName\))"/).map {
+            String($0.1).replacing("\\(.applicationName)", with: "${applicationName}")
+        }
+        #expect(phrases.count == 8, "there are no longer two phrases for each of the four actions")
+        let url = Self.appleRoot.appending(path: "App/Resources/AppShortcuts.xcstrings")
+        let data = try #require(try? Data(contentsOf: url), "\(url.path) is not readable")
+        let table = try #require(
+            (try? JSONSerialization.jsonObject(with: data) as? [String: Any])?["strings"] as? [String: Any],
+            "\(url.path) has no `strings` table"
+        )
+        for phrase in phrases { try expectFourLanguages(in: table, key: phrase) }
+    }
+
+    private func expectFourLanguages(in table: [String: Any], key: String) throws {
+        let record = try #require(table[key] as? [String: Any], "the catalogue does not answer `\(key)`")
+        let localizations = try #require(record["localizations"] as? [String: Any], "`\(key)` has no translations")
+        for language in ["en", "fr", "de", "es"] {
+            #expect(localizations[language] != nil, "`\(key)` has no \(language) translation")
+        }
+    }
+
     // MARK: The app's own string catalogue
 
     private static var appCatalogue: [String: Any] {

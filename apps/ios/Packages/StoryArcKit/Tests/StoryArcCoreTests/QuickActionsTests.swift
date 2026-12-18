@@ -97,4 +97,33 @@ struct QuickActionsTests {
         #expect(QuickAction.library.id == QuickAction.libraryID)
         #expect(QuickAction.downloads.id == QuickAction.downloadsID)
     }
+
+    // MARK: Siri, Shortcuts and Spotlight
+
+    private func audiobook(_ title: String) -> Publication {
+        Publication(
+            identity: PublicationIdentity(normalizedPath: "/library/" + title),
+            format: .m4b,
+            displayTitle: title,
+            origin: .inferred
+        )
+    }
+
+    @Test("The latest publication is the first one, which is the most recently read")
+    func latestIsTheFirst() {
+        let list = [publication("Bone 1"), audiobook("Dune")]
+        #expect(QuickActions.latest(in: list, audiobook: false)?.displayTitle == "Bone 1")
+    }
+
+    @Test("The latest audiobook skips what is not audio")
+    func latestAudiobookSkipsComics() {
+        let list = [publication("Bone 1"), audiobook("Dune"), audiobook("Emma")]
+        #expect(QuickActions.latest(in: list, audiobook: true)?.displayTitle == "Dune")
+    }
+
+    @Test("Nothing in progress, or no audiobook in progress, answers nil")
+    func latestCanBeNothing() {
+        #expect(QuickActions.latest(in: [], audiobook: false) == nil)
+        #expect(QuickActions.latest(in: [publication("Bone 1")], audiobook: true) == nil)
+    }
 }

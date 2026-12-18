@@ -330,7 +330,7 @@ extension StoryArcApp {
         // A named publication never arrives here — `ReadingContinuity` waits for the
         // library to place it rather than handing it back. The shelf is the honest
         // landing if that ever changes.
-        case .library, .continueReading:
+        case .library, .continueReading, .latest:
             tab = .destination(.library)
             libraryRequests += 1
         case .downloads:
