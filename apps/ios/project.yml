@@ -76,6 +76,8 @@ targets:
         excludes:
           - Info.simulator.plist
           - CarSceneManifest.json
+      # The download Live Activity's attributes: the app starts it, the widget draws it.
+      - path: Widget/DownloadActivityAttributes.swift
     dependencies:
       - package: StoryArcKit
         product: DesignSystem
@@ -122,6 +124,8 @@ targets:
           - UIInterfaceOrientationLandscapeLeft
           - UIInterfaceOrientationLandscapeRight
         UIApplicationSupportsIndirectInputEvents: true
+        # `offline-downloads`, *Progress outside the app*: the download Live Activity.
+        NSSupportsLiveActivities: true
         # design.md section 4: an iPad opens a second StoryArc window. Without a manifest the
         # device build has one scene only, and only the simulator build (above) had one. The
         # window role alone; the car role stays simulator-only.

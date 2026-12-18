@@ -153,6 +153,8 @@ struct StoryArcApp: App {
         // are set from this app-wide pin set rather than from whichever page happened to be
         // the first one opened.
         _ = DownloadQueue.shared()
+        // `offline-downloads`, *Progress outside the app*: the queue on the lock screen.
+        DownloadActivityController.shared.follow(DownloadQueue.shared())
 
         // How the reader reaches a share. Registered here because this is where the source
         // registry and the credential store both are; `Formats` stays unaware that SMB

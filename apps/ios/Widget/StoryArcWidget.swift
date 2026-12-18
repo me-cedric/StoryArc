@@ -13,6 +13,7 @@ import StoryArcCore
 struct StoryArcWidgets: WidgetBundle {
     var body: some Widget {
         ReadingWidget()
+        DownloadActivity()
     }
 }
 

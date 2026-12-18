@@ -109,6 +109,8 @@
 	</array>
 	<key>NSLocalNetworkUsageDescription</key>
 	<string>StoryArc looks for SMB shares on your local network so you can add one without typing its address. You can always enter it by hand instead.</string>
+	<key>NSSupportsLiveActivities</key>
+	<true/>
 	<key>NSUserActivityTypes</key>
 	<array>
 		<string>app.storyarc.reading</string>

@@ -1,6 +1,34 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "downloadActivity.titles %lld" : {
+      "comment" : "Live Activity headline: how many titles the download queue is working on.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : { "variations" : { "plural" : {
+          "one" : { "stringUnit" : { "state" : "translated", "value" : "%lld Titel wird geladen" } },
+          "other" : { "stringUnit" : { "state" : "translated", "value" : "%lld Titel werden geladen" } } } } },
+        "en" : { "variations" : { "plural" : {
+          "one" : { "stringUnit" : { "state" : "translated", "value" : "Downloading %lld title" } },
+          "other" : { "stringUnit" : { "state" : "translated", "value" : "Downloading %lld titles" } } } } },
+        "es" : { "variations" : { "plural" : {
+          "one" : { "stringUnit" : { "state" : "translated", "value" : "Descargando %lld título" } },
+          "other" : { "stringUnit" : { "state" : "translated", "value" : "Descargando %lld títulos" } } } } },
+        "fr" : { "variations" : { "plural" : {
+          "one" : { "stringUnit" : { "state" : "translated", "value" : "Téléchargement de %lld titre" } },
+          "other" : { "stringUnit" : { "state" : "translated", "value" : "Téléchargement de %lld titres" } } } } }
+      }
+    },
+    "downloadActivity.waiting" : {
+      "comment" : "Live Activity: every download waits for a connection or for room. Drawn grey.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Wartet" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Waiting" } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "En espera" } },
+        "fr" : { "stringUnit" : { "state" : "translated", "value" : "En attente" } }
+      }
+    },
     "widget.description" : {
       "comment" : "Shown under the widget's name in the widget gallery.",
       "extractionState" : "manual",

@@ -12,11 +12,27 @@ only. Play shows the first two groups; the GitHub release shows all three.
 
 ### en-US
 
+#### Phones and tablets
+
+- Download progress shows on the lock screen and, on Android 16, as a Live Update.
+
 ### de-DE
+
+#### Phones and tablets
+
+- Der Download-Fortschritt erscheint auf dem Sperrbildschirm und unter Android 16 als Live-Update.
 
 ### es-ES
 
+#### Phones and tablets
+
+- El progreso de las descargas aparece en la pantalla de bloqueo y, en Android 16, como Live Update.
+
 ### fr-FR
+
+#### Phones and tablets
+
+- La progression des téléchargements s’affiche sur l’écran verrouillé et, sous Android 16, en Live Update.
 
 ## 0.2.4
 
