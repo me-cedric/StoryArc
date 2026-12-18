@@ -243,6 +243,8 @@ public final class CatalogueConnection {
             let identity = try await KavitaClient(address: address).connect()
             kavita = (address, identity)
             step = .confirmed(title: "\(identity.username) · \(address.base.host() ?? "Kavita")")
+        } catch KavitaError.untrusted(let certificate) {
+            step = .untrusted(certificate)
         } catch let error as KavitaError {
             step = .failed(KavitaConnection.describe(error))
         } catch {

@@ -170,7 +170,7 @@ let package = Package(
         .testTarget(name: "PlayerFeatureTests", dependencies: ["PlayerFeature", "StoryArcCore"]),
         .testTarget(name: "PersistenceTests", dependencies: ["Persistence"]),
         .testTarget(name: "CatalogueTests", dependencies: ["Catalogue"]),
-        .testTarget(name: "KavitaTests", dependencies: ["Kavita"]),
+        .testTarget(name: "KavitaTests", dependencies: ["Kavita", "Catalogue"]),
         // `Playback`, for `ReaderVoiceHandoverTests`: D18 needs a `PlaybackSource` double and
         // a `PlayerCentre` of the suite's own to assert the comic and PDF reader's handover.
         .testTarget(name: "ReaderFeatureTests", dependencies: ["ReaderFeature", "Playback", "StoryArcCore"]),

@@ -3246,9 +3246,6 @@ msgstr "StoryArc reads this share over %s. The connection is not encrypted."
 msgid "sources.detail.transport.unknown"
 msgstr "StoryArc reads this share over SMB. No connection has been made since StoryArc started."
 
-msgid "sources.kavita.systemTrust"
-msgstr "Needs a certificate your device already trusts."
-
 msgid "sources.needsSignIn"
 msgstr "Needs a sign-in"
 

@@ -39,7 +39,7 @@ struct SourceReconnectSheet: View {
         self.onReconnected = onReconnected
 
         let store = CertificatePinStore()
-        let kavita = KavitaConnection(credentials: CredentialStore())
+        let kavita = KavitaConnection(credentials: CredentialStore(), pins: .app, pinStore: store)
         let catalogue = CatalogueConnection(
             pins: .app,
             credentials: CredentialStore(),

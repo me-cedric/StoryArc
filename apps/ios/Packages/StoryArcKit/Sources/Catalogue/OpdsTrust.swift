@@ -81,7 +81,7 @@ public final class OpdsTrustDelegate: NSObject, URLSessionDelegate, URLSessionTa
     }
 
     /// The certificate refused since this was last asked, and clears it.
-    func takeRefusal() -> UntrustedCertificate? {
+    public func takeRefusal() -> UntrustedCertificate? {
         refused.withLock { value in
             defer { value = nil }
             return value

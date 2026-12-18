@@ -124,6 +124,7 @@ struct StoryArcApp: App {
     @State private var libraryReconnecting: Source?
 
     init() {
+        KavitaConnection.shareAppPins()
         // First, so no reader of the registry below sees a catalogue key in the clear.
         CatalogueKeyMigration.run(SourceStore(), credentials: CredentialStore())
 

@@ -15,6 +15,8 @@ public final class KavitaConnection {
     public enum Step: Equatable, Sendable {
         case entering
         case connecting
+        /// The server's certificate is not one the system vouches for.
+        case untrusted(UntrustedCertificate)
         case confirmed(KavitaIdentity)
         case failed(String)
     }
@@ -52,17 +54,20 @@ public final class KavitaConnection {
     public private(set) var replacing: Source?
 
     private let credentials: CredentialStore?
+    private let pins: CertificatePins
+    private let pinStore: CertificatePinStore?
     private var resolved: KavitaAddress?
 
-    /// No `pins`. It used to take a set and forward it to ``KavitaClient``, which stored it
-    /// and never read it — so the call chain read as though the reader's own certificate
-    /// decisions were in force here when nothing consulted them. Rank 15 of the 30 August
-    /// security review: a parameter that claims a defence it does not provide is worse than
-    /// an absent one, because the next change "fixes" the delegate rather than wiring it.
-    /// A Kavita server needs a certificate the system already trusts, and the sources
-    /// screen says so.
-    public init(credentials: CredentialStore? = nil) {
+    /// `pins` is the app's one set. Every ``KavitaClient`` reads the same one, once
+    /// ``shareAppPins()`` has run.
+    public init(
+        credentials: CredentialStore? = nil,
+        pins: CertificatePins = KavitaClient.defaultPins,
+        pinStore: CertificatePinStore? = nil
+    ) {
         self.credentials = credentials
+        self.pins = pins
+        self.pinStore = pinStore
     }
 
     /// Seeds the sheet from a source whose key was refused.
@@ -90,14 +95,34 @@ public final class KavitaConnection {
 
         step = .connecting
         do {
-            let identity = try await KavitaClient(address: address).connect()
+            let identity = try await KavitaClient(address: address, pins: pins).connect()
             resolved = address
             step = .confirmed(identity)
+        } catch KavitaError.untrusted(let certificate) {
+            step = .untrusted(certificate)
         } catch let error as KavitaError {
             step = .failed(Self.describe(error))
         } catch {
             step = .failed(CatalogueMessages.reachability(error))
         }
+    }
+
+    /// Hands every ``KavitaClient`` the app's pin set. Called once, at launch: `Kavita` sits
+    /// below `Persistence` and cannot load the set itself.
+    public static func shareAppPins() {
+        KavitaClient.defaultPins = .app
+    }
+
+    /// Accepts one certificate, then tries again.
+    ///
+    /// Only reachable from ``Step/untrusted(_:)``, the step that shows the fingerprint: the
+    /// warning comes before the offer.
+    public func trustCertificate() async {
+        guard case let .untrusted(certificate) = step else { return }
+        pins.pin(certificate.fingerprint, for: certificate.host)
+        // Written now: a reader who accepts and then abandons the flow has still decided.
+        pinStore?.pin(certificate.fingerprint, for: certificate.host)
+        await connect()
     }
 
     /// The source to save, once the server has confirmed who it is.
@@ -141,6 +166,9 @@ public final class KavitaConnection {
         // leaves them is to choose another, so both say so in one sentence.
         case .imageTooLarge, .imageRejected:
             String(localized: "kavita.error.coverRefused", bundle: .module.inChosenLanguage, locale: .storyArc)
+        // Normally caught before it gets here, and answered with the pin offer.
+        case .untrusted:
+            String(localized: "catalogue.untrusted.title", bundle: .module.inChosenLanguage, locale: .storyArc)
         case let .http(status):
             String(
                 format: String(localized: "catalogue.error.http", bundle: .module.inChosenLanguage, locale: .storyArc),

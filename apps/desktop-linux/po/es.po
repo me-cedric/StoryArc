@@ -3246,9 +3246,6 @@ msgstr "StoryArc lee este recurso compartido por %s. La conexión no está cifra
 msgid "sources.detail.transport.unknown"
 msgstr "StoryArc lee este recurso compartido por SMB. No se ha establecido ninguna conexión desde que se abrió StoryArc."
 
-msgid "sources.kavita.systemTrust"
-msgstr "Necesita un certificado en el que su dispositivo ya confíe."
-
 msgid "sources.needsSignIn"
 msgstr "Requiere acceso"
 

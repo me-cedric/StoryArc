@@ -3246,9 +3246,6 @@ msgstr "StoryArc liest diese Freigabe über %s. Die Verbindung ist nicht verschl
 msgid "sources.detail.transport.unknown"
 msgstr "StoryArc liest diese Freigabe über SMB. Seit dem Start von StoryArc wurde keine Verbindung hergestellt."
 
-msgid "sources.kavita.systemTrust"
-msgstr "Benötigt ein Zertifikat, dem Ihr Gerät bereits vertraut."
-
 msgid "sources.needsSignIn"
 msgstr "Anmeldung nötig"
 

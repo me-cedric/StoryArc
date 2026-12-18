@@ -48,6 +48,14 @@ enum KavitaMessage {
         // leaves them is to choose another, so both say so in one sentence.
         case .imageTooLarge, .imageRejected:
             return String(localized: "kavita.error.coverRefused", bundle: .module.inChosenLanguage, locale: .storyArc)
+        // Offered a pin where the reader adds the server. Anywhere else the server is
+        // unreachable until they do.
+        case .untrusted:
+            return String(
+                format: String(localized: "source.offline.body %@",
+                               bundle: .module.inChosenLanguage, locale: .storyArc),
+                source
+            )
         // Any other status is the server being unwell rather than the reader being wrong,
         // and `sources` makes that a grey state with an offer to try again.
         case .http:

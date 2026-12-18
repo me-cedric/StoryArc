@@ -4098,10 +4098,6 @@
     <value>StoryArc lit ce partage en SMB. Aucune connexion n’a été établie depuis le lancement de StoryArc.</value>
     <comment>sources.detail.transport.unknown</comment>
   </data>
-  <data name="sources_kavita_systemTrust" xml:space="preserve">
-    <value>Nécessite un certificat auquel votre appareil fait déjà confiance.</value>
-    <comment>sources.kavita.systemTrust</comment>
-  </data>
   <data name="sources_needsSignIn" xml:space="preserve">
     <value>Connexion requise</value>
     <comment>sources.needsSignIn</comment>

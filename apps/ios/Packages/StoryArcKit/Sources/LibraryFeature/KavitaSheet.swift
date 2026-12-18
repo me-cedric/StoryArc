@@ -65,6 +65,10 @@ public struct KavitaSheet: View {
                         }
                         .textRole(.subheadline)
                         .foregroundStyle(theme.palette.textSecondary)
+                    case let .untrusted(certificate):
+                        CatalogueCertificateWarning(certificate: certificate) {
+                            Task { await connection.trustCertificate() }
+                        }
                     case let .confirmed(identity):
                         confirmation(identity)
                     case let .failed(message):

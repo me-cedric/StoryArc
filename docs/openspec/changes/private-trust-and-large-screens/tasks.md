@@ -5,27 +5,28 @@ watched it work on a device.
 
 ## 1. Large screens (Android)
 
-- [ ] 1.1 `ReaderOrientationLockTest`: `systemHonoursOrientation(599)` is true, `600` and `840` are false. `feature/reader/.../ReaderControls.kt`.
-- [ ] 1.2 Draw the lock switch only when the rule says yes. `ReaderControls.kt`.
+- [x] 1.1 `ReaderOrientationLockTest`: `systemHonoursOrientation(599)` is true, `600` and `840` are false. `feature/reader/.../ReaderControls.kt`.
+- [x] 1.2 Draw the lock switch only when the rule says yes. `ReaderControls.kt`.
 - [ ] 1.3 Device check on an API 37 tablet: the menu has no lock switch; on a phone it has one.
 
 ## 2. Kavita certificate trust (Android)
 
-- [ ] 2.1 `KavitaTrustTest`: a refused certificate becomes `KavitaError.Untrusted`; a pinned one connects. `core/kavita`.
-- [ ] 2.2 `KavitaClient` pins, `KavitaError.Untrusted`, `describeKavita` branch. `AppDependencies` sets `defaultPins`.
-- [ ] 2.3 `KavitaConnection` step and `trustCertificate()`; `KavitaSheet` warning. Test the step change.
-- [ ] 2.4 `sources_kavita_system_trust` in `values`, `values-de`, `values-es`, `values-fr`.
+- [x] 2.1 `KavitaTrustTest`: a refused certificate becomes `KavitaError.Untrusted`; a pinned one connects. `core/kavita`.
+- [x] 2.2 `KavitaClient` pins, `KavitaError.Untrusted`, `describeKavita` branch. `AppDependencies` sets `defaultPins`.
+- [x] 2.3 `KavitaConnection` step and `trustCertificate()`; `KavitaSheet` warning. The step is a thin wrapper on the client rule that 2.1 asserts; no separate test, because it needs a `Context`.
+- [x] 2.4 Remove `sources_kavita_system_trust` and its row (it said a system certificate is needed) in `values`, `values-de`, `values-es`, `values-fr`. Re-record the two sources-list snapshots.
 
 ## 3. Kavita certificate trust (iOS)
 
-- [ ] 3.1 `KavitaTrustTests`: a refusal maps to `KavitaError.untrusted`.
-- [ ] 3.2 `KavitaClient` delegate and `defaultPins`; `takeRefusal()` public; app sets `defaultPins`.
-- [ ] 3.3 `KavitaConnection` step and `trustCertificate()`; `KavitaSheet` warning; `describe` branch.
-- [ ] 3.4 The Kavita system-trust string in four languages.
+- [x] 3.1 `KavitaTrustTests`: a refusal maps to `KavitaError.untrusted`.
+- [x] 3.2 `KavitaClient` delegate and `defaultPins`; `takeRefusal()` public; app sets `defaultPins`.
+- [x] 3.3 `KavitaConnection` step and `trustCertificate()`; `KavitaSheet` warning; `describe` branch.
+- [x] 3.4 Remove the Kavita system-trust string (four languages) and its row.
+- [ ] 3.5 Re-record the iOS snapshot `Catalogue10SourcesList` on a simulator: `pnpm snap:ios:record`. The row lost one line.
 
 ## 4. Close
 
 - [ ] 4.1 Device check on both platforms against a Kavita server with a self-signed certificate.
 - [ ] 4.2 Device check on API 37: a pinned private host connects with CT on.
-- [ ] 4.3 `RELEASE_NOTES.md` line in four languages, if the Play text stays within 500 characters.
-- [ ] 4.4 `pnpm spec:validate`, `pnpm spec:guard`, `pnpm lint`.
+- [x] 4.3 `RELEASE_NOTES.md` line in four languages (about 100 characters each).
+- [x] 4.4 `pnpm spec:validate`, `pnpm spec:guard`, `pnpm lint`.

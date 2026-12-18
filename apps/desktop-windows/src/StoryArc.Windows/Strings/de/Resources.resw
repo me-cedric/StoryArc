@@ -4098,10 +4098,6 @@
     <value>StoryArc liest diese Freigabe über SMB. Seit dem Start von StoryArc wurde keine Verbindung hergestellt.</value>
     <comment>sources.detail.transport.unknown</comment>
   </data>
-  <data name="sources_kavita_systemTrust" xml:space="preserve">
-    <value>Benötigt ein Zertifikat, dem Ihr Gerät bereits vertraut.</value>
-    <comment>sources.kavita.systemTrust</comment>
-  </data>
   <data name="sources_needsSignIn" xml:space="preserve">
     <value>Anmeldung nötig</value>
     <comment>sources.needsSignIn</comment>

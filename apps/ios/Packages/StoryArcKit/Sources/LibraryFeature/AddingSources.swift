@@ -40,12 +40,19 @@ private struct AddingSources: ViewModifier {
     /// Held by the view rather than made per presentation, so a reader who dismisses a sheet
     /// mid-sign-in and reopens it finds what they typed still there.
     @State private var smb = SmbConnection(credentials: CredentialStore())
-    @State private var kavita = KavitaConnection(credentials: CredentialStore())
+    @State private var kavita: KavitaConnection
     @State private var catalogue: CatalogueConnection
 
     init(model: LibraryModel, pins: CertificatePins, sheet: Binding<AddedSource?>) {
         self.model = model
         _sheet = sheet
+        _kavita = State(
+            initialValue: KavitaConnection(
+                credentials: CredentialStore(),
+                pins: pins,
+                pinStore: CertificatePinStore()
+            )
+        )
         _catalogue = State(
             initialValue: CatalogueConnection(
                 pins: pins,

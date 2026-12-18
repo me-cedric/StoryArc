@@ -3246,9 +3246,6 @@ msgstr "StoryArc lit ce partage en %s. La connexion n’est pas chiffrée."
 msgid "sources.detail.transport.unknown"
 msgstr "StoryArc lit ce partage en SMB. Aucune connexion n’a été établie depuis le lancement de StoryArc."
 
-msgid "sources.kavita.systemTrust"
-msgstr "Nécessite un certificat auquel votre appareil fait déjà confiance."
-
 msgid "sources.needsSignIn"
 msgstr "Connexion requise"
 

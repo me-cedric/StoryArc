@@ -1,6 +1,6 @@
 public import Foundation
 
-internal import Catalogue
+public import Catalogue
 
 /// A Kavita server, and what StoryArc asks it.
 ///
@@ -29,20 +29,24 @@ public actor KavitaClient {
     /// What the server said about itself, once it has been asked.
     public private(set) var identity: KavitaIdentity?
 
-    /// No `pins`, and no trust delegate.
+    /// The certificates a reader has pinned, applied by the same rule as an OPDS catalogue.
     ///
-    /// It used to take a `CertificatePins` and store it, and nothing ever read it: the
-    /// session below had no delegate, so there was no `urlSession(_:didReceive:)`
-    /// hook for a pin to reach. Its delegate now applies only the redirect rule.
-    /// Rank 15 of the 30 August security review — a parameter that
-    /// claims a defence it does not provide is worse than an absent one, because the next
-    /// change weakens the delegate rather than wiring it. Kavita therefore needs a
-    /// certificate the system already trusts, and the sources screen says so plainly.
+    /// Set once at launch to the app's one pin set. `Kavita` cannot see that set, which lives
+    /// above `Persistence`, so the app hands it in. Empty until then, so a client built in a
+    /// test pins nothing.
+    // shortcut: a process-wide default, not a parameter on each of the call sites; make it
+    // a parameter when a second pin set can exist.
+    public nonisolated(unsafe) static var defaultPins = CertificatePins()
+
+    private let trust: OpdsTrustDelegate
+
     public init(
         address: KavitaAddress,
-        configuration: URLSessionConfiguration? = nil
+        configuration: URLSessionConfiguration? = nil,
+        pins: CertificatePins = KavitaClient.defaultPins
     ) {
         self.address = address
+        trust = OpdsTrustDelegate(pins: pins)
         let configured = configuration ?? {
             let configuration = URLSessionConfiguration.ephemeral
             // Nothing cached to disk, for the reason the catalogue client gives: a response
@@ -53,7 +57,7 @@ public actor KavitaClient {
             return configuration
         }()
         // Installed whatever configuration a caller passes, so a test session has it too.
-        session = URLSession(configuration: configured, delegate: OpdsRedirectDelegate(), delegateQueue: nil)
+        session = URLSession(configuration: configured, delegate: trust, delegateQueue: nil)
     }
 
     /// One GET against an endpoint, as bytes.
@@ -178,6 +182,16 @@ public actor KavitaClient {
         return account.username
     }
 
+    /// One round trip. A certificate refusal is the story, and the `URLError` is not.
+    private func roundTrip(_ request: URLRequest) async throws -> (Data, URLResponse) {
+        do {
+            return try await session.data(for: request)
+        } catch {
+            if let refused = trust.takeRefusal() { throw KavitaError.untrusted(refused) }
+            throw error
+        }
+    }
+
     /// One request, re-authenticating once if the token has expired.
     ///
     /// `kavita-server`: when a token expires "the app re-authenticates with the stored API
@@ -196,7 +210,7 @@ public actor KavitaClient {
         }
         attempt.setValue("application/json", forHTTPHeaderField: "Accept")
 
-        let (data, response) = try await session.data(for: attempt)
+        let (data, response) = try await roundTrip(attempt)
         guard let http = response as? HTTPURLResponse else { throw KavitaError.unexpectedResponse }
 
         if http.statusCode == 401, authenticated {
@@ -205,7 +219,7 @@ public actor KavitaClient {
             var retry = request
             retry.setValue("Bearer \(token ?? "")", forHTTPHeaderField: "Authorization")
             retry.setValue("application/json", forHTTPHeaderField: "Accept")
-            let (retried, retriedResponse) = try await session.data(for: retry)
+            let (retried, retriedResponse) = try await roundTrip(retry)
             guard let http = retriedResponse as? HTTPURLResponse else {
                 throw KavitaError.unexpectedResponse
             }
@@ -267,6 +281,9 @@ public enum KavitaError: Error, Equatable, Sendable {
 
     /// The picture holds no bytes, so there is nothing to write.
     case imageRejected
+
+    /// The server's certificate is not one the system trusts and the reader has not pinned.
+    case untrusted(UntrustedCertificate)
 
     case http(status: Int)
 }
