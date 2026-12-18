@@ -25,6 +25,7 @@ let package = Package(
         .library(name: "SettingsFeature", targets: ["SettingsFeature"]),
         .library(name: "Catalogue", targets: ["Catalogue"]),
         .library(name: "Kavita", targets: ["Kavita"]),
+        .library(name: "Komga", targets: ["Komga"]),
         .library(name: "Smb", targets: ["Smb"]),
         .library(name: "Kosync", targets: ["Kosync"]),
     ],
@@ -139,6 +140,8 @@ let package = Package(
         // are shared; the implementations are not.
         .target(name: "Catalogue", dependencies: ["StoryArcCore"]),
         .target(name: "Kavita", dependencies: ["StoryArcCore", "Catalogue"]),
+        // The Komga REST client. Shares no code with `Kavita`: the servers share no route or type.
+        .target(name: "Komga", dependencies: ["StoryArcCore", "Catalogue"]),
         // KOReader sync server. `Persistence` only for `CredentialStore`, which holds the key.
         .target(name: "Kosync", dependencies: ["StoryArcCore", "Persistence", "Catalogue"]),
         // Depends on `Kavita` for one reason: `KavitaOrigin` lives here, and turning a
@@ -174,6 +177,7 @@ let package = Package(
         .testTarget(name: "PersistenceTests", dependencies: ["Persistence"]),
         .testTarget(name: "CatalogueTests", dependencies: ["Catalogue"]),
         .testTarget(name: "KavitaTests", dependencies: ["Kavita", "Catalogue"]),
+        .testTarget(name: "KomgaTests", dependencies: ["Komga", "Catalogue"]),
         .testTarget(name: "KosyncTests", dependencies: ["Kosync", "StoryArcCore", "Persistence", "Catalogue"]),
         // `Playback`, for `ReaderVoiceHandoverTests`: D18 needs a `PlaybackSource` double and
         // a `PlayerCentre` of the suite's own to assert the comic and PDF reader's handover.

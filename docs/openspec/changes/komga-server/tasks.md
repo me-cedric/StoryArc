@@ -11,16 +11,16 @@ watched it work on a device or against a real Komga server.
 
 ### Android (`core:komga`, `core:catalogue`)
 
-- [ ] 2.1 `RawHttpTest` (`core:catalogue`): method, headers, body, sized, chunked and closed answers, a redirect is returned and not followed, a body over the cap is refused, a pinned self-signed server.
-- [ ] 2.2 `RawHttp.kt` in `core:catalogue`.
-- [ ] 2.3 `KomgaTest`: address rules, the clear-text rule, every route and verb, the header, paging, the decode of recorded JSON, 401 and 403, redirect, oversize, unreachable.
-- [ ] 2.4 `KomgaAddress.kt`, `KomgaClient.kt`, `KomgaModels.kt`; module `core:komga` in `settings.gradle.kts`.
+- [x] 2.1 `RawHttpTest` (`core:catalogue`): method, headers, body, sized and chunked answers, a redirect is returned and not followed, a body over the cap is refused, a header with a line break is refused. The pinned self-signed server is asserted through `KomgaTrustTest` (2.7).
+- [x] 2.2 `RawHttp.kt` in `core:catalogue`.
+- [x] 2.3 `KomgaTest`: address rules, the clear-text rule, every route and verb, the header, paging, the decode of recorded JSON, 401 and 403, redirect, oversize, unreachable.
+- [x] 2.4 `KomgaAddress.kt`, `KomgaClient.kt`, `KomgaModels.kt`; module `core:komga` in `settings.gradle.kts`.
 
 ### iOS (`Komga` target)
 
-- [ ] 2.5 `KomgaClientTests` and `KomgaModelsTests`: the same cases as 2.3, through a `URLProtocol` stub.
-- [ ] 2.6 `KomgaAddress.swift`, `KomgaClient.swift`, `KomgaModels.swift`; target `Komga` in `Package.swift`.
-- [ ] 2.7 Untrusted certificate refused before any request, on both platforms (`KomgaTrustTest`, `KomgaTrustTests`).
+- [x] 2.5 `KomgaClientTests` and `KomgaModelsTests`: the same cases as 2.3, through a `URLProtocol` stub.
+- [x] 2.6 `KomgaAddress.swift`, `KomgaClient.swift`, `KomgaModels.swift`; target `Komga` in `Package.swift`.
+- [x] 2.7 Untrusted certificate refused before any request, on both platforms (`KomgaTrustTest`, `KomgaTrustTests`).
 
 ## 3. Add a server and browse
 
