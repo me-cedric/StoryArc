@@ -3989,6 +3989,48 @@ msgstr "No se pudo abrir el archivo. No se cambió nada."
 msgid "transfer.section.footer"
 msgstr "Lleva tus bibliotecas, estanterías, ajustes y posiciones de lectura a otro dispositivo en un solo archivo."
 
+msgid "webdav.address.hint"
+msgstr "Usa https. Una dirección http sin cifrar solo funciona en tu propia red, porque la contraseña se envía sin cifrar."
+
+msgid "webdav.address.label"
+msgstr "Dirección de la carpeta"
+
+msgid "webdav.address.prompt"
+msgstr "https://nas.local/dav/comics"
+
+msgid "webdav.error.authentication"
+msgstr "El servidor no aceptó ese usuario y esa contraseña."
+
+msgid "webdav.error.clearText"
+msgstr "Esta dirección enviaría tu contraseña sin cifrar. Usa https o una dirección de tu propia red."
+
+msgid "webdav.error.hostUnreachable"
+msgstr "Ese servidor no respondió. Comprueba la dirección y que el dispositivo esté en la misma red."
+
+msgid "webdav.error.hostile"
+msgstr "El servidor envió una respuesta que la app no leerá."
+
+msgid "webdav.error.notAnAddress"
+msgstr "Esa no es la dirección de una carpeta. Escríbela así: https://nas.local/dav/comics."
+
+msgid "webdav.error.notFound"
+msgstr "El servidor no tiene ninguna carpeta en esa dirección."
+
+msgid "webdav.error.notWebDav"
+msgstr "Esa dirección respondió, pero no como un servidor WebDAV."
+
+msgid "webdav.error.secretNotStored"
+msgstr "Este dispositivo no quiso guardar la contraseña, así que no se añadió la carpeta. No se guardó nada a medias."
+
+msgid "webdav.title"
+msgstr "Añadir una carpeta WebDAV"
+
+msgid "webdav.useInstead"
+msgstr "Añadir una dirección WebDAV"
+
+msgid "webdav.user"
+msgstr "Usuario (opcional)"
+
 msgid "whatsnew.0-1-0.place.body"
 msgstr "Donde lo dejó se vuelve a encontrar aunque el archivo cambie de nombre o de sitio, y su servidor Kavita se entera."
 

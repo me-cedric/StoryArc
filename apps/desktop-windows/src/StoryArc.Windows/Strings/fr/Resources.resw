@@ -5046,6 +5046,62 @@
     <value>Transférez vos bibliothèques, étagères, réglages et positions de lecture vers un autre appareil dans un seul fichier.</value>
     <comment>transfer.section.footer</comment>
   </data>
+  <data name="webdav_address_hint" xml:space="preserve">
+    <value>Utilisez https. Une adresse http simple ne fonctionne que sur votre propre réseau, car le mot de passe est envoyé en clair.</value>
+    <comment>webdav.address.hint</comment>
+  </data>
+  <data name="webdav_address_label" xml:space="preserve">
+    <value>Adresse du dossier</value>
+    <comment>webdav.address.label</comment>
+  </data>
+  <data name="webdav_address_prompt" xml:space="preserve">
+    <value>https://nas.local/dav/comics</value>
+    <comment>webdav.address.prompt</comment>
+  </data>
+  <data name="webdav_error_authentication" xml:space="preserve">
+    <value>Le serveur n’a pas accepté ce nom d’utilisateur et ce mot de passe.</value>
+    <comment>webdav.error.authentication</comment>
+  </data>
+  <data name="webdav_error_clearText" xml:space="preserve">
+    <value>Cette adresse enverrait votre mot de passe sans chiffrement. Utilisez https, ou une adresse de votre propre réseau.</value>
+    <comment>webdav.error.clearText</comment>
+  </data>
+  <data name="webdav_error_hostUnreachable" xml:space="preserve">
+    <value>Ce serveur n’a pas répondu. Vérifiez l’adresse et que l’appareil est sur le même réseau.</value>
+    <comment>webdav.error.hostUnreachable</comment>
+  </data>
+  <data name="webdav_error_hostile" xml:space="preserve">
+    <value>Le serveur a envoyé une réponse que l’app ne lira pas.</value>
+    <comment>webdav.error.hostile</comment>
+  </data>
+  <data name="webdav_error_notAnAddress" xml:space="preserve">
+    <value>Ce n’est pas l’adresse d’un dossier. Écrivez-la ainsi : https://nas.local/dav/comics.</value>
+    <comment>webdav.error.notAnAddress</comment>
+  </data>
+  <data name="webdav_error_notFound" xml:space="preserve">
+    <value>Le serveur n’a aucun dossier à cette adresse.</value>
+    <comment>webdav.error.notFound</comment>
+  </data>
+  <data name="webdav_error_notWebDav" xml:space="preserve">
+    <value>Cette adresse a répondu, mais pas comme un serveur WebDAV.</value>
+    <comment>webdav.error.notWebDav</comment>
+  </data>
+  <data name="webdav_error_secretNotStored" xml:space="preserve">
+    <value>Cet appareil n’a pas voulu enregistrer le mot de passe, donc le dossier n’a pas été ajouté. Rien n’a été enregistré à moitié.</value>
+    <comment>webdav.error.secretNotStored</comment>
+  </data>
+  <data name="webdav_title" xml:space="preserve">
+    <value>Ajouter un dossier WebDAV</value>
+    <comment>webdav.title</comment>
+  </data>
+  <data name="webdav_useInstead" xml:space="preserve">
+    <value>Ajouter plutôt une adresse WebDAV</value>
+    <comment>webdav.useInstead</comment>
+  </data>
+  <data name="webdav_user" xml:space="preserve">
+    <value>Nom d’utilisateur (facultatif)</value>
+    <comment>webdav.user</comment>
+  </data>
   <data name="whatsnew_0_1_0_place_body" xml:space="preserve">
     <value>L’endroit où vous vous êtes arrêté est retrouvé même après un fichier renommé ou déplacé, et votre serveur Kavita en est informé.</value>
     <comment>whatsnew.0-1-0.place.body</comment>

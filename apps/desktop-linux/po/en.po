@@ -3989,6 +3989,48 @@ msgstr "The file could not be opened. Nothing was changed."
 msgid "transfer.section.footer"
 msgstr "Move your libraries, shelves, settings and reading positions to another device as one file."
 
+msgid "webdav.address.hint"
+msgstr "Use https. A plain http address works only on your own network, because the password is sent as typed."
+
+msgid "webdav.address.label"
+msgstr "Folder address"
+
+msgid "webdav.address.prompt"
+msgstr "https://nas.local/dav/comics"
+
+msgid "webdav.error.authentication"
+msgstr "The server did not accept that user name and password."
+
+msgid "webdav.error.clearText"
+msgstr "This address would send your password without encryption. Use https, or an address on your own network."
+
+msgid "webdav.error.hostUnreachable"
+msgstr "That server did not answer. Check the address and that the device is on the same network."
+
+msgid "webdav.error.hostile"
+msgstr "The server sent an answer that the app will not read."
+
+msgid "webdav.error.notAnAddress"
+msgstr "That is not a folder address. Write it like https://nas.local/dav/comics."
+
+msgid "webdav.error.notFound"
+msgstr "The server has no folder at that address."
+
+msgid "webdav.error.notWebDav"
+msgstr "That address answered, but not as a WebDAV server."
+
+msgid "webdav.error.secretNotStored"
+msgstr "This device would not store the password, so the folder was not added. Nothing was saved half-finished."
+
+msgid "webdav.title"
+msgstr "Add a WebDAV folder"
+
+msgid "webdav.useInstead"
+msgstr "Add a WebDAV address instead"
+
+msgid "webdav.user"
+msgstr "User name (optional)"
+
 msgid "whatsnew.0-1-0.place.body"
 msgstr "Where you stopped is found again after a file is renamed or moved, and your Kavita server is told."
 

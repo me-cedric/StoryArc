@@ -3989,6 +3989,48 @@ msgstr "Die Datei konnte nicht geöffnet werden. Es wurde nichts geändert."
 msgid "transfer.section.footer"
 msgstr "Übertragen Sie Ihre Bibliotheken, Regale, Einstellungen und Lesepositionen in einer einzigen Datei auf ein anderes Gerät."
 
+msgid "webdav.address.hint"
+msgstr "Nutzen Sie https. Eine einfache http-Adresse funktioniert nur im eigenen Netzwerk, weil das Passwort unverschlüsselt gesendet wird."
+
+msgid "webdav.address.label"
+msgstr "Adresse des Ordners"
+
+msgid "webdav.address.prompt"
+msgstr "https://nas.local/dav/comics"
+
+msgid "webdav.error.authentication"
+msgstr "Der Server hat diesen Benutzernamen und dieses Passwort nicht akzeptiert."
+
+msgid "webdav.error.clearText"
+msgstr "Diese Adresse würde Ihr Passwort unverschlüsselt senden. Nutzen Sie https oder eine Adresse im eigenen Netzwerk."
+
+msgid "webdav.error.hostUnreachable"
+msgstr "Der Server hat nicht geantwortet. Prüfen Sie die Adresse und ob das Gerät im selben Netzwerk ist."
+
+msgid "webdav.error.hostile"
+msgstr "Der Server hat eine Antwort gesendet, die die App nicht liest."
+
+msgid "webdav.error.notAnAddress"
+msgstr "Das ist keine Ordneradresse. Schreiben Sie sie so: https://nas.local/dav/comics."
+
+msgid "webdav.error.notFound"
+msgstr "Der Server hat unter dieser Adresse keinen Ordner."
+
+msgid "webdav.error.notWebDav"
+msgstr "Die Adresse hat geantwortet, aber nicht als WebDAV-Server."
+
+msgid "webdav.error.secretNotStored"
+msgstr "Dieses Gerät wollte das Passwort nicht speichern, daher wurde der Ordner nicht hinzugefügt. Nichts wurde halb gespeichert."
+
+msgid "webdav.title"
+msgstr "WebDAV-Ordner hinzufügen"
+
+msgid "webdav.useInstead"
+msgstr "Stattdessen eine WebDAV-Adresse hinzufügen"
+
+msgid "webdav.user"
+msgstr "Benutzername (optional)"
+
 msgid "whatsnew.0-1-0.place.body"
 msgstr "Wo Sie aufgehört haben, wird auch nach einer Umbenennung oder Verschiebung wiedergefunden, und Ihr Kavita-Server erfährt davon."
 

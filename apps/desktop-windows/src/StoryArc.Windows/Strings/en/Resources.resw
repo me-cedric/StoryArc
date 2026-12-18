@@ -5046,6 +5046,62 @@
     <value>Move your libraries, shelves, settings and reading positions to another device as one file.</value>
     <comment>transfer.section.footer</comment>
   </data>
+  <data name="webdav_address_hint" xml:space="preserve">
+    <value>Use https. A plain http address works only on your own network, because the password is sent as typed.</value>
+    <comment>webdav.address.hint</comment>
+  </data>
+  <data name="webdav_address_label" xml:space="preserve">
+    <value>Folder address</value>
+    <comment>webdav.address.label</comment>
+  </data>
+  <data name="webdav_address_prompt" xml:space="preserve">
+    <value>https://nas.local/dav/comics</value>
+    <comment>webdav.address.prompt</comment>
+  </data>
+  <data name="webdav_error_authentication" xml:space="preserve">
+    <value>The server did not accept that user name and password.</value>
+    <comment>webdav.error.authentication</comment>
+  </data>
+  <data name="webdav_error_clearText" xml:space="preserve">
+    <value>This address would send your password without encryption. Use https, or an address on your own network.</value>
+    <comment>webdav.error.clearText</comment>
+  </data>
+  <data name="webdav_error_hostUnreachable" xml:space="preserve">
+    <value>That server did not answer. Check the address and that the device is on the same network.</value>
+    <comment>webdav.error.hostUnreachable</comment>
+  </data>
+  <data name="webdav_error_hostile" xml:space="preserve">
+    <value>The server sent an answer that the app will not read.</value>
+    <comment>webdav.error.hostile</comment>
+  </data>
+  <data name="webdav_error_notAnAddress" xml:space="preserve">
+    <value>That is not a folder address. Write it like https://nas.local/dav/comics.</value>
+    <comment>webdav.error.notAnAddress</comment>
+  </data>
+  <data name="webdav_error_notFound" xml:space="preserve">
+    <value>The server has no folder at that address.</value>
+    <comment>webdav.error.notFound</comment>
+  </data>
+  <data name="webdav_error_notWebDav" xml:space="preserve">
+    <value>That address answered, but not as a WebDAV server.</value>
+    <comment>webdav.error.notWebDav</comment>
+  </data>
+  <data name="webdav_error_secretNotStored" xml:space="preserve">
+    <value>This device would not store the password, so the folder was not added. Nothing was saved half-finished.</value>
+    <comment>webdav.error.secretNotStored</comment>
+  </data>
+  <data name="webdav_title" xml:space="preserve">
+    <value>Add a WebDAV folder</value>
+    <comment>webdav.title</comment>
+  </data>
+  <data name="webdav_useInstead" xml:space="preserve">
+    <value>Add a WebDAV address instead</value>
+    <comment>webdav.useInstead</comment>
+  </data>
+  <data name="webdav_user" xml:space="preserve">
+    <value>User name (optional)</value>
+    <comment>webdav.user</comment>
+  </data>
   <data name="whatsnew_0_1_0_place_body" xml:space="preserve">
     <value>Where you stopped is found again after a file is renamed or moved, and your Kavita server is told.</value>
     <comment>whatsnew.0-1-0.place.body</comment>

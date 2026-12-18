@@ -3989,6 +3989,48 @@ msgstr "Le fichier n’a pas pu être ouvert. Rien n’a été modifié."
 msgid "transfer.section.footer"
 msgstr "Transférez vos bibliothèques, étagères, réglages et positions de lecture vers un autre appareil dans un seul fichier."
 
+msgid "webdav.address.hint"
+msgstr "Utilisez https. Une adresse http simple ne fonctionne que sur votre propre réseau, car le mot de passe est envoyé en clair."
+
+msgid "webdav.address.label"
+msgstr "Adresse du dossier"
+
+msgid "webdav.address.prompt"
+msgstr "https://nas.local/dav/comics"
+
+msgid "webdav.error.authentication"
+msgstr "Le serveur n’a pas accepté ce nom d’utilisateur et ce mot de passe."
+
+msgid "webdav.error.clearText"
+msgstr "Cette adresse enverrait votre mot de passe sans chiffrement. Utilisez https, ou une adresse de votre propre réseau."
+
+msgid "webdav.error.hostUnreachable"
+msgstr "Ce serveur n’a pas répondu. Vérifiez l’adresse et que l’appareil est sur le même réseau."
+
+msgid "webdav.error.hostile"
+msgstr "Le serveur a envoyé une réponse que l’app ne lira pas."
+
+msgid "webdav.error.notAnAddress"
+msgstr "Ce n’est pas l’adresse d’un dossier. Écrivez-la ainsi : https://nas.local/dav/comics."
+
+msgid "webdav.error.notFound"
+msgstr "Le serveur n’a aucun dossier à cette adresse."
+
+msgid "webdav.error.notWebDav"
+msgstr "Cette adresse a répondu, mais pas comme un serveur WebDAV."
+
+msgid "webdav.error.secretNotStored"
+msgstr "Cet appareil n’a pas voulu enregistrer le mot de passe, donc le dossier n’a pas été ajouté. Rien n’a été enregistré à moitié."
+
+msgid "webdav.title"
+msgstr "Ajouter un dossier WebDAV"
+
+msgid "webdav.useInstead"
+msgstr "Ajouter plutôt une adresse WebDAV"
+
+msgid "webdav.user"
+msgstr "Nom d’utilisateur (facultatif)"
+
 msgid "whatsnew.0-1-0.place.body"
 msgstr "L’endroit où vous vous êtes arrêté est retrouvé même après un fichier renommé ou déplacé, et votre serveur Kavita en est informé."
 
