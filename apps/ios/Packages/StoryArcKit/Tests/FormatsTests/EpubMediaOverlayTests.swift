@@ -63,6 +63,49 @@ struct EpubMediaOverlayTests {
         #expect(try await book.overlayAudio("OEBPS/audio/a1.wav", in: directory) == first)
     }
 
+    @Test("Audio whose bytes pass the cap is refused whatever its entry declares")
+    func refusesAudioOverTheCap() async throws {
+        let directory = FileManager.default.temporaryDirectory.appending(path: "overlay-\(UUID().uuidString)")
+        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let forged = directory.appending(path: "forged.epub")
+        var bytes = try Data(contentsOf: FixtureCorpus.url("ebooks/narrated.epub"))
+        let name = Data("OEBPS/audio/a1.wav".utf8)
+        let header = try #require(Self.centralHeader(named: name, in: bytes))
+        for offset in 24...27 { bytes[header + offset] = 0 }
+        try bytes.write(to: forged)
+
+        let book = try await EpubReader(source: try FileSource(url: forged))
+        await #expect(throws: EpubError.self) {
+            _ = try await book.overlayAudio("OEBPS/audio/a1.wav", in: directory, maxBytes: 1000)
+        }
+        let copy = try await book.overlayAudio("OEBPS/audio/a1.wav", in: directory, maxBytes: 9000)
+        #expect(try Data(contentsOf: copy).count == 8044)
+    }
+
+    @Test("Two paths that differ only by a slash and an underscore do not share a file")
+    func namesDoNotCollide() async throws {
+        let directory = FileManager.default.temporaryDirectory.appending(path: "overlay-\(UUID().uuidString)")
+        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: directory) }
+        // The name that the old scheme gave this path, holding the audio of another entry.
+        try Data("not this one".utf8).write(to: directory.appending(path: "OEBPS_audio_a1.wav"))
+        let copy = try await reader("narrated.epub").overlayAudio("OEBPS/audio/a1.wav", in: directory)
+        #expect(try Data(contentsOf: copy).count == 8044)
+    }
+
+    /// Where the central directory header of the entry called `name` starts.
+    private static func centralHeader(named name: Data, in bytes: Data) -> Int? {
+        let signature = Data([0x50, 0x4B, 0x01, 0x02])
+        var at = bytes.startIndex
+        while let found = bytes.range(of: signature, in: at..<bytes.endIndex)?.lowerBound {
+            let length = Int(bytes[found + 28]) | Int(bytes[found + 29]) << 8
+            if bytes[(found + 46)..<(found + 46 + length)] == name { return found }
+            at = found + 1
+        }
+        return nil
+    }
+
     @Test("An entry that is not in the container is refused")
     func refusesMissingAudio() async throws {
         let book = try await reader("narrated.epub")

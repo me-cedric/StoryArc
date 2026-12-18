@@ -4,6 +4,9 @@ import app.storyarc.core.model.MediaOverlayParser
 import app.storyarc.core.model.MediaOverlayTrack
 import app.storyarc.core.model.OverlayPassage
 import java.io.File
+import java.net.URLEncoder
+import java.nio.file.Files
+import java.nio.file.StandardCopyOption
 
 /** More than this many SMIL files is not a book, it is an attack. The rest are ignored. */
 internal const val MAX_OVERLAY_FILES = 500
@@ -37,19 +40,26 @@ suspend fun EpubReader.mediaOverlay(): MediaOverlayTrack {
 
 /**
  * Copies one audio entry into [directory] and returns the file. Reuses a copy already there.
+ * The file name is the path, percent-encoded, so two paths never share a file.
  *
- * @throws EpubException.Malformed when the entry is missing, encrypted or larger than the cap.
+ * @throws EpubException.Malformed when the entry is missing, encrypted or larger than [maxBytes],
+ * by its declared size and by the bytes that it really holds.
  */
-suspend fun EpubReader.overlayAudio(path: String, directory: File): File {
+suspend fun EpubReader.overlayAudio(path: String, directory: File, maxBytes: Long = MAX_OVERLAY_AUDIO_BYTES): File {
     val entry = pathToEntry[path]
-    if (entry == null || entry.isEncrypted || entry.uncompressedSize > MAX_OVERLAY_AUDIO_BYTES) {
+    if (entry == null || entry.isEncrypted || entry.uncompressedSize > maxBytes) {
         throw EpubException.Malformed("no usable audio at $path")
     }
-    val file = File(directory, path.replace('/', '_'))
+    val file = File(directory, URLEncoder.encode(path, "UTF-8"))
     if (file.exists()) return file
     // shortcut: reads the entry whole, bounded by the cap above. Stream it if the cap grows.
     val bytes = data(path)
+    // The declared size is the archive's claim: a stored entry or an entry that declares none can be larger.
+    if (bytes.size > maxBytes) throw EpubException.Malformed("audio at $path is too large")
     directory.mkdirs()
-    file.writeBytes(bytes)
+    // '%' in an encoded name is always followed by two hex digits, so this name is never an entry's.
+    val partial = File(directory, file.name + "%tmp")
+    partial.writeBytes(bytes)
+    Files.move(partial.toPath(), file.toPath(), StandardCopyOption.REPLACE_EXISTING)
     return file
 }

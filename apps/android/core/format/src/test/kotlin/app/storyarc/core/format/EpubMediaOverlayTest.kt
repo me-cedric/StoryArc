@@ -48,6 +48,50 @@ class EpubMediaOverlayTest {
     }
 
     @Test
+    fun `audio whose bytes pass the cap is refused whatever its entry declares`() = runTest {
+        val directory = Files.createTempDirectory("overlay").toFile()
+        try {
+            val book = EpubReader.open(FileSource(declaringNoSize("narrated.epub", "OEBPS/audio/a1.wav", directory)))
+            try {
+                book.overlayAudio("OEBPS/audio/a1.wav", directory, maxBytes = 1000)
+                fail("expected a refusal")
+            } catch (_: EpubException.Malformed) {
+            }
+            assertEquals(8044L, book.overlayAudio("OEBPS/audio/a1.wav", directory, maxBytes = 9000).length())
+        } finally {
+            directory.deleteRecursively()
+        }
+    }
+
+    @Test
+    fun `two paths that differ only by a slash and an underscore do not share a file`() = runTest {
+        val directory = Files.createTempDirectory("overlay").toFile()
+        try {
+            // The name that the old scheme gave this path, holding the audio of another entry.
+            File(directory, "OEBPS_audio_a1.wav").writeText("not this one")
+            val copy = reader("narrated.epub").overlayAudio("OEBPS/audio/a1.wav", directory)
+            assertEquals(8044L, copy.length())
+        } finally {
+            directory.deleteRecursively()
+        }
+    }
+
+    /** A copy of a corpus book whose central directory declares size 0 for [entry]. */
+    private fun declaringNoSize(book: String, entry: String, into: File): File {
+        val bytes = FixtureCorpus.file("ebooks/$book").readBytes()
+        for (at in 0 until bytes.size - 46) {
+            val isHeader = bytes[at] == 0x50.toByte() && bytes[at + 1] == 0x4B.toByte() &&
+                bytes[at + 2] == 1.toByte() && bytes[at + 3] == 2.toByte()
+            val nameLength = (bytes[at + 28].toInt() and 0xFF) or ((bytes[at + 29].toInt() and 0xFF) shl 8)
+            if (isHeader && String(bytes, at + 46, nameLength) == entry) {
+                for (offset in 24..27) bytes[at + offset] = 0
+                return File(into, "forged.epub").also { it.writeBytes(bytes) }
+            }
+        }
+        error("no entry $entry")
+    }
+
+    @Test
     fun `an entry that is not in the container is refused`() = runTest {
         val book = reader("narrated.epub")
         try {

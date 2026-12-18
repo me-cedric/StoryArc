@@ -32,18 +32,24 @@ public extension EpubReader {
     }
 
     /// Copies one audio entry into `directory` and returns the file. Reuses a copy already there.
+    /// The file name is the path, percent-encoded, so two paths never share a file.
     ///
-    /// - Throws: ``EpubError`` when the entry is missing, encrypted or larger than the cap.
-    func overlayAudio(_ path: String, in directory: URL) async throws -> URL {
-        guard let entry = pathToEntry[path], !entry.isEncrypted,
-              entry.uncompressedSize <= Self.maxOverlayAudioBytes else {
+    /// - Throws: ``EpubError`` when the entry is missing, encrypted or larger than `maxBytes`, by
+    ///   its declared size and by the bytes that it really holds.
+    func overlayAudio(
+        _ path: String, in directory: URL, maxBytes: Int64 = EpubReader.maxOverlayAudioBytes
+    ) async throws -> URL {
+        guard let entry = pathToEntry[path], !entry.isEncrypted, entry.uncompressedSize <= maxBytes else {
             throw EpubError.malformed("no usable audio at \(path)")
         }
-        let name = path.replacingOccurrences(of: "/", with: "_")
+        let safe = CharacterSet.alphanumerics.union(CharacterSet(charactersIn: "-._"))
+        let name = path.addingPercentEncoding(withAllowedCharacters: safe) ?? UUID().uuidString
         let file = directory.appending(path: name)
         if FileManager.default.fileExists(atPath: file.path) { return file }
         // shortcut: reads the entry whole, bounded by the cap above. Stream it if the cap grows.
         let bytes = try await data(at: path)
+        // The declared size is the archive's claim: a stored entry can be larger.
+        guard Int64(bytes.count) <= maxBytes else { throw EpubError.malformed("audio at \(path) is too large") }
         try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
         try bytes.write(to: file, options: .atomic)
         return file
