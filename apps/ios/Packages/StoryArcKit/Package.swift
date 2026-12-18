@@ -26,6 +26,7 @@ let package = Package(
         .library(name: "Catalogue", targets: ["Catalogue"]),
         .library(name: "Kavita", targets: ["Kavita"]),
         .library(name: "Smb", targets: ["Smb"]),
+        .library(name: "Kosync", targets: ["Kosync"]),
     ],
     dependencies: [
         // The vendored libarchive RAR readers. A path dependency rather than a
@@ -138,6 +139,8 @@ let package = Package(
         // are shared; the implementations are not.
         .target(name: "Catalogue", dependencies: ["StoryArcCore"]),
         .target(name: "Kavita", dependencies: ["StoryArcCore", "Catalogue"]),
+        // KOReader sync server. `Persistence` only for `CredentialStore`, which holds the key.
+        .target(name: "Kosync", dependencies: ["StoryArcCore", "Persistence"]),
         // Depends on `Kavita` for one reason: `KavitaOrigin` lives here, and turning a
         // reflowable position into the page number Kavita's `progress` route wants is
         // `KavitaExchange.pageNumber`'s job, not a second copy of its arithmetic.
@@ -171,6 +174,7 @@ let package = Package(
         .testTarget(name: "PersistenceTests", dependencies: ["Persistence"]),
         .testTarget(name: "CatalogueTests", dependencies: ["Catalogue"]),
         .testTarget(name: "KavitaTests", dependencies: ["Kavita", "Catalogue"]),
+        .testTarget(name: "KosyncTests", dependencies: ["Kosync", "StoryArcCore", "Persistence"]),
         // `Playback`, for `ReaderVoiceHandoverTests`: D18 needs a `PlaybackSource` double and
         // a `PlayerCentre` of the suite's own to assert the comic and PDF reader's handover.
         .testTarget(name: "ReaderFeatureTests", dependencies: ["ReaderFeature", "Playback", "StoryArcCore"]),
