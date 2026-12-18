@@ -1,0 +1,50 @@
+# Tasks
+
+Test first. A tick means the code exists and a check asserts it. It does not mean anyone
+watched it work on a device or against a real Komga server.
+
+## 1. The change
+
+- [x] 1.1 Proposal, spec delta for the new capability `komga-server`, design.
+
+## 2. Client and wire types
+
+### Android (`core:komga`, `core:catalogue`)
+
+- [ ] 2.1 `RawHttpTest` (`core:catalogue`): method, headers, body, sized, chunked and closed answers, a redirect is returned and not followed, a body over the cap is refused, a pinned self-signed server.
+- [ ] 2.2 `RawHttp.kt` in `core:catalogue`.
+- [ ] 2.3 `KomgaTest`: address rules, the clear-text rule, every route and verb, the header, paging, the decode of recorded JSON, 401 and 403, redirect, oversize, unreachable.
+- [ ] 2.4 `KomgaAddress.kt`, `KomgaClient.kt`, `KomgaModels.kt`; module `core:komga` in `settings.gradle.kts`.
+
+### iOS (`Komga` target)
+
+- [ ] 2.5 `KomgaClientTests` and `KomgaModelsTests`: the same cases as 2.3, through a `URLProtocol` stub.
+- [ ] 2.6 `KomgaAddress.swift`, `KomgaClient.swift`, `KomgaModels.swift`; target `Komga` in `Package.swift`.
+- [ ] 2.7 Untrusted certificate refused before any request, on both platforms (`KomgaTrustTest`, `KomgaTrustTests`).
+
+## 3. Add a server and browse
+
+- [ ] 3.1 `SourceKind.komgaServer` and every exhaustive `switch` and `when` on both platforms.
+- [ ] 3.2 Add sheet with address, API key or user name and password; the secret goes to the secure store.
+- [ ] 3.3 Libraries and series browser with paging; grey when unreachable.
+- [ ] 3.4 Snapshot of the add sheet in light and dark. Android recorded and looked at. iOS needs a simulator.
+- [ ] 3.5 Four-language strings on both platforms.
+
+## 4. Read a book
+
+- [ ] 4.1 Series detail with books and the Continue action.
+- [ ] 4.2 Open and keep a book through the download queue, with `authorization()`.
+
+## 5. Progress
+
+- [ ] 5.1 `KomgaProgressStore` and the queued push; the pull on refresh; mark read and unread.
+
+## 6. Read lists and collections
+
+- [ ] 6.1 Read lists and collections screens with the 404 sentence.
+
+## 7. Fixture and release notes
+
+- [ ] 7.1 `scripts/komga-server.mjs` on port 5003, with a `--self-test`, and its row in `AGENTS.md` section 7.
+- [ ] 7.2 One line in `RELEASE_NOTES.md` under `## Unreleased`, four languages, when the add flow works for a reader.
+- [ ] 7.3 Device check on API 36 and on a simulator against the mock and a real Komga.
