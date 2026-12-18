@@ -170,7 +170,7 @@ object MediaOverlayParser {
      * parser sees it, which is what closes entity expansion and external subsets.
      */
     private fun declaresDocumentType(data: ByteArray): Boolean {
-        val lower = String(data, Charsets.UTF_8).lowercase()
+        val lower = String(data, Charsets.ISO_8859_1).lowercase()
         return "<!doctype" in lower || "<!entity" in lower
     }
 

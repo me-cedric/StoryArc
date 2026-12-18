@@ -56,7 +56,11 @@ struct MediaOverlayTests {
 
     @Test("A reference that leaves the container or names a scheme is refused")
     func resolveRefusals() {
-        for bad in ["http://x/a.mp3", "file:///a", "data:audio/wav;base64,AA", "../../../a.wav", "", "#frag", "\\a", "//host/a", "a%3Ab"] {
+        let refused = [
+            "http://x/a.mp3", "file:///a", "data:audio/wav;base64,AA", "../../../a.wav",
+            "", "#frag", "\\a", "//host/a", "a%3Ab",
+        ]
+        for bad in refused {
             #expect(MediaOverlayParser.resolve(bad, from: "OEBPS/smil/a.smil") == nil, "\(bad)")
         }
     }
@@ -81,7 +85,8 @@ struct MediaOverlayTests {
     @Test("A prefixed SMIL namespace reads the same")
     func prefixed() {
         let data = Data("""
-        <s:smil xmlns:s="http://www.w3.org/ns/SMIL"><s:body><s:par><s:text src="c.xhtml#a"/><s:audio src="a.wav"/></s:par></s:body></s:smil>
+        <s:smil xmlns:s="http://www.w3.org/ns/SMIL"><s:body><s:par>
+        <s:text src="c.xhtml#a"/><s:audio src="a.wav"/></s:par></s:body></s:smil>
         """.utf8)
         #expect(MediaOverlayParser.parse(data, at: "x.smil").count == 1)
     }
@@ -89,14 +94,16 @@ struct MediaOverlayTests {
     @Test("A document type or an entity refuses the whole file")
     func refusesDocumentType() {
         let body = "<smil><body>" + par("c.xhtml#a", "a.wav") + "</body></smil>"
-        #expect(MediaOverlayParser.parse(Data(("<!DOCTYPE smil [<!ENTITY x \"y\">]>" + body).utf8), at: "x.smil").isEmpty)
+        let declared = "<!DOCTYPE smil [<!ENTITY x \"y\">]>" + body
+        #expect(MediaOverlayParser.parse(Data(declared.utf8), at: "x.smil").isEmpty)
         #expect(MediaOverlayParser.parse(Data(("<!doctype smil>" + body).utf8), at: "x.smil").isEmpty)
         #expect(MediaOverlayParser.parse(Data(("<!ENTITY x 'y'>" + body).utf8), at: "x.smil").isEmpty)
     }
 
     @Test("A file with a NUL byte or in UTF-16 is refused")
-    func refusesWideText() {
-        let utf16 = "<smil><body>\(par("c.xhtml#a", "a.wav"))</body></smil>".data(using: .utf16)!
+    func refusesWideText() throws {
+        let text = "<smil><body>\(par("c.xhtml#a", "a.wav"))</body></smil>"
+        let utf16 = try #require(text.data(using: .utf16))
         #expect(MediaOverlayParser.parse(utf16, at: "x.smil").isEmpty)
     }
 
@@ -125,7 +132,9 @@ struct MediaOverlayTests {
     @Test("Nesting past the depth cap refuses the file")
     func refusesDeepNesting() {
         let depth = MediaOverlayParser.maxDepth + 1
-        let nested = String(repeating: "<seq>", count: depth) + par("c.xhtml#a", "a.wav") + String(repeating: "</seq>", count: depth)
+        let open = String(repeating: "<seq>", count: depth)
+        let close = String(repeating: "</seq>", count: depth)
+        let nested = open + par("c.xhtml#a", "a.wav") + close
         #expect(MediaOverlayParser.parse(smil(nested), at: "x.smil").isEmpty)
     }
 
@@ -162,7 +171,8 @@ struct MediaOverlayTests {
     @Test("The track stops at the passage cap")
     func trackCap() {
         let many = (0..<(MediaOverlayParser.maxPassages + 3)).map { passage("ch1", "p\($0)") }
-        #expect(MediaOverlayTrack(passages: many, readingOrder: ["ch1"]).passages.count == MediaOverlayParser.maxPassages)
+        let track = MediaOverlayTrack(passages: many, readingOrder: ["ch1"])
+        #expect(track.passages.count == MediaOverlayParser.maxPassages)
     }
 
     @Test("Start finds the exact passage, then the resource, then the book")

@@ -225,7 +225,8 @@ final class OverlaySource: NSObject, SpokenVoiceSource, AVAudioPlayerDelegate {
     }
 
     private func tick() {
-        guard let player, let end = narration.track.passages[safe: index]?.end, player.currentTime >= end else { return }
+        guard let player, let end = narration.track.passages[safe: index]?.end,
+              player.currentTime >= end else { return }
         clipFinished()
     }
 

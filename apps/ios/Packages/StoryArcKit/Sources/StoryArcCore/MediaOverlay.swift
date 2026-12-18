@@ -136,7 +136,8 @@ public enum MediaOverlayParser {
     /// Whether the text holds a `<!DOCTYPE` or `<!ENTITY` in any case. Refused before the XML
     /// parser sees it, which is what closes entity expansion and external subsets.
     private static func declaresDocumentType(_ data: Data) -> Bool {
-        let lower = String(decoding: data, as: UTF8.self).lowercased()
+        // Latin-1 maps every byte to one character, so ASCII markup is found whatever follows it.
+        let lower = (String(data: data, encoding: .isoLatin1) ?? "").lowercased()
         return lower.contains("<!doctype") || lower.contains("<!entity")
     }
 
@@ -148,7 +149,7 @@ public enum MediaOverlayParser {
         private var depth = 0
         private var inPar = false
         private var text: (path: String, fragment: String?)?
-        private var audio: (path: String, begin: Double, end: Double?)?
+        private var audio: OverlayClip?
 
         init(base: String) { self.base = base }
 
@@ -187,7 +188,7 @@ public enum MediaOverlayParser {
             }
         }
 
-        private func clip(_ attributes: [String: String]) -> (path: String, begin: Double, end: Double?)? {
+        private func clip(_ attributes: [String: String]) -> OverlayClip? {
             func value(_ key: String) -> String? { attributes.first { local($0.key) == key }?.value }
             guard let src = value("src"), let file = MediaOverlayParser.resolve(src, from: base) else { return nil }
             var begin = 0.0
@@ -200,13 +201,19 @@ public enum MediaOverlayParser {
                 guard let parsed = MediaOverlayParser.clock(raw), parsed > begin else { return nil }
                 end = parsed
             }
-            return (file.path, begin, end)
+            return OverlayClip(path: file.path, begin: begin, end: end)
         }
 
         private func local(_ name: String) -> String {
             name.split(separator: ":").last.map(String.init) ?? name
         }
     }
+}
+
+private struct OverlayClip {
+    let path: String
+    let begin: Double
+    let end: Double?
 }
 
 private extension Character {
@@ -245,7 +252,8 @@ public struct MediaOverlayTrack: Sendable, Equatable {
     /// book — a reader on a page with no narration still hears the book from its start.
     public func start(resource: String?, fragment: String?) -> Int {
         guard let resource else { return 0 }
-        if let fragment, let exact = passages.firstIndex(where: { $0.resource == resource && $0.fragment == fragment }) {
+        if let fragment,
+           let exact = passages.firstIndex(where: { $0.resource == resource && $0.fragment == fragment }) {
             return exact
         }
         return passages.firstIndex { $0.resource == resource } ?? 0
