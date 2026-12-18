@@ -509,7 +509,6 @@ fun LibraryScreen(
                     // a reader arrives at, and no control SHALL change shape or position to become
                     // it". The bar is `SearchScreen`'s, one tap away in the navigation bar from
                     // here and from Home.
-                    //
                     // What stays is the narrowing below, which is a different job: these chips
                     // filter the shelf a reader is looking at. Search spans every source.
                     LibraryControls(

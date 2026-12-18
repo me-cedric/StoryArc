@@ -82,6 +82,8 @@ internal fun KomgaBookList(
     val marked = remember(pager) { mutableStateMapOf<String, KomgaBooks.ReadState>() }
     var kept by remember(pager) { mutableStateOf<Set<String>>(emptySet()) }
     val sourceId = komgaSourceId(context.page)
+    val notSent = stringResource(R.string.kavita_open_not_sent, context.page.title)
+    val unreadable = stringResource(R.string.kavita_open_unreadable, context.page.title)
 
     fun stateOf(book: KomgaBook) = marked[book.id] ?: KomgaBooks.state(book)
 
@@ -114,9 +116,9 @@ internal fun KomgaBookList(
                     if (thenOpen) context.onOpen(result.publication, result.path)
                 }
                 KomgaOpening.Result.NotSent ->
-                    notice = android.getString(R.string.kavita_open_not_sent, context.page.title)
+                    notice = notSent
                 KomgaOpening.Result.Unreadable ->
-                    notice = android.getString(R.string.kavita_open_unreadable, context.page.title)
+                    notice = unreadable
             }
             fetching = null
         }

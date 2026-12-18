@@ -35,7 +35,10 @@ class LibrarySyncWiringTest {
     fun `closing either reader syncs that publication`() {
         assertTrue(
             "ReaderHost no longer syncs the publication it closes.",
-            read(READER_HOST).contains("activity.lifecycleScope.launch { report() }\n                host.syncAfterLeaving(publication)"),
+            read(READER_HOST).contains(
+                "activity.lifecycleScope.launch {\n                    report()\n                    reportToKomga()\n" +
+                    "                }\n                host.syncAfterLeaving(publication)",
+            ),
         )
         assertTrue(
             "AppShell no longer syncs the EPUB the reader came back from.",

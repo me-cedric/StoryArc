@@ -26,9 +26,9 @@ class AddSourceStartsAReadWiringTest {
             """onAdd = \{ host\.library\.addSource\(it\); host\.library\.readServers\(dependencies\.pins\) }""",
         ).findAll(code()).count()
         assertTrue(
-            "AppSheets.kt calls addSource then readServers $calls time(s); expected 4" +
-                " (the catalogue, Kavita, SMB and WebDAV sheets).",
-            calls == 4,
+            "AppSheets.kt calls addSource then readServers $calls time(s); expected 5" +
+                " (the catalogue, Kavita, Komga, SMB and WebDAV sheets).",
+            calls == 5,
         )
     }
 
