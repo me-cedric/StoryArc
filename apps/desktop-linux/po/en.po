@@ -2010,6 +2010,24 @@ msgstr "Data leaves this device only to the libraries you set up yourself."
 msgid "privacy.statement"
 msgstr "StoryArc has no account, no backend, no analytics and no crash reporting."
 
+msgid "privacy.stats"
+msgstr "Reading statistics"
+
+#, c-format
+msgid "privacy.stats.finished %d"
+msgstr "Finished this year · %d"
+
+msgid "privacy.stats.note"
+msgstr "Counted on this device only. Clearing reading history clears them."
+
+#, c-format
+msgid "privacy.stats.streak %d"
+msgstr "Days in a row · %d"
+
+#, c-format
+msgid "privacy.stats.time %s"
+msgstr "Time read · %s"
+
 msgid "readaloud.next"
 msgstr "Next sentence"
 

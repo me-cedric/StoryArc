@@ -2010,6 +2010,24 @@ msgstr "Los datos solo salen de este dispositivo hacia las bibliotecas que tú m
 msgid "privacy.statement"
 msgstr "StoryArc no tiene cuenta, ni backend, ni analítica, ni informes de errores."
 
+msgid "privacy.stats"
+msgstr "Estadísticas de lectura"
+
+#, c-format
+msgid "privacy.stats.finished %d"
+msgstr "Terminados este año · %d"
+
+msgid "privacy.stats.note"
+msgstr "Se cuentan solo en este dispositivo. Al borrar el historial de lectura, también se borran."
+
+#, c-format
+msgid "privacy.stats.streak %d"
+msgstr "Días seguidos · %d"
+
+#, c-format
+msgid "privacy.stats.time %s"
+msgstr "Tiempo de lectura · %s"
+
 msgid "readaloud.next"
 msgstr "Frase siguiente"
 

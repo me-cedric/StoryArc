@@ -18,6 +18,7 @@ only. Play shows the first two groups; the GitHub release shows all three.
 - iOS: Siri, Shortcuts and Spotlight continue your book, resume your audiobook, and open the library or downloads.
 - A Kavita server with a private certificate can be added: check the certificate, then trust it.
 - Look up or translate selected words in books and PDFs with the system dictionary and translator.
+- See your reading time, books finished this year and days in a row under Settings, Privacy.
 
 ### de-DE
 
@@ -27,6 +28,7 @@ only. Play shows the first two groups; the GitHub release shows all three.
 - iOS: Siri, Kurzbefehle und Spotlight setzen dein Buch fort, spielen dein Hörbuch weiter und öffnen Bibliothek oder Downloads.
 - Ein Kavita-Server mit privatem Zertifikat lässt sich hinzufügen: Zertifikat prüfen, dann vertrauen.
 - Markierte Wörter in Büchern und PDFs mit dem System-Wörterbuch und der Übersetzung nachschlagen oder übersetzen.
+- Lesezeit, in diesem Jahr beendete Bücher und Tage in Folge findest du unter Einstellungen, Datenschutz.
 
 ### es-ES
 
@@ -36,6 +38,7 @@ only. Play shows the first two groups; the GitHub release shows all three.
 - iOS: Siri, Atajos y Spotlight siguen tu libro, reanudan tu audiolibro y abren la biblioteca o las descargas.
 - Se puede añadir un servidor Kavita con certificado privado: comprueba el certificado y confía en él.
 - Consulta o traduce las palabras seleccionadas en libros y PDF con el diccionario y el traductor del sistema.
+- Consulta tu tiempo de lectura, los libros terminados este año y los días seguidos en Ajustes, Privacidad.
 
 ### fr-FR
 
@@ -46,6 +49,7 @@ only. Play shows the first two groups; the GitHub release shows all three.
 - Un serveur Kavita à certificat privé peut être ajouté : vérifiez le certificat, puis approuvez-le.
 - Recherchez ou traduisez les mots sélectionnés dans les livres et les PDF avec le dictionnaire et le traducteur du système.
 
+- Retrouve ton temps de lecture, les livres terminés cette année et les jours d'affilée dans Réglages, Confidentialité.
 ## 0.2.4
 
 ### en-US

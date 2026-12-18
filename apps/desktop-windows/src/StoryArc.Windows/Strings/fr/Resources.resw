@@ -2514,6 +2514,26 @@
     <value>StoryArc n’a aucun compte, aucun serveur, aucune analyse et aucun rapport de plantage.</value>
     <comment>privacy.statement</comment>
   </data>
+  <data name="privacy_stats" xml:space="preserve">
+    <value>Statistiques de lecture</value>
+    <comment>privacy.stats</comment>
+  </data>
+  <data name="privacy_stats_finished__lld" xml:space="preserve">
+    <value>Terminés cette année · {0}</value>
+    <comment>privacy.stats.finished %lld</comment>
+  </data>
+  <data name="privacy_stats_note" xml:space="preserve">
+    <value>Comptées uniquement sur cet appareil. Effacer l’historique de lecture les efface aussi.</value>
+    <comment>privacy.stats.note</comment>
+  </data>
+  <data name="privacy_stats_streak__lld" xml:space="preserve">
+    <value>Jours d’affilée · {0}</value>
+    <comment>privacy.stats.streak %lld</comment>
+  </data>
+  <data name="privacy_stats_time___" xml:space="preserve">
+    <value>Temps de lecture · {0}</value>
+    <comment>privacy.stats.time %@</comment>
+  </data>
   <data name="readaloud_next" xml:space="preserve">
     <value>Phrase suivante</value>
     <comment>readaloud.next</comment>

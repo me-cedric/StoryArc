@@ -2010,6 +2010,24 @@ msgstr "Les données ne quittent cet appareil que vers les bibliothèques que vo
 msgid "privacy.statement"
 msgstr "StoryArc n’a aucun compte, aucun serveur, aucune analyse et aucun rapport de plantage."
 
+msgid "privacy.stats"
+msgstr "Statistiques de lecture"
+
+#, c-format
+msgid "privacy.stats.finished %d"
+msgstr "Terminés cette année · %d"
+
+msgid "privacy.stats.note"
+msgstr "Comptées uniquement sur cet appareil. Effacer l’historique de lecture les efface aussi."
+
+#, c-format
+msgid "privacy.stats.streak %d"
+msgstr "Jours d’affilée · %d"
+
+#, c-format
+msgid "privacy.stats.time %s"
+msgstr "Temps de lecture · %s"
+
 msgid "readaloud.next"
 msgstr "Phrase suivante"
 
