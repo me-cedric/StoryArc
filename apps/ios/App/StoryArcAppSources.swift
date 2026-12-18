@@ -41,6 +41,7 @@ extension StoryArcApp {
     func removeSource(_ source: Source) {
         removeDownloads(of: source)
         library.remove(source, credentials: credentials, pins: .app)
+        komgaProgress.forget(source: source.id.uuidString)
     }
 
     /// Deletes the files one source produced, and the records of them.
