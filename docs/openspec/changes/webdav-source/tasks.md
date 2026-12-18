@@ -29,5 +29,5 @@ watched it work on a device or against a real WebDAV server.
 
 ## 3. Fixture and release notes
 
-- [ ] 3.1 `scripts/webdav-server.mjs` on port 4450, and its row in the port table of `AGENTS.md` section 7.
+- [x] 3.1 `scripts/webdav-server.mjs` on port 4450, with a `--self-test` that was seen to fail when the range answer was broken, and its row in the port table of `AGENTS.md` section 7.
 - [ ] 3.2 One line in `RELEASE_NOTES.md` under `## Unreleased`, four languages. Not added: the Play text of `## Unreleased` already passes 500 characters without it (en-US 562, measured with `playNotes`). Trim the section first. Suggested line: "Add a WebDAV folder (Nextcloud, a NAS) and read from it like a network share."
