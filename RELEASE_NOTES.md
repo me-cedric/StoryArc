@@ -25,6 +25,7 @@ only. Play shows the first two groups; the GitHub release shows all three.
 - Sync your place with a KOReader sync server.
 - Android: a setting for e-ink screens.
 - iOS: recap the story so far.
+- Read comics panel by panel.
 
 ### de-DE
 
@@ -41,6 +42,7 @@ only. Play shows the first two groups; the GitHub release shows all three.
 - Lesestand mit einem KOReader-Sync-Server abgleichen.
 - Android: Einstellung für E-Ink-Bildschirme.
 - iOS: Die Geschichte bisher.
+- Comics Panel für Panel lesen.
 
 ### es-ES
 
@@ -57,6 +59,7 @@ only. Play shows the first two groups; the GitHub release shows all three.
 - Sincroniza tu posición con un servidor KOReader.
 - Android: un ajuste para pantallas e-ink.
 - iOS: la historia hasta ahora.
+- Lee cómics viñeta a viñeta.
 
 ### fr-FR
 
@@ -73,6 +76,7 @@ only. Play shows the first two groups; the GitHub release shows all three.
 - Synchronisez votre position avec un serveur KOReader.
 - Android : un réglage pour écran e-ink.
 - iOS : l’histoire jusqu’ici.
+- Lisez les BD case par case.
 
 ## 0.2.4
 

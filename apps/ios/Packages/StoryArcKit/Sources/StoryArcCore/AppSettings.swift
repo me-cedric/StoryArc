@@ -77,6 +77,11 @@ public struct AppSettings: Sendable, Equatable, Codable {
     /// that would be asked.
     public var lookUpMissingCovers: Bool
 
+    /// Whether the comic reader moves through the panels of a page, each as large as the screen
+    /// allows. Off until a reader turns it on, and not synced: it describes how one device is read.
+    /// An older stored file lacks the field and reads off.
+    public var panelByPanel: Bool
+
     public init(
         appearance: AppearanceMode = .system,
         language: String? = nil,
@@ -87,7 +92,8 @@ public struct AppSettings: Sendable, Equatable, Codable {
         downloadOverWifiOnly: Bool = false,
         maximumDownloadBytes: Int64? = nil,
         removeDownloadsAfterFinishing: Bool = false,
-        lookUpMissingCovers: Bool = false
+        lookUpMissingCovers: Bool = false,
+        panelByPanel: Bool = false
     ) {
         self.appearance = appearance
         self.language = language
@@ -99,6 +105,7 @@ public struct AppSettings: Sendable, Equatable, Codable {
         self.maximumDownloadBytes = maximumDownloadBytes
         self.removeDownloadsAfterFinishing = removeDownloadsAfterFinishing
         self.lookUpMissingCovers = lookUpMissingCovers
+        self.panelByPanel = panelByPanel
     }
 
     /// Decodes what is there and defaults what is not.
@@ -137,7 +144,8 @@ public struct AppSettings: Sendable, Equatable, Codable {
             // setting gives. An older file must never read as consent.
             lookUpMissingCovers: try container.decodeIfPresent(
                 Bool.self, forKey: .lookUpMissingCovers
-            ) ?? false
+            ) ?? false,
+            panelByPanel: try container.decodeIfPresent(Bool.self, forKey: .panelByPanel) ?? false
         )
     }
 

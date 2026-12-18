@@ -381,6 +381,7 @@ struct StoryArcApp: App {
                     // `page-transitions` makes the turn zones a setting, and the reader is a
                     // module that does not read the settings store.
                     .environment(\.turnPagesByTappingTheEdges, settings.turnPagesByTappingTheEdges)
+                    .environment(\.panelByPanel, settings.panelByPanel)
                     .storyArcTheme(appearance: settings.appearance)
                     .speaking(settings.language)
                 }

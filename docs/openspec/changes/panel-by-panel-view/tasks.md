@@ -5,30 +5,31 @@ watched it work on a device.
 
 ## 1. Detector and walk
 
-- [ ] 1.1 `PanelDetectorTest` (Android, `core/model`) and `PanelDetectorTests` (iOS, `StoryArcCoreTests`), case for case: 2 by 2 grid, full-page splash, wide panel over two narrow ones, no gutters, right-to-left page, bad input.
-- [ ] 1.2 `PanelDetector` on both platforms.
-- [ ] 1.3 `PanelWalkTest` and `PanelWalkTests`: inert under two panels, forward, back, opening forward and back.
-- [ ] 1.4 `PanelWalk` on both platforms.
+- [x] 1.1 `PanelDetectorTest` (Android, `core/model`) and `PanelDetectorTests` (iOS, `StoryArcCoreTests`), case for case: 2 by 2 grid, full-page splash, wide panel over two narrow ones, no gutters, right-to-left page, bad input.
+- [x] 1.2 `PanelDetector` on both platforms.
+- [x] 1.3 `PanelWalkTest` and `PanelWalkTests`: inert under two panels, forward, back, opening forward and back.
+- [x] 1.4 `PanelWalk` on both platforms.
 
 ## 2. Setting
 
-- [ ] 2.1 `AppSettings.panelByPanel`, default off, an older stored file reads off. A test on each platform.
-- [ ] 2.2 Settings row and strings in four languages, on each platform.
+- [x] 2.1 `AppSettings.panelByPanel`, default off, an older stored file reads off. A test on each platform.
+- [x] 2.2 Settings row and strings in four languages, on each platform.
 
 ## 3. Android view
 
-- [ ] 3.1 `PageZoomTest`: `focusing` fits a panel inside the viewport, centred, bounded.
-- [ ] 3.2 `PageZoom.focusing`, `PanelReading`, `ZoomablePage.panelFocus`, `Pager.turn` wiring, bitmap to greyscale.
-- [ ] 3.3 Snapshot of the Settings Reading group if a catalogue entry draws it.
+- [x] 3.1 `PageZoomTest`: `focusing` fits a panel inside the viewport, centred, bounded.
+- [x] 3.2 `PageZoom.focusing`, `PanelReading`, `ZoomablePage.panelFocus`, `Pager.turn` wiring, bitmap to greyscale.
+- [x] 3.3 No catalogue entry draws the Reading group (as for `e-ink-reading-mode`), so no Android snapshot changes. The panel focus itself is a zoom of a page the existing snapshots already draw; a snapshot of a focused panel is not added.
 
 ## 4. iOS view
 
-- [ ] 4.1 `PanelFocusTests`: the rectangle mapped into the fitted image.
-- [ ] 4.2 `PanelBitmap`, `ScrollingPage.panelFocus`, `turn(by:)` wiring, environment value.
+- [x] 4.1 `PanelFocusTests`: the rectangle mapped into the fitted image.
+- [x] 4.2 `PanelBitmap`, `ScrollingPage.panelFocus`, `turn(by:)` wiring, environment value.
 
 ## 5. Close
 
-- [ ] 5.1 `RELEASE_NOTES.md` line in four languages, if the Play text stays under 500 characters.
+- [x] 5.1 `RELEASE_NOTES.md` line in four languages, if the Play text stays under 500 characters.
 - [ ] 5.2 Device check on a phone, both platforms: a real comic page steps through its panels in order, an RTL manga page steps right to left, Reduce Motion and e-ink change panels with no animation.
 - [ ] 5.3 iOS snapshot of the Settings Reading row, on a simulator.
-- [ ] 5.4 All checks of the wave pass.
+- [ ] 5.4 iOS snapshot of a focused panel, on a simulator.
+- [ ] 5.5 The wave's checks pass on the merged result.

@@ -182,6 +182,15 @@ struct ReadingSettings: View {
                     .foregroundStyle(theme.palette.textTertiary)
             }
 
+            Section {
+                Toggle(isOn: $settings.panelByPanel) {
+                    Text("reading.panelByPanel", bundle: .module)
+                }
+                Text("reading.panelByPanel.note", bundle: .module)
+                    .textRole(.footnote)
+                    .foregroundStyle(theme.palette.textTertiary)
+            }
+
             // The whole group of sections, not its first row: the reading defaults are one
             // setting to a reader and several sections to the layout, and a tint that
             // covered only the first would point at "Comics" rather than at the defaults.

@@ -22,6 +22,9 @@ public struct ReaderView: View {
     @Environment(\.scenePhase) var scenePhase
     /// `page-transitions` makes the turn zones a setting. See `handleTap(at:in:)`.
     @Environment(\.turnPagesByTappingTheEdges) var tapTurnsPages
+    /// `comic-reader` / *Panel-by-panel view*. See `ReaderPanels.swift`.
+    @Environment(\.panelByPanel) var panelSetting
+    @State var panels = PanelPage()
     /// Read here rather than in `ReaderChrome.swift`: an extension cannot hold state.
     @Environment(\.dynamicTypeSize) var dynamicTypeSize
     /// A fold handed in by a test or a snapshot. The device's own is ``sensedFold``. See `ReaderFold.swift`.
@@ -133,23 +136,6 @@ public struct ReaderView: View {
 
     /// Where the per-series choices are remembered. Absent in previews.
     let preferences: ReaderPreferences?
-
-    /// Whether the page in front of the reader is being trimmed, and a way to say no.
-    ///
-    /// Internal rather than private: `adjustmentsSheet` lives in `ReaderMatte.swift` now,
-    /// beside the matte and brightness it adds beside these controls.
-    var cropsThisPage: Binding<Bool> {
-        Binding(
-            get: { !uncropped.contains(model.currentIndex) },
-            set: { wanted in
-                if wanted {
-                    uncropped.remove(model.currentIndex)
-                } else {
-                    uncropped.insert(model.currentIndex)
-                }
-            }
-        )
-    }
 
     /// Keeps the adjustment against this series alone.
     private func rememberAdjustments(_ now: ImageAdjustments) {

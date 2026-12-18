@@ -154,6 +154,8 @@ extension ReaderView {
     /// - Parameter curled: true when a curl has just lifted the page. See
     ///   ``EndOfPublication/arrival(afterCurl:)``.
     func turn(by step: Int, curled: Bool = false) {
+        // `comic-reader` / *Panel-by-panel view*: a panel left on this page is the turn.
+        if stepPanel(by: step) { return }
         let next = displayIndex + step
         // `comic-reader`: turning past the last page reaches an end screen rather
         // than nothing. In right-to-left the last *page* is the first display

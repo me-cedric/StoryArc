@@ -66,6 +66,11 @@ struct ZoomablePage: View {
     /// installed at all — a gesture that could only ever fail is a gesture that eats presses.
     var onSelect: ((CGPoint, CGPoint, Bool) -> Void)?
 
+    /// The panel to show as large as the screen allows, as fractions of the page, or `nil` for the
+    /// page as fitted. `animatesFocus` is false under Reduce Motion.
+    var panelFocus: CGRect?
+    var animatesFocus = true
+
     @Environment(\.swipeTurn) private var swipeTurn
     @Environment(\.curlDrag) private var curlDrag
 
@@ -91,6 +96,8 @@ struct ZoomablePage: View {
                 onZoom: onZoom,
                 decoration: decoration,
                 onSelect: onSelect,
+                panelFocus: panelFocus,
+                animatesFocus: animatesFocus,
                 onSwipe: onSwipe,
                 onCurl: onCurl
             )
@@ -120,6 +127,8 @@ struct ScrollingPage: UIViewRepresentable {
     let onZoom: (_ scale: Double, _ overFit: Double) -> Void
     let decoration: PdfPageDecoration
     let onSelect: ((CGPoint, CGPoint, Bool) -> Void)?
+    let panelFocus: CGRect?
+    let animatesFocus: Bool
     let onSwipe: SwipeTurn?
     let onCurl: CurlDrag?
 
@@ -171,39 +180,6 @@ struct ScrollingPage: UIViewRepresentable {
         return scrollView
     }
 
-    /// The three tap recognisers, and the split between the last two is deliberate.
-    ///
-    /// Requiring a single tap to wait for the double tap to fail delays *every* tap by the
-    /// double-tap interval. On the centre that costs nothing a reader notices; on an edge it
-    /// means a page turn arriving a third of a second after the finger lifts, which feels
-    /// broken — and `comic-reader` treats the edge tap as a turn, not as a menu. An edge tap
-    /// also cannot be the first half of a zoom, so it has nothing to wait for.
-    private func addTaps(to scrollView: UIScrollView, coordinator: Coordinator) {
-        let doubleTap = UITapGestureRecognizer(
-            target: coordinator,
-            action: #selector(Coordinator.handleDoubleTap(_:))
-        )
-        doubleTap.numberOfTapsRequired = 2
-        scrollView.addGestureRecognizer(doubleTap)
-
-        let edgeTap = UITapGestureRecognizer(
-            target: coordinator,
-            action: #selector(Coordinator.handleSingleTap(_:))
-        )
-        edgeTap.delegate = coordinator
-        scrollView.addGestureRecognizer(edgeTap)
-        coordinator.edgeTap = edgeTap
-
-        let centreTap = UITapGestureRecognizer(
-            target: coordinator,
-            action: #selector(Coordinator.handleSingleTap(_:))
-        )
-        centreTap.require(toFail: doubleTap)
-        centreTap.delegate = coordinator
-        scrollView.addGestureRecognizer(centreTap)
-        coordinator.centreTap = centreTap
-    }
-
     func updateUIView(_ scrollView: UIScrollView, context: Context) {
         context.coordinator.onTap = onTap
         context.coordinator.onSwipe = onSwipe
@@ -212,8 +188,11 @@ struct ScrollingPage: UIViewRepresentable {
         context.coordinator.onSelect = onSelect
         context.coordinator.overlay?.decoration = decoration
 
+        context.coordinator.wantedFocus = panelFocus
+        context.coordinator.animatesFocus = animatesFocus
         if context.coordinator.pageID != pageID {
             context.coordinator.pageID = pageID
+            context.coordinator.appliedFocus = nil
             context.coordinator.shownImage = image
             context.coordinator.imageView?.image = UIImage(cgImage: image)
         } else if context.coordinator.shownImage !== image {
@@ -249,6 +228,7 @@ struct ScrollingPage: UIViewRepresentable {
             isRightToLeft: isRightToLeft
         )
         context.coordinator.applyFit(to: scrollView)
+        context.coordinator.syncFocus(scrollView)
     }
 
     func makeCoordinator() -> Coordinator { Coordinator(pageID: pageID) }
@@ -274,6 +254,10 @@ struct ScrollingPage: UIViewRepresentable {
         var shownImage: CGImage?
         var pageID: String
         var zoomedScale: CGFloat = 2.5
+        /// The panel SwiftUI wants shown, and the one the scroll view was last moved to.
+        var wantedFocus: CGRect?
+        var appliedFocus: CGRect?
+        var animatesFocus = true
         var onTap: (CGPoint, CGSize) -> Void = { _, _ in }
         var onZoom: (_ scale: Double, _ overFit: Double) -> Void = { _, _ in }
 
@@ -301,6 +285,9 @@ struct ScrollingPage: UIViewRepresentable {
                 )
                 scrollView.contentOffset = CGPoint(x: x, y: -scrollView.contentInset.top)
             }
+            // The fit has just put the zoom back, so a panel that was showing is owed again.
+            appliedFocus = nil
+            syncFocus(scrollView)
         }
 
         func viewForZooming(in scrollView: UIScrollView) -> UIView? { imageView }

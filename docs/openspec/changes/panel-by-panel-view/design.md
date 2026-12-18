@@ -46,7 +46,8 @@ the page's pixels. The view turns it into a zoom.
 - `ReaderPageSurface.SinglePage` runs detection for the page in front: the displayed bitmap is
   scaled to at most 160 pixels on its long side, copied to greyscale, and passed to the
   detector in `Dispatchers.Default` under `withTimeoutOrNull(1500)`. Any exception gives no
-  panels.
+  panels. The work itself is bounded by the 160 pixel copy, not by the timeout, which a
+  blocking pass cannot be cut short by.
 - `PageZoom.focusing(rect, page)` gives the zoom that fits the panel inside the viewport.
   `ZoomablePage` takes `panelFocus: PanelRect?` and moves its zoom there: instant under
   reduced motion or e-ink, an animation of 250 ms otherwise. A null focus returns to the fit.
@@ -63,9 +64,9 @@ the page's pixels. The view turns it into a zoom.
   panels of the page in front and the walk.
 - `turn(by:)` asks the walk first, as Android's `turn` does. Curl turns reach `turn(by:)` after
   the curl, so Curl stays whole through the mode rule above.
-- Detection: `PanelBitmap.greyscale(of:)` draws the `CGImage` into an 8-bit gray
-  `CGContext` of at most 160 pixels on the long side. It runs in a detached task with a
-  1.5 second limit.
+- Detection: `PanelBitmap.regions(of:rightToLeft:)` draws the `CGImage` into an 8-bit gray
+  `CGContext` of at most 160 pixels on the long side. It runs in a detached task. The 160
+  pixel copy bounds the work.
 - `ScrollingPage` takes `panelFocus: CGRect?` (normalised). When it changes the coordinator
   calls `zoom(to:animated:)` on the rectangle mapped into the fitted image, or sets the fit
   scale when it becomes nil. `animated` is false under Reduce Motion.

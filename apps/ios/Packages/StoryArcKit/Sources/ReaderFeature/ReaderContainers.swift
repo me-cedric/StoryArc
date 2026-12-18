@@ -334,7 +334,11 @@ extension ReaderView {
                     if fit == .width { carriedZoomScale = overFit }
                 },
                 decoration: decoration(at: index),
-                onSelect: selectionHandler(at: index)
+                onSelect: selectionHandler(at: index),
+                panelFocus: isPanelPage(index) ? panels.focus(page: index) : nil,
+                detectsPanels: isPanelPage(index),
+                animatesFocus: !reduceMotion,
+                onPanels: { panels.detected($0, page: index) }
             )
         } else {
             // A slot that outlived its pages, for the frame between a publication

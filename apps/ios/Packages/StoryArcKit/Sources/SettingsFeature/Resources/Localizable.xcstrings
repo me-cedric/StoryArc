@@ -3746,6 +3746,64 @@
         }
       }
     },
+    "reading.panelByPanel": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Panel für Panel"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Panel by panel"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Viñeta a viñeta"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Case par case"
+          }
+        }
+      }
+    },
+    "reading.panelByPanel.note": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Comicseiten wechseln Panel für Panel in Leserichtung, jedes so groß wie der Bildschirm erlaubt. Seiten ohne erkannte Panels bleiben ganz."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Comic pages move one panel at a time, in reading order, each as large as the screen allows. Pages that show no panels stay whole."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Las páginas de cómic avanzan una viñeta cada vez, en orden de lectura, cada una tan grande como permita la pantalla. Las páginas sin viñetas detectadas se quedan enteras."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les pages de BD avancent une case à la fois, dans le sens de lecture, chacune aussi grande que l’écran le permet. Les pages sans case détectée restent entières."
+          }
+        }
+      }
+    },
     "reading.volumeButtons": {
       "extractionState": "manual",
       "localizations": {

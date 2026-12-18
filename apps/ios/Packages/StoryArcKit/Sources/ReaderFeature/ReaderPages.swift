@@ -52,7 +52,8 @@ extension ReaderView {
                 )
             ))
             // One direction only: the container moves, the model follows.
-            .onChange(of: displayIndex) { _, new in
+            .onChange(of: displayIndex) { old, new in
+                panels.arrive(forward: readingOrderStep(new - old, isRightToLeft: isRightToLeft) > 0)
                 // `comic-reader`: "a swipe or a scroll past the last page reaches the end
                 // screen". Slide and Scroll each carry one extra slot after the last page
                 // (see `endSlot`) for exactly this — reaching it is not a page to load.

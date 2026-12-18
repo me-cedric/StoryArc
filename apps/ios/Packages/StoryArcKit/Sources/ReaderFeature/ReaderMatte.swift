@@ -47,6 +47,23 @@ enum ReaderMatte {
 }
 
 extension ReaderView {
+    /// Whether the page in front of the reader is being trimmed, and a way to say no.
+    ///
+    /// Internal rather than private: `adjustmentsSheet` lives in `ReaderMatte.swift` now,
+    /// beside the matte and brightness it adds beside these controls.
+    var cropsThisPage: Binding<Bool> {
+        Binding(
+            get: { !uncropped.contains(model.currentIndex) },
+            set: { wanted in
+                if wanted {
+                    uncropped.remove(model.currentIndex)
+                } else {
+                    uncropped.insert(model.currentIndex)
+                }
+            }
+        )
+    }
+
     /// The destination the menu's "themes" row opens for a comic or a scan.
     ///
     /// Here rather than inline in `ReaderView.swift`, which is at its line cap: the call

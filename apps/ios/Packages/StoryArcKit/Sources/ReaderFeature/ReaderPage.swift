@@ -37,6 +37,13 @@ struct PageView: View {
     /// How a press-and-drag over the page is answered, or `nil` where there is no text.
     var onSelect: ((CGPoint, CGPoint, Bool) -> Void)?
 
+    /// The panel to show as large as the screen allows, as fractions of the page, or `nil` for the whole page.
+    var panelFocus: CGRect?
+    /// Whether to look for the panels of this page. See `ReaderPanels.swift`.
+    var detectsPanels = false
+    var animatesFocus = true
+    var onPanels: ([CGRect]) -> Void = { _ in }
+
     @Environment(\.swipeTurn) private var swipeTurn
     @Environment(\.curlDrag) private var curlDrag
 
@@ -55,10 +62,19 @@ struct PageView: View {
                 onTap: onTap,
                 onZoom: onZoom,
                 decoration: decoration,
-                onSelect: onSelect
+                onSelect: onSelect,
+                panelFocus: panelFocus,
+                animatesFocus: animatesFocus
             )
             .adjusted(adjustments)
             .accessibilityLabel(label)
+            .task(id: "\(pageID)-\(adjustments.cropsBorders)-\(detectsPanels)") {
+                guard detectsPanels else { return }
+                let found = await PanelBitmap.regions(
+                    of: cropped(image, when: adjustments.cropsBorders), rightToLeft: isRightToLeft
+                )
+                if !Task.isCancelled { onPanels(found) }
+            }
         } else {
             // A page that is not drawn still has to accept a tap: a reader who
             // lands on a skipped page must be able to turn away from it, and one
