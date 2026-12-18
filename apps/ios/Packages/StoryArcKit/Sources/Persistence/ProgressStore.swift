@@ -68,6 +68,8 @@ public actor ProgressStore {
     /// Where the time between live saves is credited. Nil for an in-memory store, so a test
     /// never writes to the app's defaults.
     private let readingTime: ReadingTimeStore?
+    /// The recaps of `story-so-far`, cleared with the history. Nil for an in-memory store.
+    private let recaps: RecapStore?
 
     /// Held while a container is built, and for no other reason.
     ///
@@ -106,6 +108,7 @@ public actor ProgressStore {
         self.container = try Self.opening(configuration)
         self.context = ModelContext(container)
         self.readingTime = ReadingTimeStore()
+        self.recaps = RecapStore()
         Self.rekeyLegacyServerKeys(in: context)
     }
 
@@ -115,16 +118,22 @@ public actor ProgressStore {
     }
 
     /// As ``inMemory()``, crediting reading time to the given store.
-    public static func inMemory(readingTime: ReadingTimeStore?) throws -> ProgressStore {
+    public static func inMemory(
+        readingTime: ReadingTimeStore?, recaps: RecapStore? = nil
+    ) throws -> ProgressStore {
         try ProgressStore(
-            configuration: ModelConfiguration(isStoredInMemoryOnly: true), readingTime: readingTime
+            configuration: ModelConfiguration(isStoredInMemoryOnly: true),
+            readingTime: readingTime, recaps: recaps
         )
     }
 
-    private init(configuration: ModelConfiguration, readingTime: ReadingTimeStore? = nil) throws {
+    private init(
+        configuration: ModelConfiguration, readingTime: ReadingTimeStore? = nil, recaps: RecapStore? = nil
+    ) throws {
         self.container = try Self.opening(configuration)
         self.context = ModelContext(container)
         self.readingTime = readingTime
+        self.recaps = recaps
         Self.rekeyLegacyServerKeys(in: context)
     }
 
@@ -310,6 +319,7 @@ public actor ProgressStore {
         try context.delete(model: StoredProgress.self)
         try context.save()
         readingTime?.clear()
+        recaps?.clear()
     }
 
     /// Bytes the store is holding, journals included.
