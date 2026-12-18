@@ -81,6 +81,22 @@ public enum KomgaExchange {
         return reflowable ? .reflowable(progression: paged.fraction, locator: "") : paged
     }
 
+    /// The record to file before a book is opened for the first time, or nil. A book the server
+    /// calls completed is filed finished at its last page: left unfiled, closing it would write
+    /// page one with `completed: false` and mark it unread on the server.
+    public static func openSeedRecord(
+        identity: PublicationIdentity, page: Int, of pages: Int, completed: Bool,
+        existing: ReadingProgress?, reflowable: Bool = false, at now: Date = Date()
+    ) -> ReadingProgress? {
+        guard let position = openSeed(
+            page: completed ? pages : page, of: pages, existing: existing, reflowable: reflowable
+        ) else { return nil }
+        return settled(ReadingProgress(
+            identity: identity, position: position, isFinished: completed,
+            finishedAt: completed ? now : nil, updatedAt: now
+        ))
+    }
+
     /// The record a server has just taken this position from, or agreed it with. The stamp is
     /// what lets a merge tell "changed since the last sync" from "untouched".
     public static func settled(_ record: ReadingProgress) -> ReadingProgress {

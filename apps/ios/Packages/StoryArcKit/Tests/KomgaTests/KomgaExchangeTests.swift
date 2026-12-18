@@ -49,6 +49,28 @@ struct KomgaExchangeTests {
         #expect(KomgaExchange.openSeed(page: 0, of: 20, existing: nil) == nil)
     }
 
+    @Test("A completed book is seeded finished at its last page, so closing it does not mark it unread")
+    func seedCompleted() throws {
+        let identity = PublicationIdentity(normalizedPath: "a")
+        let now = Date(timeIntervalSince1970: 5)
+        let seeded = try #require(KomgaExchange.openSeedRecord(
+            identity: identity, page: 20, of: 20, completed: true, existing: nil, at: now
+        ))
+        #expect(seeded.position == .page(index: 19, of: 20))
+        #expect(seeded.isFinished && seeded.finishedAt == now)
+        #expect(seeded.syncedPosition == seeded.position)
+        #expect(KomgaExchange.write(position: seeded.position, isFinished: seeded.isFinished, pages: 20)
+            == .init(page: 20, completed: true))
+        let reading = try #require(KomgaExchange.openSeedRecord(
+            identity: identity, page: 7, of: 20, completed: false, existing: nil
+        ))
+        #expect(reading.position == .page(index: 6, of: 20) && !reading.isFinished)
+        let held = ReadingProgress(identity: identity, position: .page(index: 1, of: 20), updatedAt: now)
+        #expect(KomgaExchange.openSeedRecord(
+            identity: identity, page: 20, of: 20, completed: true, existing: held
+        ) == nil)
+    }
+
     @Test("A settled record carries the stamp")
     func settled() {
         let record = ReadingProgress(

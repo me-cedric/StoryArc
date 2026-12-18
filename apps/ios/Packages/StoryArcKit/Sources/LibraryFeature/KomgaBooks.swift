@@ -92,12 +92,12 @@ struct KomgaOpening {
     /// Writes down what the server already reports, for a book this device has never opened, so
     /// that closing it does not report page one back and move the server behind.
     private func seed(_ publication: Publication, from book: KomgaBook) async {
-        guard let progress, let server = book.readProgress, !server.completed else { return }
+        guard let progress, let server = book.readProgress else { return }
         let existing = try? await progress.progress(for: publication.identity)
-        guard let position = KomgaExchange.openSeed(
-            page: server.page, of: book.media.pagesCount, existing: existing, reflowable: publication.isReflowable
+        guard let seeded = KomgaExchange.openSeedRecord(
+            identity: publication.identity, page: server.page, of: book.media.pagesCount,
+            completed: server.completed, existing: existing, reflowable: publication.isReflowable
         ) else { return }
-        let seeded = ReadingProgress(identity: publication.identity, position: position, updatedAt: Date())
-        try? await progress.save(KomgaExchange.settled(seeded))
+        try? await progress.save(seeded)
     }
 }
