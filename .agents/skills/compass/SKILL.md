@@ -22,11 +22,12 @@ Compass owns the text between its markers and the files that `ac sync` lists. Pu
 ## init
 
 1. Confirm that the project is a git repository.
-2. Run `ac init --dry --json`. Read the plan.
-3. Run `ac init`. It creates `.agents/compass.json` and then syncs.
-4. Run `ac doctor`. Fix each `fail` line. Report each `warn` line.
-5. Run `ac check --frozen`. It must pass.
-6. Report the changed files and the command results.
+2. Ask the user which providers the team uses: `claude`, `codex`, `copilot`, `gemini`. The default is all four.
+3. Run `ac init --providers <list> --dry --json`, for example `--providers claude,gemini`. Read the plan.
+4. Run `ac init --providers <list>`. It creates `.agents/compass.json` with the providers and then syncs.
+5. Run `ac doctor`. Fix each `fail` line. Report each `warn` line.
+6. Run `ac check --frozen`. It must pass.
+7. Report the changed files and the command results.
 
 A project that has specs starts with `spec-flow`, section "Init from specs".
 
@@ -38,6 +39,16 @@ A project that has specs starts with `spec-flow`, section "Init from specs".
 4. To take the update for a kept item, revert the file. To stop updates for it, add its path to `exclude` in `.agents/compass.json`.
 5. Run `ac check --frozen`. Then run `ac doctor --tokens`.
 6. Do not edit a managed file to change compass behavior. Change compass, or add the path to `exclude`.
+
+## providers
+
+To add or remove a provider later, run `ac sync --providers <list>` with the full new list.
+Compass writes the files and keys of an added provider and removes those of a removed one. A file that the project edited stays as `kept`.
+Then run `ac check --frozen`.
+
+## user level
+
+Ask the user which providers they use. Give only the install commands of those providers from `docs/guide/install.md`, section "User level".
 
 ## migrate
 

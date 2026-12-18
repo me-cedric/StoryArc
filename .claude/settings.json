@@ -20,7 +20,9 @@
       "Bash(glab repo delete *)",
       "Bash(jira issue delete *)",
       "Bash(jira issue worklog *)",
-      "Bash(acli *worklog*)"
+      "Bash(acli *worklog*)",
+      "Read(~/.ssh/**)",
+      "Read(~/.aws/**)"
     ],
     "ask": [
       "Bash(git push:*)",
@@ -110,7 +112,13 @@
       "Bash(git branch *-D *)",
       "Bash(rm -*r*)",
       "Bash(rm -*R*)",
-      "Bash(rm *--recursive*)"
+      "Bash(rm *--recursive*)",
+      "Bash(git checkout -- *)",
+      "Bash(git checkout .)",
+      "Bash(git stash drop*)",
+      "Bash(git stash clear*)",
+      "Bash(npm publish*)",
+      "Bash(pnpm publish*)"
     ],
     "allow": [
       "Bash(npm run lint:*)",
@@ -178,6 +186,11 @@
             "type": "command",
             "command": "node \"${CLAUDE_PROJECT_DIR:-.}/.agents/hooks/compass.mjs\" gate",
             "timeout": 10
+          },
+          {
+            "type": "command",
+            "command": "node \"${CLAUDE_PROJECT_DIR:-.}/.agents/hooks/compass.mjs\" check",
+            "timeout": 600
           }
         ]
       }

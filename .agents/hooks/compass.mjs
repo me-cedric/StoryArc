@@ -1,6 +1,8 @@
 #!/usr/bin/env node
 
-import { existsSync, readFileSync, realpathSync } from 'node:fs'
+import { spawnSync } from 'node:child_process'
+import { createHash } from 'node:crypto'
+import { existsSync, mkdirSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs'
 import { homedir } from 'node:os'
 import { basename, dirname, isAbsolute, join, relative, resolve, sep } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -65,7 +67,26 @@ const gitDanger = (w) => {
   if (sub === 'push') return args.some((a) => (a.startsWith('--force') && !LEASE.test(a)) || a.startsWith('+')) || shortFlag(args, 'f')
   if (sub === 'reset') return args.includes('--hard')
   if (sub === 'clean') return args.includes('--force') || shortFlag(args, 'f')
+  // These drop uncommitted work. `git restore --staged` only unstages, so it stays allowed. Git takes a unique prefix of a long option.
+  // shortcut: `git checkout <path>` with one word looks like a branch switch; only `--`, `.`, -f and a tree plus a path count.
+  const force = args.some((a) => /^--fo/.test(a)) || shortFlag(args, 'f')
+  if (sub === 'checkout') {
+    const branch = args.some((a) => a === '--orphan' || /^-[a-zA-Z]*[bB]/.test(a))
+    return force || args.includes('--') || args.includes('.') || (!branch && args.filter((a) => !a.startsWith('-')).length > 1)
+  }
+  if (sub === 'switch') return force || args.some((a) => /^--disc/.test(a))
+  if (sub === 'restore') return (!args.some((a) => /^--st/.test(a)) && !shortFlag(args, 'S')) || args.some((a) => /^--wo/.test(a)) || shortFlag(args, 'W')
+  if (sub === 'stash') return ['drop', 'clear'].includes(args[0])
   return false
+}
+// A published package version cannot come back. A dry run stays allowed. A wrapper (sudo, env, npx, corepack) may come first.
+const PKG = new Set(['npm', 'pnpm', 'yarn', 'bun'])
+const WRAP = new Set(['sudo', 'env', 'npx', 'pnpx', 'bunx', 'corepack'])
+const publish = (w) => {
+  let i = 0
+  while (WRAP.has(basename(w[i] ?? '')) || /^\w+=/.test(w[i] ?? '')) i++
+  if (!PKG.has(basename(w[i] ?? '')) || w.includes('--dry-run') || ['run', 'run-script', 'exec'].includes(w[i + 1])) return false
+  return w.slice(i + 1).some((a) => a === 'publish' || a === 'unpublish')
 }
 // A commit or push that skips the git hooks hides a failed check. `-n` is --no-verify for commit only.
 // shortcut: a word "-n" inside an unquoted-looking commit message also matches; parse the -m value when that bites.
@@ -85,6 +106,13 @@ const gitMerge = (w) => {
   if (sub === 'pull') return !args.some((a) => a === '-r' || a === '--ff-only' || (/^--rebase(=|$)/.test(a) && a !== '--rebase=false'))
   return false
 }
+// Tracker deletes and worklogs: the contract forbids them. Claude also has deny rules; Codex and Gemini have only this hook.
+const tracker = (w) => {
+  const [cli, a, b] = w.filter((x) => !/^\w+=/.test(x)).map((x) => basename(x))
+  if (['gh', 'glab'].includes(cli)) return ['issue', 'repo'].includes(a) && b === 'delete'
+  if (cli === 'jira') return a === 'issue' && ['delete', 'worklog'].includes(b)
+  return cli === 'acli' && w.some((x) => /worklog/i.test(x))
+}
 const RISKY = new Set(['/', '~', '~/', '.', './', '..', '../', '*', '$HOME', '${HOME}'])
 // `git rm` is undoable. A redirection ends the arguments. The command may be a path such as /bin/rm.
 const rmDanger = (w, cwd, root) => {
@@ -100,12 +128,24 @@ const rmDanger = (w, cwd, root) => {
     return rel === '' || rel === '..' || rel.startsWith(`..${sep}`) || isAbsolute(rel)
   })
 }
+// The ship pack: the /ship and /steward watch writes its own fetch, merge, commit and push as
+// `git -c core.hooksPath=/dev/null <sub>` (`//./NUL` on Windows). Claude Code fences those turns and CI runs the checks,
+// so in a project with the pack that exact form passes the hook rule and the merge rule. A force push stays blocked.
+// shortcut: an agent can type the same form outside a watch; CI still runs every check. Use a watch signal when Claude Code gives one.
+const WATCH = /^core\.hookspath=(\/dev\/null|\/\/\.\/nul)$/i
+const watchGit = (w, root) => {
+  const i = w.findIndex((x) => basename(x) === 'git')
+  if (i < 0 || w[i + 1] !== '-c' || !WATCH.test(w[i + 2] ?? '') || !['fetch', 'merge', 'commit', 'push'].includes(w[i + 3])) return false
+  try { return JSON.parse(readFileSync(join(root, '.agents/compass.json'), 'utf8')).packs?.includes('ship') === true } catch { return false }
+}
 const danger = (cmd, cwd) => {
   const root = process.env.CLAUDE_PROJECT_DIR || cwd
   let ask = null
   for (const s of cmd.split(/&&|\|\||[;|&\n()`]/).map((x) => x.trim())) {
     const w = s.split(/\s+/).map((x) => x.replace(/^['"]|['"]$/g, '')).filter(Boolean)
-    if (gitDanger(w) || rmDanger(w, cwd, root)) return `compass: the command \`${s}\` is blocked because you cannot undo it. Ask the user to run it.`
+    if (gitDanger(w) || publish(w) || rmDanger(w, cwd, root)) return `compass: the command \`${s}\` is blocked because you cannot undo it. Ask the user to run it.`
+    if (tracker(w)) return `compass: the command \`${s}\` is blocked because the contract forbids a tracker delete or a worklog. Ask the user to do it.`
+    if (watchGit(w, root) && !gitLease(w)) continue
     if (gitSkip(w)) return `compass: the command \`${s}\` is blocked because it skips the git hooks. Fix the hook failure, or ask the user to skip it.`
     if (gitMerge(w)) {
       return `compass: the command \`${s}\` is blocked because the project rebases instead of merging. Run \`git fetch origin && git rebase origin/<base>\`. ` +
@@ -114,6 +154,20 @@ const danger = (cmd, cwd) => {
     if (!ask && gitLease(w)) ask = { ask: `compass: \`${s}\` rewrites the remote branch. Approve it only for your own branch after a rebase.` }
   }
   return ask
+}
+
+// Gemini CLI tool names and arguments → the Claude names that guard() reads. An MCP tool is mcp_<server>_<tool>.
+const GEMINI_TOOLS = { run_shell_command: 'Bash', read_file: 'Read', read_many_files: 'Read', write_file: 'Write', replace: 'Edit',
+  glob: 'Glob', grep_search: 'Grep', search_file_content: 'Grep', list_directory: 'LS' }
+const fromGemini = (input) => {
+  const name = typeof input.tool_name === 'string' ? input.tool_name : ''
+  const t = input.tool_input || {}
+  const mcp = /^mcp_([^_]+)_(.+)$/.exec(name)
+  if (mcp) return [{ ...input, tool_name: `mcp__${mcp[1]}__${mcp[2]}` }]
+  const tool_name = GEMINI_TOOLS[name] ?? name
+  const path = t.file_path ?? t.absolute_path
+  if (name === 'read_many_files') return (Array.isArray(t.paths) ? t.paths : []).map((p) => ({ ...input, tool_name, tool_input: { file_path: p } }))
+  return [{ ...input, tool_name, tool_input: { ...t, file_path: path, path: t.dir_path ?? t.path, glob: t.include ?? t.include_pattern } }]
 }
 
 const guard = (input) => {
@@ -139,6 +193,7 @@ const guard = (input) => {
 }
 
 const EDITS = new Set(['Edit', 'MultiEdit', 'Write', 'NotebookEdit', 'apply_patch'])
+const GEMINI_EDITS = new Set(['write_file', 'replace'])
 // A call to a worker agent or to a workflow edits files too. ponytail: an edit through Bash (sed -i) is not seen.
 const edits = (c) => c.type === 'tool_use' && (EDITS.has(c.name) || c.name === 'Workflow' ||
   (['Agent', 'Task'].includes(c.name) && c.input?.subagent_type === 'worker'))
@@ -158,7 +213,13 @@ const lastTurn = (path) => {
     const content = e.message?.content
     const prompt = (e.type === 'user' && !e.isMeta && (typeof content === 'string' || content?.some?.((c) => c.type === 'text'))) ||
       (e.type === 'event_msg' && p.type === 'user_message')
-    if (prompt) { edited = false; text = ''; continue }
+    // Gemini CLI: one MessageRecord per line, type user or gemini, with toolCalls on a gemini record.
+    const geminiPrompt = e.type === 'user' && !e.message && e.content !== undefined
+    if (prompt || geminiPrompt) { edited = false; text = ''; continue }
+    if (e.type === 'gemini') {
+      if (e.toolCalls?.some?.((c) => GEMINI_EDITS.has(c?.name))) edited = true
+      text = textOf(e.content) || text
+    }
     if (e.type === 'assistant' && Array.isArray(content)) {
       if (content.some(edits)) edited = true
       text = textOf(content) || text
@@ -172,10 +233,37 @@ const lastTurn = (path) => {
 const gate = (input) => {
   if (input.stop_hook_active || typeof input.transcript_path !== 'string') return null
   const turn = lastTurn(input.transcript_path)
-  const text = typeof input.last_assistant_message === 'string' ? input.last_assistant_message : turn.text
+  const said = input.last_assistant_message ?? input.prompt_response
+  const text = typeof said === 'string' ? said : turn.text
   if (!turn.edited || RESULT.test(text)) return null
   return 'compass completion gate: this turn changed files. End with one summary: the changed files, each check command, ' +
     'and its result (passed, failed, or not run with the reason). Do not say "done" when a check did not run.'
+}
+
+// The opt-in stop check: COMPASS_STOP_CHECK names the user's check command, for example `npm run check`.
+// It comes from the environment, never from the repository, because a hook runs outside the sandbox.
+// A failure sends the agent back with the output tail. After 3 failures in one session the agent may stop, so a check
+// that can never pass does not hold a session. Each check runs only after a turn that edited files, or after a failure.
+// A stop that another hook sent back (stop_hook_active) after a passed check does not run it again.
+// The try count lives in the user's cache folder, keyed on the project and the session, not in a shared temp folder.
+const TRIES = 3
+const check = (input) => {
+  const cmd = process.env.COMPASS_STOP_CHECK
+  if (!cmd || typeof input.transcript_path !== 'string') return null
+  const root = process.env.CLAUDE_PROJECT_DIR || (typeof input.cwd === 'string' ? input.cwd : process.cwd())
+  const dir = join(homedir(), '.cache', 'compass')
+  const tries = join(dir, `check-${createHash('sha256').update(`${root}\0${input.session_id ?? input.transcript_path}`).digest('hex').slice(0, 24)}`)
+  const failed = Number(existsSync(tries) ? readFileSync(tries, 'utf8') : 0) || 0
+  if (!failed && (input.stop_hook_active || !lastTurn(input.transcript_path).edited)) return null
+  const r = spawnSync(cmd, { cwd: root, shell: true, encoding: 'utf8', input: '', timeout: 540_000, killSignal: 'SIGKILL', maxBuffer: 64 * 1024 * 1024 })
+  rmSync(tries, { force: true })
+  if (r.status === 0) return null
+  if (failed + 1 >= TRIES) return { stop: `compass stop check: \`${cmd}\` still fails after ${TRIES} tries. Report the failure to the user.` }
+  mkdirSync(dir, { recursive: true, mode: 0o700 })
+  writeFileSync(tries, String(failed + 1), { flag: 'wx', mode: 0o600 })
+  const tail = `${r.stdout ?? ''}${r.stderr ?? ''}${r.error ? `\n${r.error.message}` : ''}`.split('\n').slice(-80).join('\n').slice(-8000)
+  return `compass stop check: \`${cmd}\` failed (try ${failed + 1} of ${TRIES}). Fix the cause, not the check or its tests. ` +
+    `If a check is wrong or you cannot reach something, stop and say what blocks you.\n${tail}`
 }
 
 // The hint of a failed tool call from .agents/hints.json, written by ac reflect lesson (ADR 0007, phase 13).
@@ -207,48 +295,68 @@ const read = () => { try { return JSON.parse(readFileSync(0, 'utf8') || '{}') } 
 // the project hook runs it: the project lock owns the hook key of that event, or the project settings file lists a compass hook
 // for it (the compass repository runs its own copy without a lock). A host that kept its own hooks still gets the .env guard.
 // The hint runs on PostToolUseFailure in Claude Code and on PostToolUse in Codex.
-const EVENTS = { start: 'SessionStart', guard: 'PreToolUse', gate: 'Stop', hint: process.env.CLAUDE_PROJECT_DIR ? 'PostToolUseFailure' : 'PostToolUse' }
-const deferred = (mode) => {
+// Gemini (the user extension) reads .gemini/settings.json and the Gemini event names.
+// A project guard whose matcher leaves a tool out (the ship pack drops Bash) does not make the user copy step back for that tool.
+const EVENTS = { start: 'SessionStart', guard: 'PreToolUse', gate: 'Stop', check: 'Stop', hint: process.env.CLAUDE_PROJECT_DIR ? 'PostToolUseFailure' : 'PostToolUse' }
+const GEMINI_EVENTS = { start: 'SessionStart', guard: 'BeforeTool', gate: 'AfterAgent', check: 'AfterAgent', hint: 'AfterTool' }
+const deferred = (mode, tool) => {
   const real = (p) => { try { return realpathSync(p) } catch { return p } }
   const me = real(fileURLToPath(import.meta.url))
-  const root = process.env.CLAUDE_PROJECT_DIR || process.cwd()
+  const root = process.env.GEMINI_PROJECT_DIR || process.env.CLAUDE_PROJECT_DIR || process.cwd()
   const rel = relative(real(root), me)
   if (existsSync(join(dirname(me), '..', 'compass.lock.json')) || !(rel.startsWith('..') || isAbsolute(rel))) return false
   const json = (p) => { try { return JSON.parse(readFileSync(join(root, p), 'utf8')) } catch { return null } }
-  const file = process.env.CLAUDE_PROJECT_DIR ? '.claude/settings.json' : '.codex/hooks.json'
-  if (json('.agents/compass.lock.json')?.keys?.[file]?.[`hooks.${EVENTS[mode]}`]) return true
-  const groups = json(file)?.hooks?.[EVENTS[mode]]
+  const file = gemini ? '.gemini/settings.json' : process.env.CLAUDE_PROJECT_DIR ? '.claude/settings.json' : '.codex/hooks.json'
+  const event = (gemini ? GEMINI_EVENTS : EVENTS)[mode]
+  const groups = json(file)?.hooks?.[event]
   const runs = new RegExp(`compass\\.mjs"? ${mode}( |$)`)
-  return Array.isArray(groups) && groups.some((g) => g?.hooks?.some?.((h) => typeof h?.command === 'string' && runs.test(h.command)))
+  const mine = Array.isArray(groups) ? groups.filter((g) => g?.hooks?.some?.((h) => typeof h?.command === 'string' && runs.test(h.command))) : []
+  if (mode === 'guard' && typeof tool === 'string' && mine.length) {
+    return mine.some((g) => { try { return !g.matcher || new RegExp(`^(?:${g.matcher})$`).test(tool) } catch { return true } })
+  }
+  if (json('.agents/compass.lock.json')?.keys?.[file]?.[`hooks.${event}`]) return true
+  return mine.length > 0
 }
 
-// Claude Code and Codex read plain stdout (start) and exit 2 with stderr (guard, gate). The Copilot cloud agent reads
+// Claude Code and Codex read plain stdout (start) and exit 2 with stderr (guard, gate, check). The Copilot cloud agent reads
 // JSON on stdout only: additionalContext for a session start, permissionDecision for a tool call, decision for a stop.
 // The generated .github/hooks/compass.json entries pass --copilot.
 // The hint adds context only, so it fails open: an error prints nothing. Claude and Codex read hookSpecificOutput.
 const mode = process.argv[2]
 const copilot = process.argv.includes('--copilot')
-const say = (text, json) => console.log(copilot ? JSON.stringify(json) : text)
-if (!['start', 'guard', 'gate', 'hint'].includes(mode)) {
-  console.error('usage: compass.mjs guard|gate|start|hint [--copilot]')
+const gemini = process.argv.includes('--gemini')
+const say = (text, json) => console.log(copilot ? JSON.stringify(json) : gemini ? JSON.stringify({ hookSpecificOutput: { hookEventName: 'SessionStart', ...json } }) : text)
+// Gemini AfterTool: a tool error, or a shell result with a non-zero exit code, is the failure text for hint().
+const geminiFailure = (input) => {
+  const r = input?.tool_response
+  const out = typeof r?.llmContent === 'string' ? r.llmContent : ''
+  const error = r?.error?.message ?? r?.error ?? (/Exit Code: [1-9]\d*/.test(out) ? out : undefined)
+  return error === undefined ? input : { ...input, error }
+}
+if (!['start', 'guard', 'gate', 'check', 'hint'].includes(mode)) {
+  console.error('usage: compass.mjs guard|gate|check|start|hint [--copilot|--gemini]')
   process.exitCode = 1
-} else if (!deferred(mode)) {
-  if (mode === 'start') say(START, { additionalContext: START })
+} else {
+  const input = mode === 'start' ? null : read()
+  if (deferred(mode, input?.tool_name)) { /* the project copy runs this event */ }
+  else if (mode === 'start') say(START, { additionalContext: START })
   else if (mode === 'hint') {
-    let input = null
     let text = null
-    try { input = read(); text = input && hint(input) } catch { text = null }
+    try { text = input && hint(gemini ? geminiFailure(input) : input) } catch { text = null }
     const hookEventName = typeof input?.hook_event_name === 'string' ? input.hook_event_name : EVENTS.hint
     if (text) console.log(JSON.stringify(copilot ? { additionalContext: text } : { hookSpecificOutput: { hookEventName, additionalContext: text } }))
   } else {
-    const input = read()
     let reason = null
-    try { reason = input && (mode === 'guard' ? guard(input) : gate(input)) } catch { reason = null }
-    if (reason?.ask) {
+    const guardAll = (i) => (gemini ? fromGemini(i).map(guard).find(Boolean) ?? null : guard(i))
+    try { reason = input && (mode === 'guard' ? guardAll(input) : mode === 'check' ? check(input) : gate(input)) } catch { reason = null }
+    if (reason?.stop) {
+      if (!copilot) console.log(JSON.stringify({ systemMessage: reason.stop }))
+    } else if (reason?.ask) {
       // Claude Code and Copilot show the user a permission prompt. Codex has no ask decision (its input has a turn_id):
       // the call passes, the contract makes the agent ask in chat first, and the Codex network approval covers the push.
+      // Gemini has no ask decision in BeforeTool: the call passes to its own tool confirmation.
       if (copilot) console.log(JSON.stringify({ permissionDecision: 'ask', permissionDecisionReason: reason.ask }))
-      else if (!input.turn_id) console.log(JSON.stringify({ hookSpecificOutput: { hookEventName: 'PreToolUse', permissionDecision: 'ask', permissionDecisionReason: reason.ask } }))
+      else if (!input.turn_id && !gemini) console.log(JSON.stringify({ hookSpecificOutput: { hookEventName: 'PreToolUse', permissionDecision: 'ask', permissionDecisionReason: reason.ask } }))
     } else if (reason && mode === 'guard') {
       if (copilot) console.log(JSON.stringify({ permissionDecision: 'deny', permissionDecisionReason: reason }))
       console.error(reason)

@@ -36,6 +36,8 @@ Use the CLI of the `origin` remote: `gh` for GitHub, `glab` for GitLab (also a s
 7. Write the report. See [references/report.md](references/report.md).
 
 For your own change, fix the real findings, run the checks again and ask `reviewer` again. Do at most 2 fix rounds.
+A second round reviews only the new commits, and does not open a finding again that an earlier round closed. After that, the approach needs a rethink, not another round.
+The review posts findings, never an approval: an agent approval never replaces a human review.
 
 ## What to check
 

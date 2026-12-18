@@ -1,7 +1,7 @@
 {
   "lockVersion": 2,
-  "version": "1.0.2",
-  "tag": "v1.0.2",
+  "version": "1.7.0",
+  "tag": "v1.7.0",
   "skills": [
     "adr",
     "ci-triage",
@@ -19,12 +19,13 @@
     "stack-swift",
     "task-flow",
     "ui-conformance",
+    "untangle-codebase",
     "vuln-triage"
   ],
   "files": {
     ".agents/hooks/compass.mjs": {
       "owner": "compass",
-      "sha": "f06af77f44d0d210"
+      "sha": "92c5ba040b07277f"
     },
     ".agents/skills/adr/SKILL.md": {
       "owner": "compass",
@@ -32,11 +33,15 @@
     },
     ".agents/skills/ci-triage/SKILL.md": {
       "owner": "compass",
-      "sha": "5799aab650ff9999"
+      "sha": "17518a23ddb57ace"
+    },
+    ".agents/skills/ci-triage/references/speed.md": {
+      "owner": "compass",
+      "sha": "00671359ea7062ff"
     },
     ".agents/skills/compass/SKILL.md": {
       "owner": "compass",
-      "sha": "a3ea9eb7e02265e7"
+      "sha": "749fea7b2ed4cc06"
     },
     ".agents/skills/debug/SKILL.md": {
       "owner": "compass",
@@ -80,11 +85,11 @@
     },
     ".agents/skills/review/SKILL.md": {
       "owner": "compass",
-      "sha": "1f149724cd5a4e49"
+      "sha": "f949a2f78abeaf41"
     },
     ".agents/skills/review/references/report.md": {
       "owner": "compass",
-      "sha": "62d8d46ed80adf43"
+      "sha": "2291aa15a4f67c42"
     },
     ".agents/skills/review/scripts/post-review.mjs": {
       "owner": "compass",
@@ -138,6 +143,18 @@
       "owner": "compass",
       "sha": "62d0721297665b5f"
     },
+    ".agents/skills/untangle-codebase/SKILL.md": {
+      "owner": "compass",
+      "sha": "38854c7aa1a72616"
+    },
+    ".agents/skills/untangle-codebase/references/LICENSE-caldoai-skills": {
+      "owner": "compass",
+      "sha": "cbe11503c54a6eee"
+    },
+    ".agents/skills/untangle-codebase/references/decision-log.md": {
+      "owner": "compass",
+      "sha": "f159fe4b0f24431d"
+    },
     ".agents/skills/vuln-triage/SKILL.md": {
       "owner": "compass",
       "sha": "b92092cb1e19d4a1"
@@ -152,7 +169,7 @@
     },
     ".claude/agents/worker.md": {
       "owner": "compass",
-      "sha": "823ce16b518080fa"
+      "sha": "7a98f346391d0169"
     },
     ".claude/output-styles/compass.md": {
       "owner": "compass",
@@ -172,11 +189,15 @@
     },
     ".claude/skills/ci-triage/SKILL.md": {
       "owner": "compass",
-      "sha": "5799aab650ff9999"
+      "sha": "17518a23ddb57ace"
+    },
+    ".claude/skills/ci-triage/references/speed.md": {
+      "owner": "compass",
+      "sha": "00671359ea7062ff"
     },
     ".claude/skills/compass/SKILL.md": {
       "owner": "compass",
-      "sha": "a3ea9eb7e02265e7"
+      "sha": "749fea7b2ed4cc06"
     },
     ".claude/skills/debug/SKILL.md": {
       "owner": "compass",
@@ -220,11 +241,11 @@
     },
     ".claude/skills/review/SKILL.md": {
       "owner": "compass",
-      "sha": "1f149724cd5a4e49"
+      "sha": "f949a2f78abeaf41"
     },
     ".claude/skills/review/references/report.md": {
       "owner": "compass",
-      "sha": "62d8d46ed80adf43"
+      "sha": "2291aa15a4f67c42"
     },
     ".claude/skills/review/scripts/post-review.mjs": {
       "owner": "compass",
@@ -270,6 +291,18 @@
       "owner": "compass",
       "sha": "62d0721297665b5f"
     },
+    ".claude/skills/untangle-codebase/SKILL.md": {
+      "owner": "compass",
+      "sha": "38854c7aa1a72616"
+    },
+    ".claude/skills/untangle-codebase/references/LICENSE-caldoai-skills": {
+      "owner": "compass",
+      "sha": "cbe11503c54a6eee"
+    },
+    ".claude/skills/untangle-codebase/references/decision-log.md": {
+      "owner": "compass",
+      "sha": "f159fe4b0f24431d"
+    },
     ".claude/skills/vuln-triage/SKILL.md": {
       "owner": "compass",
       "sha": "b92092cb1e19d4a1"
@@ -284,7 +317,7 @@
     },
     ".codex/agents/reviewer.toml": {
       "owner": "compass",
-      "sha": "d37254a1ea65dddc"
+      "sha": "9ae2439d730f75dd"
     },
     ".codex/agents/scout.toml": {
       "owner": "compass",
@@ -292,11 +325,11 @@
     },
     ".codex/agents/worker.toml": {
       "owner": "compass",
-      "sha": "db11d6fa605a9cb4"
+      "sha": "1f5cc1cfadab20b2"
     },
     ".github/agents/reviewer.agent.md": {
       "owner": "compass",
-      "sha": "1279ae49448b0693"
+      "sha": "0b27ddbafdadfae0"
     },
     ".github/agents/scout.agent.md": {
       "owner": "compass",
@@ -304,11 +337,11 @@
     },
     ".github/agents/worker.agent.md": {
       "owner": "compass",
-      "sha": "1d56ceb111f89a80"
+      "sha": "59160f957d4b2044"
     },
     ".github/hooks/compass.json": {
       "owner": "compass",
-      "sha": "2dcfc81b8fa07258"
+      "sha": "1898c3cb16dd6e1c"
     },
     ".osv-scanner.toml": {
       "owner": "project",
@@ -341,7 +374,7 @@
       },
       "hooks.Stop": {
         "entries": [
-          "c9f004c1519ef722"
+          "7531bd909897b924"
         ]
       },
       "outputStyle": "51db4f8a21e2c7fa",
@@ -429,6 +462,12 @@
           "4d6b7cc5dad58e8b",
           "f5b3e074532687c2",
           "7a0518e87ddcf05d",
+          "b4f43aaf895133e1",
+          "d9207e3fba21ec2e",
+          "fe61039b65af113b",
+          "9db97567b7ca527a",
+          "3ef9b679b5966d84",
+          "377c7de83ac7653b",
           "1e604fe1dd4f677f",
           "13acd4a2e61305e9",
           "83df23e017d297c3"
@@ -437,6 +476,8 @@
       "permissions.deny": {
         "entries": [
           "3eee9287bc8bd1bf",
+          "b66006b277b7a707",
+          "44c04c7b32ce016e",
           "336fee59ad183c65",
           "67e991a99a1f389a",
           "a1156a22738b7147",
@@ -462,7 +503,7 @@
     }
   },
   "blocks": {
-    "AGENTS.md": "daf332a82449977f",
-    "CLAUDE.md": "42a0de2714a77b1c"
+    "AGENTS.md": "d26c71cc6eddd5af",
+    "CLAUDE.md": "43cca301c5d686ff"
   }
 }

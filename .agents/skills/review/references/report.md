@@ -27,6 +27,9 @@ Then, in this order. A section with nothing in it is one line, never a table of 
 - A finding outside the changed lines gets a tag:
   - `[pre-existing]`: it was broken before, and this change does not make it worse. `P3`, or drop it.
   - `[revealed by this change]`: the line did not change, but this change makes it harmful. Rank it on its real severity.
+- Report at most five `P3` findings. An agent author fixes every nit, and each fix starts another review round.
+- When one defect repeats, report the pattern once and list each place, so the author fixes all of them.
+- A claim about behavior needs a `path:line` as evidence, not a guess from a name.
 - The `Process` block holds the findings with no line: an empty description, no label, a wrong commit type, no ticket, a wrong target branch.
 
 ## Correction plan

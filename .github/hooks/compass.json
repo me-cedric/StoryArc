@@ -16,6 +16,12 @@
         "bash": "node \"${CLAUDE_PROJECT_DIR:-.}/.agents/hooks/compass.mjs\" gate --copilot",
         "cwd": ".",
         "timeoutSec": 10
+      },
+      {
+        "type": "command",
+        "bash": "node \"${CLAUDE_PROJECT_DIR:-.}/.agents/hooks/compass.mjs\" check --copilot",
+        "cwd": ".",
+        "timeoutSec": 600
       }
     ],
     "SessionStart": [

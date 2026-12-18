@@ -18,6 +18,13 @@
     "native-mobile-skills",
     "project-memory",
     "working-style-skills",
-    ".mcp.json#mcpServers.agent-device"
+    ".mcp.json#mcpServers.agent-device",
+    "slide-deck",
+    "plugin-author"
+  ],
+  "providers": [
+    "claude",
+    "codex",
+    "copilot"
   ]
 }
