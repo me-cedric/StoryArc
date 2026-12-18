@@ -4,16 +4,16 @@ A tick means the code exists and a host check asserts it. It does not mean anyon
 
 ## 1. Pure parts, both platforms, case for case
 
-- [ ] 1.1 Test first: `KosyncDocumentIDTests.swift` and `KosyncDocumentIdTest.kt` (empty file, short file, offsets, known digest).
-- [ ] 1.2 `KosyncDocumentID` on both platforms.
-- [ ] 1.3 Test first: `KosyncProgressTests.swift` and `KosyncProgressTest.kt` (page, EPUB, clamp, percentage fallback, merge outcomes).
-- [ ] 1.4 `KosyncProgress` on both platforms.
-- [ ] 1.5 Test first: `KosyncRequestTests.swift` and `KosyncRequestTest.kt` (headers, key hash, body, answer parsing).
-- [ ] 1.6 `KosyncRequest` and `KosyncClient` on both platforms.
+- [x] 1.1 Test first: `KosyncDocumentIDTests.swift` and `KosyncDocumentIdTest.kt` (empty file, short file, offsets, known digest).
+- [x] 1.2 `KosyncDocumentID` on both platforms.
+- [x] 1.3 Test first: `KosyncProgressTests.swift` and `KosyncProgressTest.kt` (page, EPUB, clamp, percentage fallback, merge outcomes).
+- [x] 1.4 `KosyncProgress` on both platforms.
+- [x] 1.5 Test first: `KosyncRequestTests.swift` and `KosyncRequestTest.kt` (headers, key hash, body, answer parsing).
+- [x] 1.6 `KosyncRequest` and `KosyncClient` on both platforms.
 
 ## 2. Account storage
 
-- [ ] 2.1 `KosyncAccount` on both platforms: address and user name plain, key in `CredentialStore`.
+- [x] 2.1 `KosyncAccount` on both platforms: address and user name plain, key in `CredentialStore`.
 
 ## 3. Wiring and screen (needs a device)
 
@@ -28,3 +28,10 @@ A tick means the code exists and a host check asserts it. It does not mean anyon
 
 - [ ] 4.1 One line in `RELEASE_NOTES.md`, four languages, when the screen exists.
 - [ ] 4.2 `pnpm lint`, `pnpm spec:validate`, `pnpm spec:guard`.
+
+## Notes
+
+- Ticks in 1 and 2 mean host tests pass. The Kosync client has no test against a server: it is a
+  thin transport over tested request builders and parsers (3.5 and 3.6 cover it).
+- Android keeps `KosyncAccount` in `core:model`, the client in `core:kosync` and the store in
+  `core:persistence`, so no module depends on a sibling it does not need.
