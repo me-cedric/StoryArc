@@ -156,6 +156,20 @@ extension LibraryModel {
         credentials: CredentialStore?,
         pins: CertificatePins
     ) async -> SourceConnectionState {
+        if let page = WebDavPage(source: source, credentials: credentials) {
+            do {
+                _ = try await WebDavClient(address: page.address, pins: pins).list()
+                return .connected
+            } catch {
+                return WebDavSourceState.of(
+                    error,
+                    at: Date(),
+                    unauthorizedReason: String(localized: "source.state.unauthorized",
+                                               bundle: .module.inChosenLanguage, locale: .storyArc)
+                )
+            }
+        }
+
         if let page = SmbPage(source: source, credentials: credentials) {
             do {
                 _ = try await SmbClient(address: page.address).connect()

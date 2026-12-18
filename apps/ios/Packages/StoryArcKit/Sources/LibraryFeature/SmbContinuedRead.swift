@@ -16,11 +16,21 @@ extension LibraryModel {
     func continueReadingShares() {
         for source in registry.sources where source.kind == .networkShare {
             guard partialSources[source.id] != nil else { continue }
-            guard let page = SmbPage(source: source, credentials: CredentialStore()) else { continue }
+            let credentials = CredentialStore()
+            if let dav = WebDavPage(source: source, credentials: credentials) {
+                Task {
+                    await continueReadingShare(source: source, root: dav.address.rootPath) { queue in
+                        await dav.walk(source: source.id, pins: .app, queue: queue)
+                    }
+                }
+                continue
+            }
+            guard let page = SmbPage(source: source, credentials: credentials) else { continue }
+            let client = SmbClient(address: page.address)
             Task {
-                await continueReadingShare(
-                    source: source, client: SmbClient(address: page.address), address: page.address
-                )
+                await continueReadingShare(source: source, root: page.address.path) { queue in
+                    await SmbContributor.page(source: source.id, client: client, address: page.address, queue: queue)
+                }
             }
         }
     }
@@ -31,13 +41,17 @@ extension LibraryModel {
     /// returns without touching ``partialSources`` or ``smbQueues``, so the very next
     /// ``continueReadingShares()`` asks for the same frontier again rather than losing the
     /// share's place — the same contract `continueReadingKavita` keeps for a server.
-    private func continueReadingShare(source: Source, client: SmbClient, address: SmbAddress) async {
+    private func continueReadingShare(
+        source: Source,
+        root: String,
+        page: @escaping ([String]) async -> SmbContributor.Page
+    ) async {
         await readSourceOnward(
             progress: { partialSources[source.id] },
-            cursor: { smbQueues[source.id] ?? [address.path] },
+            cursor: { smbQueues[source.id] ?? [root] },
             fetch: { queue in
-                let page = await SmbContributor.page(source: source.id, client: client, address: address, queue: queue)
-                return (page.slice, page.queue)
+                let fetched = await page(queue)
+                return (fetched.slice, fetched.queue)
             },
             advance: { smbQueues[source.id] = $0 },
             land: { slice, step in

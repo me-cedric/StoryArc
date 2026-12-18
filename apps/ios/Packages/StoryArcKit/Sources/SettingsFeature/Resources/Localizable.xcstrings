@@ -5064,6 +5064,64 @@
         }
       }
     },
+    "sources.detail.transport.webdav.encrypted": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "StoryArc liest diesen Ordner über WebDAV. Die Verbindung ist verschlüsselt."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "StoryArc reads this folder over WebDAV. The connection is encrypted."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "StoryArc lee esta carpeta por WebDAV. La conexión está cifrada."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "StoryArc lit ce dossier par WebDAV. La connexion est chiffrée."
+          }
+        }
+      }
+    },
+    "sources.detail.transport.webdav.plain": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "StoryArc liest diesen Ordner über WebDAV. Die Verbindung ist nicht verschlüsselt."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "StoryArc reads this folder over WebDAV. The connection is not encrypted."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "StoryArc lee esta carpeta por WebDAV. La conexión no está cifrada."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "StoryArc lit ce dossier par WebDAV. La connexion n’est pas chiffrée."
+          }
+        }
+      }
+    },
     "sources.none": {
       "extractionState": "manual",
       "localizations": {

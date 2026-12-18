@@ -1,3 +1,4 @@
+import Catalogue
 public import Foundation
 
 public import Persistence
@@ -250,6 +251,8 @@ public enum SmbLocator {
     }
 
     public static func read(_ locator: String, password: String?) -> SmbAddress? {
+        // A WebDAV folder is the same source kind with an `http(s)` locator. See `WebDavPage`.
+        if WebDavAddress.isWebDavLocator(locator) { return nil }
         let body = locator.replacingOccurrences(of: "smb://", with: "")
         let user = body.contains("@") ? String(body.split(separator: "@")[0]) : nil
         let rest = user != nil ? String(body.split(separator: "@").dropFirst().joined(separator: "@")) : body

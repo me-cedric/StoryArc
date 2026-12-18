@@ -106,6 +106,12 @@ enum ServerLibrary {
             return fetched.slice
 
         case .networkShare:
+            if let dav = WebDavPage(source: source, credentials: credentials) {
+                // Same walk, same frontier, other transport: a WebDAV folder is a share too.
+                let fetched = await dav.walk(source: source.id, pins: .app)
+                reading.smbQueues[source.id] = fetched.queue
+                return fetched.slice
+            }
             guard let page = SmbPage(source: source, credentials: credentials) else { return .none }
             let fetched = await SmbContributor.page(
                 source: source.id,

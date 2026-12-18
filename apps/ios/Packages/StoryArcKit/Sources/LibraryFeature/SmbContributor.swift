@@ -59,6 +59,18 @@ enum SmbContributor {
         queue: [String],
         list: (String) async throws -> [SmbEntry]
     ) async -> Page {
+        await page(source: source, queue: queue, list: list) { SmbLocator.entry($0.path, of: address) }
+    }
+
+    /// The same walk with the address of a file decided by `locate`. A WebDAV folder is walked
+    /// by it too, with the file's `https` address, so one walk and one set of bounds serve both
+    /// transports of a network share.
+    static func page(
+        source: UUID,
+        queue: [String],
+        list: (String) async throws -> [SmbEntry],
+        locate: (SmbEntry) -> URL?
+    ) async -> Page {
         var found: [Publication] = []
         var pending = queue
         var listings = 0
@@ -75,7 +87,7 @@ enum SmbContributor {
                     continue
                 }
                 if found.count >= firstSlice { break }
-                if let row = publication(source: source, entry: entry, address: address, folder: path) {
+                if let row = publication(source: source, entry: entry, location: locate(entry), folder: path) {
                     found.append(row)
                 }
             }
@@ -111,12 +123,16 @@ enum SmbContributor {
         address: SmbAddress,
         folder: String
     ) -> Publication? {
-        guard let format = format(entry.name) else { return nil }
+        publication(source: source, entry: entry, location: SmbLocator.entry(entry.path, of: address), folder: folder)
+    }
+
+    /// One file as a row, filed under `location`, the address it is read from.
+    static func publication(source: UUID, entry: SmbEntry, location: URL?, folder: String) -> Publication? {
+        guard let format = format(entry.name), let location else { return nil }
         let facts = FilenameMetadata(
             filename: entry.name,
             seriesHint: folder.split(separator: "/").last.map(String.init)
         )
-        guard let location = SmbLocator.entry(entry.path, of: address) else { return nil }
         return Publication(
             identity: PublicationIdentity(normalizedPath: location.absoluteString),
             format: format,

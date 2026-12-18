@@ -25,8 +25,14 @@ internal import StoryArcCore
 ///   - transport: what the last session with this share negotiated, or `nil` when the app
 ///     has not reached it since it started.
 /// - Returns: the key to draw, or `nil` when this kind of source has no transport to state.
-func transportNote(for kind: SourceKind, transport: ShareTransport?) -> LocalizedStringKey? {
+func transportNote(for kind: SourceKind, transport: ShareTransport?, locator: String? = nil) -> LocalizedStringKey? {
     guard kind == .networkShare else { return nil }
+    // A WebDAV folder is told apart by its address. `https` is encrypted and `http` is not,
+    // and that is known from the address alone.
+    if let locator = locator?.lowercased() {
+        if locator.hasPrefix("https://") { return "sources.detail.transport.webdav.encrypted" }
+        if locator.hasPrefix("http://") { return "sources.detail.transport.webdav.plain" }
+    }
     guard let transport else { return "sources.detail.transport.unknown" }
     return transport.isEncrypted
         ? "sources.detail.transport.encrypted \(transport.dialect)"

@@ -238,7 +238,7 @@ struct SourceDetail: View {
     /// this share negotiated. This property used to draw one fixed key, so the screen stated a
     /// fact about a reader's security that no code had measured.
     private var transportKey: LocalizedStringKey? {
-        transportNote(for: source.kind, transport: diagnosis.transport)
+        transportNote(for: source.kind, transport: diagnosis.transport, locator: source.locator)
     }
 
     /// What the item row says: the exact count once a continued read has finished, "at
