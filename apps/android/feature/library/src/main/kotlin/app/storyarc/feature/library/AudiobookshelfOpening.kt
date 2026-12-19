@@ -44,6 +44,11 @@ class AudiobookshelfSession(private val client: () -> AudiobookshelfClient) {
         gate.opened(publicationId, hadLocal, answered)
     }
 
+    /** Drops the books of a removed source, so no save pushes with its token. */
+    fun forget(sourceId: String) {
+        entries.values.removeAll { it.origin.sourceId == sourceId }
+    }
+
     /** Sends a saved position, once the gate allows it. A failed push is sent again by the next save. */
     suspend fun saved(publicationId: String, record: ReadingProgress) {
         val entry = entries[publicationId]?.takeIf { gate.mayPush(publicationId) } ?: return

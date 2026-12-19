@@ -1,6 +1,12 @@
 package app.storyarc.feature.library
 
 import app.storyarc.core.audiobookshelf.AbsOrigin
+import app.storyarc.core.audiobookshelf.AudiobookshelfClient
+import app.storyarc.core.model.AudiobookshelfAccount
+import app.storyarc.core.model.PublicationIdentity
+import app.storyarc.core.model.ReadingPosition
+import app.storyarc.core.model.ReadingProgress
+import kotlinx.coroutines.runBlocking
 import app.storyarc.core.format.AudiobookFolder
 import java.io.File
 import org.junit.Assert.assertEquals
@@ -45,5 +51,22 @@ class AudiobookshelfOpeningTest {
         } finally {
             root.deleteRecursively()
         }
+    }
+
+    @Test
+    fun aRemovedSourceKeepsNoAccountSoNoSaveReachesItsServer() = runBlocking {
+        var pushes = 0
+        val session = AudiobookshelfSession { pushes++; AudiobookshelfClient() }
+        val account = AudiobookshelfAccount("http://127.0.0.1:1", "root", "tok")
+        for (source in listOf("gone", "kept")) {
+            session.opened("book-$source", account, AbsOrigin(source, "li_1", listOf(1.0)), null, hadLocal = true, answered = true)
+        }
+        val record = ReadingProgress(PublicationIdentity(contentDigest = "a"), ReadingPosition.Listening(0, 1, 0, 1_000), updatedAtEpochMillis = 1L)
+
+        session.forget("gone")
+        session.saved("book-gone", record)
+        assertEquals(0, pushes)
+        session.saved("book-kept", record)
+        assertEquals(1, pushes)
     }
 }
