@@ -93,8 +93,10 @@ object KomgaSync {
 
     private suspend fun stampSynced(held: KomgaUnsent, store: KomgaProgressStore, progress: ProgressStore?) {
         if (held.page == null || progress == null) return
-        val id = store.publicationForBook(held.origin.bookId, held.origin.sourceId) ?: return
-        val existing = progress.progressForStableId(id) ?: return
+        val existing = store.publicationForBook(held.origin.bookId, held.origin.sourceId)
+            ?.let { progress.progressForStableId(it) }
+            ?: held.origin.serverIdentifier?.let { progress.progress(PublicationIdentity(serverIdentifier = it)) }
+            ?: return
         progress.save(KomgaExchange.settled(existing))
     }
 

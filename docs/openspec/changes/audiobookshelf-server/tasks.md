@@ -92,9 +92,9 @@ on a device.
 - [x] 8.1 An Audiobookshelf book becomes a library row, bounded to the first 50 books. `ServerBookContributorTests`, `ServerBookContributorTest`.
 - [x] 8.2 A kept or opened row goes through the download queue and the gathered folder, on both platforms.
 - [x] 8.3 The search offer names an Audiobookshelf source, so its browser opens from a scoped search. `ServerSearchOfferTests`, `ServerSearchOfferTest`.
-- [ ] 8.4 Android: a book kept from the library reports progress only after it is opened from the browser (see 6.10).
+- [x] 8.4 Android: a kept book that the library opens pulls the server position first and reports under the same gate as one opened from the browser (`AudiobookshelfSession.openedKept`). `AudiobookshelfKeptOpenTest`. iOS reads the origin from the folder, so it needed no step.
 - [ ] 8.5 Device check: add an Audiobookshelf source and see its books in the library, then keep one.
 - [x] 8.6 A kept book is adopted into its `abs:<id>` row at once, so the page offers it. `ServerBookKeepTests`, `ServerBookKeepTest`. Android: the folder is outside the download store, so the row is openable but not marked as kept (follow-up).
 - [x] 8.7 A keep that fails leaves a failed record in the queue, so the reader sees the reason. `ServerBookKeepTests`, `ServerBookKeepTest`.
 - [x] 8.8 iOS: a series opened from a source shelf opens on top of it. See `komga-server` 8.7.
-
+- [x] 8.9 A launch gives a kept folder to its `abs:<id>` row by the origin note in the folder, so the row is on this device after a restart. The folder has no download record, so the download walk cannot find it. `ServerBookKeepTests`, `ServerBookKeepTest`.

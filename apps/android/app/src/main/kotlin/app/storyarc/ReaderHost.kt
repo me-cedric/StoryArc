@@ -7,6 +7,8 @@ import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -17,12 +19,13 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.lifecycleScope
 import app.storyarc.core.kavita.KavitaExchange
 import app.storyarc.core.komga.KomgaAddress
-import app.storyarc.core.komga.KomgaSync
 import app.storyarc.core.model.Download
+import app.storyarc.core.model.Publication
 import app.storyarc.core.model.ReadingAddress
 import app.storyarc.core.model.ReadingPosition
 import app.storyarc.core.persistence.AnnotationStore
 import app.storyarc.core.persistence.KavitaOrigin
+import app.storyarc.core.persistence.KomgaOrigin
 import app.storyarc.core.persistence.canCurlHere
 import app.storyarc.core.playback.SpokenAudio
 import app.storyarc.feature.library.KavitaPage
@@ -46,6 +49,18 @@ import kotlinx.coroutines.launch
  */
 @Composable
 internal fun ReaderHost(host: AppHost, screen: Screen.Reader, onClose: () -> Unit) {
+    // A Komga book takes the server's position before the reader reads its own, so it opens where
+    // another device stopped. The pull is short; an unanswered one leaves the local position.
+    val pulled = remember(screen.publication.id) { mutableStateOf(false) }
+    LaunchedEffect(screen.publication.id) {
+        host.pullFromKomga(screen.publication)
+        pulled.value = true
+    }
+    if (pulled.value) ReaderHostBody(host, screen, onClose)
+}
+
+@Composable
+private fun ReaderHostBody(host: AppHost, screen: Screen.Reader, onClose: () -> Unit) {
     val activity = host.activity
     val dependencies = host.dependencies
     val publication = screen.publication
@@ -131,12 +146,10 @@ internal fun ReaderHost(host: AppHost, screen: Screen.Reader, onClose: () -> Uni
     }
 
     val reportToKomga: suspend () -> Unit = komga@{
-        val origin = dependencies.komgaProgress.origin(publication.id) ?: return@komga
-        val recorded = dependencies.progress.progress(publication.identity) ?: return@komga
-        val address = host.library.registry.value.sources
-            .firstOrNull { it.id.toString() == origin.sourceId }
-            ?.let { KomgaAddress.of(it, dependencies.credentials) }
-        KomgaSync.reportPosition(recorded, origin, address, dependencies.komgaProgress, dependencies.progress)
+        val origin = dependencies.komgaProgress.origin(publication.identity) ?: return@komga
+        dependencies.komga.closed(
+            publication.identity, host.komgaAddress(origin), dependencies.komgaProgress, dependencies.progress,
+        )
     }
 
     val owner = LocalLifecycleOwner.current
@@ -222,4 +235,16 @@ internal fun pageToReport(position: ReadingPosition, origin: KavitaOrigin): Int?
     is ReadingPosition.Page -> position.index
     is ReadingPosition.Reflowable, is ReadingPosition.Listening ->
         if (origin.pages > 0) KavitaExchange.pageNumber(position, origin.pages) else null
+}
+
+/** The address of the Komga source a book came from, when the registry still holds it. */
+private fun AppHost.komgaAddress(origin: KomgaOrigin): KomgaAddress? =
+    library.registry.value.sources
+        .firstOrNull { it.id.toString() == origin.sourceId }
+        ?.let { KomgaAddress.of(it, dependencies.credentials) }
+
+/** Takes the server's position for a book that has a Komga origin. Other books pass at once. */
+private suspend fun AppHost.pullFromKomga(publication: Publication) {
+    val origin = dependencies.komgaProgress.origin(publication.identity) ?: return
+    dependencies.komga.opened(publication.identity, komgaAddress(origin), dependencies.komgaProgress, dependencies.progress)
 }

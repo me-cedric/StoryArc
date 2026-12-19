@@ -63,6 +63,14 @@ class KomgaProgressStore internal constructor(private val preferences: SharedPre
 
     fun origin(publicationId: String): KomgaOrigin? = origins()[publicationId]
 
+    /**
+     * Where a publication came from, by the book it names when its own id has no note: a library
+     * row has the server's id, and the note was filed under the kept file's.
+     */
+    fun origin(identity: PublicationIdentity): KomgaOrigin? =
+        origin(identity.stableId)
+            ?: identity.serverIdentifier?.let { server -> origins().values.firstOrNull { it.serverIdentifier == server } }
+
     /** The publication one book was opened as on this device, if it ever was. */
     fun publicationForBook(bookId: String, sourceId: String): String? =
         origins().entries.firstOrNull { it.value.bookId == bookId && it.value.sourceId == sourceId }?.key

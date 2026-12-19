@@ -44,6 +44,19 @@ class AudiobookshelfSession(private val client: () -> AudiobookshelfClient) {
         gate.opened(publicationId, hadLocal, answered)
     }
 
+    /**
+     * Registers a kept book that the library opens, after asking the server where the listener got
+     * to. The folder carries its own origin, so no other way of opening is needed. iOS's session
+     * does this for every open.
+     */
+    suspend fun openedKept(publication: Publication, folder: File, account: AudiobookshelfAccount, progress: ProgressStore?) {
+        val origin = AbsOrigin.read(folder) ?: return
+        val local = progress?.progress(publication.identity)
+        val pulled = AudiobookshelfSync.pull(client(), account, origin, publication.identity, local)
+        pulled.save?.let { progress?.save(it) }
+        opened(publication.id, account, origin, progress, hadLocal = local != null, answered = pulled.answered)
+    }
+
     /** Drops the books of a removed source, so no save pushes with its token. */
     fun forget(sourceId: String) {
         entries.values.removeAll { it.origin.sourceId == sourceId }

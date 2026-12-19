@@ -126,7 +126,7 @@ internal fun LibrarySyncEffects(host: AppHost, onSettingsChange: (AppSettings) -
 internal fun AppHost.syncAfterLeaving(publication: Publication) {
     activity.lifecycleScope.launch {
         val ownedByKavita = dependencies.kavitaProgress.origin(publication.id) != null ||
-            dependencies.komgaProgress.origin(publication.id) != null
+            dependencies.komgaProgress.origin(publication.identity) != null
         LibrarySyncHub.runner(activity).leftPublication(ownedByKavita)
     }
 }

@@ -8,6 +8,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.lifecycleScope
 import app.storyarc.core.format.PublicationAccess
 import app.storyarc.core.model.AppSettings
 import app.storyarc.core.model.Download
@@ -575,16 +576,19 @@ internal fun AppHost.mark(publication: Publication, isRead: Boolean) {
  */
 internal fun AppHost.listenFrom(publication: Publication, path: String, partIndex: Int) {
     val audiobook = OpenedAudiobook.of(publication, path, activity.contentResolver) ?: return
-    PlayingBook.play(
-        context = activity,
-        publication = publication,
-        book = audiobook,
-        store = dependencies.progress,
-        speeds = dependencies.playbackPreferences,
-        chapterWord = activity.getString(R.string.player_chapter_word),
-        from = PlaybackPosition(partIndex = partIndex, offsetMillis = 0),
-    )
-    navigate { push(Screen.Player) }
+    activity.lifecycleScope.launch {
+        pullFromAudiobookshelf(library, dependencies, publication, path)
+        PlayingBook.play(
+            context = activity,
+            publication = publication,
+            book = audiobook,
+            store = dependencies.progress,
+            speeds = dependencies.playbackPreferences,
+            chapterWord = activity.getString(R.string.player_chapter_word),
+            from = PlaybackPosition(partIndex = partIndex, offsetMillis = 0),
+        )
+        navigate { push(Screen.Player) }
+    }
 }
 
 /**

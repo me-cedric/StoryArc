@@ -9,6 +9,7 @@ import app.storyarc.core.catalogue.OpdsOrigin
 import app.storyarc.core.format.HttpSource
 import app.storyarc.core.format.PublicationAccess
 import app.storyarc.core.kavita.KavitaClient
+import app.storyarc.core.komga.KomgaSession
 import app.storyarc.core.model.Source
 import app.storyarc.core.kosync.KosyncSync
 import app.storyarc.core.persistence.CertificatePinStore
@@ -94,6 +95,9 @@ internal class AppDependencies private constructor(private val context: Context)
     val cleanupChoices: CleanupChoices = CleanupChoices.open(context)
     val kavitaProgress: KavitaProgressStore = KavitaProgressStore.open(context)
     val komgaProgress: KomgaProgressStore = KomgaProgressStore.open(context)
+
+    /** Pull on open and push on close for a Komga book, whichever way it was opened. */
+    val komga = KomgaSession()
 
     /** Which downloaded Audiobookshelf books report their position, and to which server. */
     val audiobookshelf = AudiobookshelfSession { AudiobookshelfClient(pins) }

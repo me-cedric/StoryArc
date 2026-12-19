@@ -26,6 +26,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
+import androidx.lifecycle.lifecycleScope
 import app.storyarc.core.designsystem.back.PredictiveBack
 import app.storyarc.core.designsystem.back.PredictiveBackHost
 import app.storyarc.core.designsystem.navigation.AdaptiveNavigationShell
@@ -228,15 +229,20 @@ internal fun AppShell(
                 // Through `PlayingBook` rather than straight at the host, because starting
                 // a book is also the moment its recorded place is read back and the moment
                 // the writer that keeps it is pointed at this publication.
-                PlayingBook.play(
-                    context = activity,
-                    publication = publication,
-                    book = audiobook,
-                    store = dependencies.progress,
-                    speeds = dependencies.playbackPreferences,
-                    chapterWord = activity.getString(R.string.player_chapter_word),
-                )
-                navigation = navigation.push(Screen.Player)
+                // A kept Audiobookshelf book asks its server first (a short wait); any other
+                // book passes at once.
+                activity.lifecycleScope.launch {
+                    pullFromAudiobookshelf(library, dependencies, publication, path)
+                    PlayingBook.play(
+                        context = activity,
+                        publication = publication,
+                        book = audiobook,
+                        store = dependencies.progress,
+                        speeds = dependencies.playbackPreferences,
+                        chapterWord = activity.getString(R.string.player_chapter_word),
+                    )
+                    navigation = navigation.push(Screen.Player)
+                }
             } else if (publication.format == PublicationFormat.EPUB && !publication.isFixedLayout) {
                 // `collections-and-reading-lists` tasks 7.2, 7.3 and 7.14: the reflowable
                 // reader offers what comes next at the end, the way the paged reader's own
