@@ -65,12 +65,15 @@ extension StoryArcApp {
             onLibraryImported: libraryImported,
             syncRunner: syncRunner
         )
-            .storyArcTheme(appearance: settings.appearance)
-            .speaking(settings.language)
             // Task 17.9: the same two presentations `LibraryView` mounts for its own
             // add button, mounted a second, independent time over Settings.
             .pickingLocalLibrary(into: library, pick: $settingsPicking)
             .addingSources(to: library, pins: .app, sheet: $settingsAddingSource)
+            // After the two presentations, so that their sheets are inside the theme and the
+            // language. Before them, an add sheet took the default theme, which is dark:
+            // a black sheet with a black title in the light appearance.
+            .storyArcTheme(appearance: settings.appearance)
+            .speaking(settings.language)
             // Over Settings, because that is where the action was pressed and the
             // reader has not asked to leave the screen they were diagnosing.
             .sheet(item: $reconnecting) { source in
