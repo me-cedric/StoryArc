@@ -1,4 +1,5 @@
 import Foundation
+import Audiobookshelf
 import Komga
 import Persistence
 import StoryArcCore
@@ -78,6 +79,41 @@ struct ServerBookKeepTests {
         #expect(model.publications.count == 1)
         #expect(model.isOnDevice(listed))
         #expect(model.location(of: listed) != nil)
+    }
+
+    @Test("A launch puts a kept book on this device after the server read gives it the row again")
+    func launchAdoptsTheKeptBook() async throws {
+        let store = try store()
+        let queued = Download(
+            id: KomgaOpening.downloadID("B1", on: sourceID), sourceID: sourceID, title: "series-1 #1",
+            remote: URL(string: "https://komga.example/api/v1/books/B1/file")!,
+            mediaType: "application/vnd.comicbook+zip", state: .finished
+        )
+        let destination = store.location(for: queued.id, mediaType: queued.mediaType, title: queued.title)
+        try FileManager.default.createDirectory(
+            at: destination.deletingLastPathComponent(), withIntermediateDirectories: true
+        )
+        try FileManager.default.copyItem(at: fixture(), to: destination)
+        store.save(DownloadLibrary().queueing(queued))
+        let book = LibraryModel(downloadStore: store)
+        // The cached snapshot has the row and no place for it; the stubbed server read hands it back.
+        book.publications = [row("book:B1")]
+
+        await book.refreshOnLaunch { $0.adopt(self.row("book:B1"), from: self.sourceID) }
+
+        #expect(book.publications.count == 1)
+        #expect(book.isOnDevice(row("book:B1")), "The kept book is not on this device after a launch.")
+
+        // An Audiobookshelf folder has no download record, so only its origin note names it.
+        let audio = LibraryModel(downloadStore: store)
+        let folder = store.directory.appending(path: "audiobookshelf-li_1/Title", directoryHint: .isDirectory)
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        try AudiobookshelfOrigin(sourceId: sourceID.uuidString, itemId: "li_1", partSeconds: [1]).write(to: folder)
+        audio.publications = [row("abs:li_1", format: .audioFolder)]
+
+        await audio.refreshOnLaunch { _ in }
+
+        #expect(audio.isOnDevice(row("abs:li_1", format: .audioFolder)))
     }
 
     @Test("A kept Komga book and a kept Audiobookshelf book are adopted into their rows at once")

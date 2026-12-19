@@ -1,5 +1,6 @@
 public import Foundation
 
+public import Audiobookshelf
 internal import Formats
 public import Persistence
 public import StoryArcCore
@@ -29,6 +30,7 @@ extension LibraryModel {
     /// archive produces either an error or, worse, a publication with three of its pages.
     public func adoptDownloads() async {
         guard let downloadStore else { return }
+        adoptKeptAudiobookshelf(under: downloadStore.directory)
         let downloads = downloadStore.library()
         guard !downloads.finished.isEmpty else { return }
 
@@ -52,6 +54,36 @@ extension LibraryModel {
         // this device like any other, and the bar under its cover is how a reader sees that
         // the library and the reader are talking about the same book.
         await refreshProgress()
+    }
+
+    /// What a launch reads, in this order: the servers, which give the cached rows back, then the
+    /// downloads, which tell each row where its file is. The other order leaves a kept book with
+    /// no place, and Home says it is not on this device. `servers` is the read; a test stubs it.
+    func refreshOnLaunch(servers: (LibraryModel) async -> Void) async {
+        await servers(self)
+        await adoptDownloads()
+    }
+
+    /// Gives each kept Audiobookshelf folder to the row it is a copy of. A folder has no download
+    /// record, so the walk below cannot find it; its origin note names the row.
+    private func adoptKeptAudiobookshelf(under root: URL) {
+        let manager = FileManager.default
+        let list = { (url: URL) in (try? manager.contentsOfDirectory(at: url, includingPropertiesForKeys: nil)) ?? [] }
+        var changed = false
+        for itemFolder in list(root) where itemFolder.lastPathComponent.hasPrefix("audiobookshelf-") {
+            for book in list(itemFolder) {
+                guard let origin = AudiobookshelfOrigin.read(from: book),
+                      let source = UUID(uuidString: origin.sourceId),
+                      let row = publications.first(where: {
+                          $0.identity.serverIdentifier == .init(sourceID: source, remoteID: "abs:\(origin.itemId)")
+                      }),
+                      locations[row.id] != book
+                else { continue }
+                locations[row.id] = book
+                changed = true
+            }
+        }
+        if changed { rebuild() }
     }
 
     /// Puts one downloaded publication on the shelf.

@@ -29,7 +29,7 @@ extension LibraryModel {
         // and no folders opened the app to an empty shelf until they thought to pull it
         // down: `readServers()` was reachable only from that gesture and from a source's
         // own retry button. Android has always called it here.
-        Task { await readServers() }
+        Task { await refreshOnLaunch { await $0.readServers() } }
         watchSourceReachability()
         guard let bookmarks else {
             scan(documentsFolder)
