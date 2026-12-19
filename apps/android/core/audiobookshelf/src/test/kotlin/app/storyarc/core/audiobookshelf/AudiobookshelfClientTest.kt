@@ -1,6 +1,7 @@
 package app.storyarc.core.audiobookshelf
 
 import app.storyarc.core.model.AudiobookshelfAccount
+import app.storyarc.core.model.PublicationIdentity
 import com.sun.net.httpserver.HttpServer
 import java.net.InetSocketAddress
 import kotlinx.coroutines.runBlocking
@@ -97,6 +98,28 @@ class AudiobookshelfClientTest {
 
         assertEquals(AbsProgress(150.0, 300.0, false, 1668330152157), client.progress(account(), "li_1"))
         assertNull(client.progress(account(), "li_9"))
+    }
+
+    @Test
+    fun `a pull that fails is unanswered and only a not found is an answer of no record`() = runBlocking {
+        val origin = AbsOrigin.of("s", absJson.decodeFromString<AbsItem>(AbsFixtures.ITEM))
+        val identity = PublicationIdentity(contentDigest = "a")
+        server.removeContext("/")
+        for (status in listOf(500, 403)) {
+            server.createContext("/") { exchange ->
+                exchange.sendResponseHeaders(status, -1)
+                exchange.close()
+            }
+            val pulled = AudiobookshelfSync.pull(AudiobookshelfClient(), account(), origin, identity, null)
+            assertFalse(pulled.answered)
+            server.removeContext("/")
+        }
+        server.createContext("/") { exchange ->
+            exchange.sendResponseHeaders(404, -1)
+            exchange.close()
+        }
+        val none = AudiobookshelfSync.pull(AudiobookshelfClient(), account(), origin, identity, null)
+        assertTrue(none.answered && none.save == null)
     }
 
     @Test
