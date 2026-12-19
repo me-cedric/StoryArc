@@ -5,19 +5,23 @@
 // It is built from Komga's published OpenAPI document, not from a live server. When someone
 // points StoryArc at a real Komga and finds a difference, fix it here as well as in the client.
 //
-// Usage: node scripts/komga-server.mjs [--port 5003]
+// Usage: node scripts/komga-server.mjs [<file.cbz>] [--port 5003]
+//        With a file, every book serves that file, so the app can open a downloaded book.
 //        node scripts/komga-server.mjs --self-test
 //
 // Credential: header `X-API-Key: komga-key`, or Basic ada:lovelace. Anything else is 401.
 // Address to type in the app: http://localhost:5003 (an emulator reaches the host at
 // 10.0.2.2). `http` is allowed for the local network only.
 
+import { readFileSync } from 'node:fs'
 import { createServer, request as httpRequest } from 'node:http'
 
 const args = process.argv.slice(2)
 const selfTest = args.includes('--self-test')
 const portFlag = args.indexOf('--port')
 const port = selfTest ? 0 : portFlag >= 0 ? Number(args[portFlag + 1]) : 5003
+const filePath = args.find((arg, i) => !arg.startsWith('--') && args[i - 1] !== '--port')
+const FILE = filePath ? readFileSync(filePath) : Buffer.from('not a real publication')
 const KEY = 'komga-key'
 const BASIC = 'Basic ' + Buffer.from('ada:lovelace').toString('base64')
 
@@ -42,7 +46,7 @@ const bookOf = (s, n) => ({
   libraryId: s.libraryId,
   name: `${s.name} ${n}`,
   number: n,
-  sizeBytes: 22,
+  sizeBytes: FILE.length,
   deleted: false,
   media: { status: s.id === 'S2' && n === 2 ? 'ERROR' : 'READY', mediaType: 'application/vnd.comicbook+zip', pagesCount: 30 },
   metadata: { title: '', number: String(n), numberSort: n, authors: [{ name: 'Ann', role: 'writer' }], tags: [] },
@@ -74,12 +78,15 @@ const readBody = (request) =>
 const server = createServer(async (request, response) => {
   const url = new URL(request.url, 'http://mock')
   const send = (status, body, type = 'application/json') => {
+    // One line for each request, so a device check can see what the app asked. No header is printed.
+    if (!selfTest) console.log(`${request.method} ${url.pathname} ${status}`)
     response.writeHead(status, { 'Content-Type': type })
     response.end(typeof body === 'string' || Buffer.isBuffer(body) ? body : JSON.stringify(body))
   }
   if (!authorised(request)) return send(401, { message: 'Unauthorized' })
   const path = url.pathname
   const book = path.match(/^\/api\/v1\/books\/([^/]+)\/(file|thumbnail|read-progress)$/)
+  const oneBook = path.match(/^\/api\/v1\/books\/([^/]+)$/)
 
   if (path === '/api/v2/users/me') return send(200, { id: 'u1', email: 'ada@example.com', roles: ['USER'] })
   if (path === '/api/v1/libraries') return send(200, libraries)
@@ -99,11 +106,15 @@ const server = createServer(async (request, response) => {
     if (one[2] === '/thumbnail') return send(200, 'PNG', 'image/png')
     return send(200, found)
   }
+  if (oneBook) {
+    const found = allBooks().find((b) => b.id === oneBook[1])
+    return found ? send(200, found) : send(404, { message: 'not found' })
+  }
   if (book) {
     const found = allBooks().find((b) => b.id === book[1])
     if (!found) return send(404, { message: 'not found' })
     if (book[2] === 'thumbnail') return send(200, 'PNG', 'image/png')
-    if (book[2] === 'file') return send(200, 'not a real publication', 'application/vnd.comicbook+zip')
+    if (book[2] === 'file') return send(200, FILE, 'application/vnd.comicbook+zip')
     if (request.method === 'PATCH') {
       const body = JSON.parse((await readBody(request)) || '{}')
       const before = progress.get(found.id) ?? { page: 0, completed: false }
@@ -168,6 +179,8 @@ if (selfTest) {
     check('an unknown series is 404', (await call('GET', '/api/v1/series/nope')).status === 404)
     check('an errored book says so', json(await call('GET', '/api/v1/series/S2/books')).content[1].media.status === 'ERROR')
 
+    check('one book is read by its id', json(await call('GET', '/api/v1/books/S1B1')).seriesId === 'S1')
+    check('an unknown book is 404', (await call('GET', '/api/v1/books/nope')).status === 404)
     check('the file downloads', (await call('GET', '/api/v1/books/S1B1/file')).text === 'not a real publication')
     check('a cover is an image', (await call('GET', '/api/v1/series/S1/thumbnail')).headers['content-type'] === 'image/png')
 
