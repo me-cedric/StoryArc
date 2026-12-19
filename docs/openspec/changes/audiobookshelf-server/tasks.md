@@ -67,8 +67,22 @@ on a device.
 - [ ] 6.7 Snapshot tests for the library list, book list and book detail, on both platforms.
 - [ ] 6.8 Remove `AudiobookshelfAccountStore` on both platforms: the single-account flow of
       section 2.4 is replaced by the Source kind and nothing calls it.
-- [ ] 6.9 iOS: a downloaded Audiobookshelf book is not in the library after a relaunch (its folder
+- [x] 6.9 iOS: a downloaded Audiobookshelf book is not in the library after a relaunch (its folder
       has no download record, so the scan skips it); opening it again from the browser finds the
-      folder and does not download again. Removing it from Settings does not reach its folder.
+      folder and does not download again. Removing the source deletes its book folders
+      (`AudiobookshelfOpeningTests`); Android does the same (`SourceActionsTest`).
 - [ ] 6.10 Android: reporting works only for a book opened from the browser; the car and the
       resumption paths play a server book without its chapters.
+
+## 7. Review fixes
+
+- [x] 7.1 A start position is not pushed over a finished book. Both platforms:
+      `AudiobookshelfBookTests`, `AudiobookshelfBookTest`.
+- [x] 7.2 iOS: a failed pull is unanswered. `AudiobookshelfClientTests`; Android already
+      was, now asserted in `AudiobookshelfClientTest`.
+- [x] 7.3 iOS: the push gate of a book closes when an open begins. `AudiobookshelfBookTests`.
+- [x] 7.4 Android: removing a source drops its session entries. `AudiobookshelfOpeningTest`.
+      iOS looks the account up in the registry at each save.
+- [x] 7.5 Removing a source deletes its Audiobookshelf book folders on both platforms.
+- [x] 7.6 Android: the queue records go after linking, and a failed fetch deletes its folder.
+      Not asserted: `fetch` needs a live queue and server.
