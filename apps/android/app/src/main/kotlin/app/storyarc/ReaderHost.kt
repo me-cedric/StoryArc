@@ -166,6 +166,18 @@ private fun ReaderHostBody(host: AppHost, screen: Screen.Reader, onClose: () -> 
         onDispose { owner.lifecycle.removeObserver(watcher) }
     }
 
+    // The system back gesture pops this screen without the reader's close action, so the position
+    // goes when the screen leaves, whichever way it was closed.
+    DisposableEffect(publication.id) {
+        onDispose {
+            activity.lifecycleScope.launch {
+                report()
+                reportToKomga()
+            }
+            host.syncAfterLeaving(publication)
+        }
+    }
+
     // D18: opening this comic or PDF silenced a voice (`ReaderViewModel.open`), and this is
     // where the listener is told so once. The player's own composable, over the page.
     val voiceStopped = remember { SnackbarHostState() }
@@ -173,14 +185,7 @@ private fun ReaderHostBody(host: AppHost, screen: Screen.Reader, onClose: () -> 
     Box(Modifier.fillMaxSize()) {
         ReaderScreen(
             viewModel = viewModel,
-            onClose = {
-                onClose()
-                activity.lifecycleScope.launch {
-                    report()
-                    reportToKomga()
-                }
-                host.syncAfterLeaving(publication)
-            },
+            onClose = onClose,
             // D7: `null` when this publication was never a download.
             // Both actions only record the choice; the sweep acts on it when the reader closes.
             downloadCleanup = host.downloads.value[publication.id]?.let {
