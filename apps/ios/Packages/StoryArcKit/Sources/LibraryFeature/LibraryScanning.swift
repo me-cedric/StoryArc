@@ -243,6 +243,8 @@ extension LibraryModel {
     public func rescan() async {
         scan(folders.isEmpty ? [documentsFolder] : folders)
         await readServers()
+        // After the server rows, so a kept book finds the row it is a copy of.
+        await adoptDownloads()
         await scanTask?.value
         await refreshProgress()
     }

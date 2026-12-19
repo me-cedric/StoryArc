@@ -50,9 +50,12 @@ enum RemoteMemberResolution {
     /// Everything that is not an OPDS row — a local copy, a Kavita keep — is recorded under
     /// the row's own id, which is what the fallback keeps true.
     static func downloadID(of publication: Publication) -> Download.ID {
-        guard let server = publication.identity.serverIdentifier,
-              server.remoteID.hasPrefix(opdsRemoteIDPrefix)
-        else { return publication.id }
+        guard let server = publication.identity.serverIdentifier else { return publication.id }
+        // A Komga keep is queued under the id its opening names, not under the row's.
+        if server.remoteID.hasPrefix("book:") {
+            return KomgaOpening.downloadID(String(server.remoteID.dropFirst(5)), on: server.sourceID)
+        }
+        guard server.remoteID.hasPrefix(opdsRemoteIDPrefix) else { return publication.id }
         return downloadID(
             entry: String(server.remoteID.dropFirst(opdsRemoteIDPrefix.count)),
             sourceID: server.sourceID

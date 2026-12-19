@@ -31,25 +31,101 @@ enum ServerBookRoute {
 }
 
 extension LibraryModel {
+    /// Puts a book the keep just fetched into the row it came from, so the page and the shelf see
+    /// it at once. The row keeps its key; it learns where its bytes are.
+    func adoptKept(_ publication: Publication, at file: URL) {
+        adopt(publication, from: publication.sourceID)
+        if let row = publications.first(where: { $0.identity.matches(publication.identity) }) {
+            locations[row.id] = file
+        }
+        rebuild()
+    }
+
     /// Fetches a book the library has only listed, and keeps it. Returns the id its undo takes
-    /// back, or nil when the server did not hand it over.
-    func keepServerBook(_ publication: Publication, queue: DownloadQueue) async -> Download.ID? {
-        guard let route = ServerBookRoute(publication, in: registry) else { return nil }
+    /// back, or nil when the server did not hand it over. A failure is left as a failed record
+    /// in the queue, which is what the publication page reads its sentence from.
+    func keepServerBook(
+        _ publication: Publication,
+        queue: DownloadQueue,
+        credentials: CredentialStore? = CredentialStore(),
+        komga: KomgaClient? = nil
+    ) async -> Download.ID? {
+        guard let route = ServerBookRoute(publication, in: registry, credentials: credentials) else { return nil }
         switch route {
-        case let .komga(address, bookID, sourceID):
-            guard let book = try? await KomgaClient(address: address).book(id: bookID) else { return nil }
-            let opening = KomgaOpening(
-                address: address, sourceID: sourceID, store: KomgaProgressStore(), progress: progressStore
-            )
-            guard case .opened = await opening.fetch(book, series: publication.series ?? "", queue: queue)
-            else { return nil }
-            return KomgaOpening.downloadID(bookID, on: sourceID)
+        case let .komga(address, bookID, _):
+            return await keepKomga(publication, address, bookID, queue, komga)
         case let .audiobookshelf(account, itemID, sourceID):
-            guard let item = try? await AudiobookshelfClient().item(account, id: itemID) else { return nil }
-            guard case .opened = await AudiobookshelfOpening(account: account, sourceID: sourceID)
-                .fetch(item, queue: queue)
-            else { return nil }
-            return publication.id
+            return await keepAudiobookshelf(publication, account, itemID, sourceID, queue)
+        }
+    }
+
+    private func keepKomga(
+        _ publication: Publication, _ address: KomgaAddress, _ bookID: String,
+        _ queue: DownloadQueue, _ komga: KomgaClient?
+    ) async -> Download.ID? {
+        guard let sourceID = publication.identity.serverIdentifier?.sourceID else { return nil }
+        let id = KomgaOpening.downloadID(bookID, on: sourceID)
+        let book: KomgaBook
+        do {
+            book = try await (komga ?? KomgaClient(address: address)).book(id: bookID)
+        } catch {
+            fail(id, publication, address.fileURL(bookId: bookID), queue, Self.reason(error))
+            return nil
+        }
+        let opening = KomgaOpening(
+            address: address, sourceID: sourceID, store: KomgaProgressStore(), progress: progressStore
+        )
+        switch await opening.fetch(book, series: publication.series ?? "", queue: queue) {
+        case let .opened(kept, file): adoptKept(kept, at: file)
+        case .notSent: return nil // the queue has recorded why
+        case .unreadable:
+            queue.fail(id, reason: .unreadable, retryable: false)
+            return nil
+        }
+        return id
+    }
+
+    private func keepAudiobookshelf(
+        _ publication: Publication, _ account: AudiobookshelfAccount, _ itemID: String, _ sourceID: UUID,
+        _ queue: DownloadQueue
+    ) async -> Download.ID? {
+        let item: AbsItem
+        do {
+            item = try await AudiobookshelfClient().item(account, id: itemID)
+        } catch {
+            fail(publication.id, publication, account.address, queue, Self.reason(error))
+            return nil
+        }
+        switch await AudiobookshelfOpening(account: account, sourceID: sourceID).fetch(item, queue: queue) {
+        case let .opened(kept, folder): adoptKept(kept, at: folder)
+        case .notSent:
+            fail(publication.id, publication, account.address, queue, .unreachable)
+            return nil
+        case .unreadable:
+            fail(publication.id, publication, account.address, queue, .unreadable)
+            return nil
+        }
+        return publication.id
+    }
+
+    /// Leaves a failed record under `id`, so the page says why the tap did nothing.
+    private func fail(
+        _ id: Download.ID, _ publication: Publication, _ remote: URL?, _ queue: DownloadQueue,
+        _ reason: DownloadFailure
+    ) {
+        guard let remote else { return }
+        queue.record(Download(
+            id: id, sourceID: publication.sourceID, title: publication.displayTitle, remote: remote, mediaType: ""
+        ))
+        queue.fail(id, reason: reason, retryable: false)
+    }
+
+    private static func reason(_ error: any Error) -> DownloadFailure {
+        switch error {
+        case KomgaError.routeMissing, AbsError.notFound: .http(404)
+        case let KomgaError.http(status): .http(status)
+        case KomgaError.unauthorized, AbsError.refused: .unauthorized
+        default: CatalogueMessages.reaching(error)
         }
     }
 

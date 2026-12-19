@@ -37,7 +37,9 @@ enum DownloadFold {
     ///   an OPDS record was in scope — is unchanged.
     static func described(_ publication: Publication, card: KavitaCard?, record: Download? = nil) -> Publication {
         var described = card?.applied(to: publication) ?? publication
-        guard let server = card?.remoteIdentity ?? record.flatMap(opdsIdentity(for:)) else {
+        guard let server = card?.remoteIdentity
+            ?? record.flatMap(opdsIdentity(for:))
+            ?? record.flatMap(komgaIdentity(for:)) else {
             return described
         }
         described.identity = described.identity.recordingServer(server)
@@ -58,6 +60,19 @@ enum DownloadFold {
         guard download.id.hasPrefix(prefix) else { return nil }
         let entryID = download.id.dropFirst(prefix.count)
         return PublicationIdentity.ServerIdentifier(sourceID: source, remoteID: "opds:\(entryID)")
+    }
+
+    /// The server identity a Komga download's own record implies, or `nil` for any other.
+    ///
+    /// `KomgaContributor` builds the row's identifier as `"book:<id>"`, and
+    /// ``KomgaOpening/downloadID(_:on:)`` keys the record `"komga:<source>:<id>"`.
+    static func komgaIdentity(for download: Download) -> PublicationIdentity.ServerIdentifier? {
+        guard let source = download.sourceID else { return nil }
+        let prefix = "komga:\(source.uuidString):"
+        guard download.id.hasPrefix(prefix) else { return nil }
+        return PublicationIdentity.ServerIdentifier(
+            sourceID: source, remoteID: "book:\(download.id.dropFirst(prefix.count))"
+        )
     }
 
     /// Which row on the shelf this file belongs to, or `nil` when it is a new one.
