@@ -117,22 +117,23 @@ enum ServerLibrary {
             reading.smbQueues[source.id] = fetched.queue
             return fetched.slice
 
-        case .komgaServer:
-            guard let page = KomgaSourcePage(source: source, credentials: credentials) else { return .none }
+        // A local folder is already in the library: its files are what the scan walks.
+        case .localFolder, .komgaServer, .audiobookshelfServer:
+            return await bookServerSlice(of: source, credentials: credentials)
+        }
+    }
+
+    /// A Komga or an Audiobookshelf server's first slice. A server that refuses or answers
+    /// nothing contributes nothing, and neither does a folder.
+    private static func bookServerSlice(of source: Source, credentials: CredentialStore?) async -> SourceSlice {
+        if let page = KomgaSourcePage(source: source, credentials: credentials) {
             return (try? await KomgaContributor.slice(source: source.id, client: KomgaClient(address: page.address)))
                 ?? .none
-
-        case .audiobookshelfServer:
-            guard let page = AudiobookshelfSourcePage(source: source, credentials: credentials) else {
-                return .none
-            }
-            return (try? await AudiobookshelfContributor.slice(
-                source: source.id, account: page.account, client: AudiobookshelfClient()
-            )) ?? .none
-
-        // Already in the library: its files are what the scan walks.
-        case .localFolder: return .none
         }
+        guard let page = AudiobookshelfSourcePage(source: source, credentials: credentials) else { return .none }
+        return (try? await AudiobookshelfContributor.slice(
+            source: source.id, account: page.account, client: AudiobookshelfClient()
+        )) ?? .none
     }
 
     /// A share's first page. Same walk, same frontier, either transport: a WebDAV folder is a share too.

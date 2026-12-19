@@ -129,6 +129,8 @@ final class PathStub: URLProtocol {
 
 /// The same recorded answers `AudiobookshelfTests` reads, trimmed to what a listing needs.
 enum AbsFixtures {
+    // swiftlint:disable:next line_length
     static let libraries = #"{"libraries":[{"id":"lib_1","name":"Books","mediaType":"book"},{"id":"lib_2","name":"Shows","mediaType":"podcast"}]}"#
+    // swiftlint:disable:next line_length
     static let items = #"{"results":[{"id":"li_1","media":{"metadata":{"title":"Wizards First Rule","authorName":"Terry Goodkind"},"duration":12000.9}}],"total":1,"limit":50,"page":0}"#
 }
