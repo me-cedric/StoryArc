@@ -6,7 +6,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
@@ -94,7 +93,7 @@ internal fun AudiobookshelfForm(
     val palette = LocalStoryArcPalette.current
     Column(
         modifier = Modifier
-            .verticalScroll(rememberScrollState())
+            .verticalScroll(rememberScrollToEnd(step))
             .padding(horizontal = StoryArcSpace.gutter)
             .padding(bottom = StoryArcSpace.xl),
         verticalArrangement = Arrangement.spacedBy(StoryArcSpace.md),
