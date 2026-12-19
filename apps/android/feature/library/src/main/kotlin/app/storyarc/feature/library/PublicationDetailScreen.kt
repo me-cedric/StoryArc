@@ -544,7 +544,8 @@ internal fun DetailMainPane(
         // fraction alone could never avoid saying. And a size the library never stated is an
         // indeterminate bar, not a bar at zero: `offline-downloads` calls a fabricated size
         // worse than an honest blank.
-        transfer?.let { record ->
+        // A finished keep is a book on the device, so it draws no row.
+        transfer?.takeUnless { it.state.isFinished }?.let { record ->
             val failed = record.state as? Download.State.Failed
             // A keep that failed says why, in the queue's words, and is not "downloading".
             if (failed != null) {

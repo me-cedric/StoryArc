@@ -101,3 +101,4 @@ on a device.
 - [x] 8.9 A launch gives a kept folder to its `abs:<id>` row by the origin note in the folder, so the row is on this device after a restart. The folder has no download record, so the download walk cannot find it. `ServerBookKeepTests`, `ServerBookKeepTest`.
 - [x] 8.10 Android: the page of an `abs:` row offers Download as a Kavita chapter's page does, keeps it, then offers Listen. A keep that fails shows the queue's sentence on the page. `ServerBookKeepTest`, `DetailNeedsCopyTest`, catalogue entries 5e and 5f.
 - [~] 8.11 Android: the result of Connect is in view in the add sheets. See `komga-server` 8.10. Open: seen on the emulator.
+- [~] 8.12 Android: a finished keep draws no "Downloading" row on the page of an `abs:` row (`DetailFinishedKeepTest`). The player saves on every tick, so the back gesture needed no change. Open: seen on the emulator.
