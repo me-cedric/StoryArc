@@ -47,3 +47,41 @@ them. This page is the record to resume from. The integration branch is
 Two options have no wave yet, because each needs an owner decision first: sync between two
 devices on a LAN (needs a discovery and pairing design, and a change to ADR-0006), and a
 television client (a new platform under ADR-0001).
+
+## Device check, 2026-12-19
+
+Run on an iPhone 17 Pro simulator (iOS 27.0) and on an API 36 emulator, against the mock
+servers on ports 4450, 5002, 5003 and 5004. No real device and no real server was used.
+Each change's `tasks.md` carries a dated note of what was seen and what was not.
+
+Seen to work on iOS: KOReader sync (pull on open, push on a page turn), Komga and
+Audiobookshelf (add, titles in the library, keep, read or listen, restart, progress write for
+Komga), Look up, Translate, reading statistics, EPUB narration with the page following, the
+four App Shortcuts. `pnpm test:ios:epub` and `pnpm snap:ios` pass.
+
+Seen to work on Android: Komga (add, titles in the library, keep, read, progress write on the
+back gesture), the Reading settings for e-ink and panels, reading statistics.
+`connectedDebugAndroidTest` passes.
+
+Defects that only the running app showed, all fixed on this branch:
+
+- Every add sheet opened from iOS Settings was black with a black title in the light
+  appearance. Older than this branch.
+- A Komga or Audiobookshelf server could be added, and then no path on a phone reached its
+  books, on both apps.
+- A kept server book did not read as on the device, then lost that state at a restart (iOS).
+- No position reached Komga for a book opened from the library (iOS), and no position reached
+  any server when the Android reader closed with the back gesture. The second one is older
+  than this branch and covered Kavita too.
+- A series page opened under the shelf of its source (iOS). Older than this branch.
+
+Not checked: the Live Activity and the Live Update, panel-by-panel reading on a real comic,
+OPDS page streaming (the mock has no route), WebDAV add and browse, the highlight during
+narration, Siri and Spotlight, the recap (needs Apple Intelligence), both watches, an e-ink
+device, and on Android: KOReader sync, Audiobookshelf, narration, Look up and Translate, a
+restart with a kept book, a rotation of the reader.
+
+Owner decisions that the check raised: the system Translate sheet sends the text to Apple
+unless offline translation is on, while the Privacy screen says data leaves only to the
+reader's libraries; "Turn off" for KOReader sync deletes the key with no confirmation; one
+"More from" row for each server stays at the foot of the Library tab on iOS.
