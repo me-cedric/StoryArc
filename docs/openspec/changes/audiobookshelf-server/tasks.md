@@ -86,3 +86,12 @@ on a device.
 - [x] 7.5 Removing a source deletes its Audiobookshelf book folders on both platforms.
 - [x] 7.6 Android: the queue records go after linking, and a failed fetch deletes its folder.
       Not asserted: `fetch` needs a live queue and server.
+
+## 8. Titles in the library
+
+- [x] 8.1 An Audiobookshelf book becomes a library row, bounded to the first 50 books. `ServerBookContributorTests`, `ServerBookContributorTest`.
+- [x] 8.2 A kept or opened row goes through the download queue and the gathered folder, on both platforms.
+- [x] 8.3 The search offer names an Audiobookshelf source, so its browser opens from a scoped search. `ServerSearchOfferTests`, `ServerSearchOfferTest`.
+- [ ] 8.4 Android: a book kept from the library reports progress only after it is opened from the browser (see 6.10).
+- [ ] 8.5 Device check: add an Audiobookshelf source and see its books in the library, then keep one.
+

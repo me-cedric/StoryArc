@@ -61,6 +61,24 @@ play it in the existing player. The token SHALL travel in a header, never in a U
 - **WHEN** the server gives chapters for the book
 - **THEN** the player shows them as its chapters
 
+### Requirement: Audiobookshelf titles in the library
+
+The books of an Audiobookshelf source SHALL join the library, because a configured server is not a place to
+go. The reader SHALL be able to reach what the library does not hold through the server's own browser.
+
+#### Scenario: An Audiobookshelf source is added
+- **WHEN** an Audiobookshelf source answers
+- **THEN** the first books of its book libraries are rows of the library, shown by the Library tab, Home and Search and counted in the source's "N titles"
+- **AND** a source that holds more says so, and the rest stays in the server's own browser
+
+#### Scenario: Opening a row
+- **WHEN** the reader keeps or opens a row of an Audiobookshelf source
+- **THEN** the audio files go through the download queue and are gathered into the book's folder, as they are from the server's own browser
+
+#### Scenario: Searching within an Audiobookshelf source
+- **WHEN** the library is narrowed to an Audiobookshelf source and the reader types a term
+- **THEN** the app offers to open that server's own browser
+
 ### Requirement: Keep progress in step with the server
 
 The app SHALL push a saved audiobook position to the server and SHALL merge the server position

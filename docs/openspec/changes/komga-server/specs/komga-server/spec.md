@@ -81,6 +81,24 @@ treat a kept book as a download like any other.
 - **WHEN** Komga reports that a book is unsupported or in error
 - **THEN** the app says so on that book and does not try to download it
 
+### Requirement: Komga titles in the library
+
+The titles of a Komga source SHALL join the library, because a configured server is not a place to go. The
+reader SHALL be able to reach what the library does not hold through the server's own browser.
+
+#### Scenario: A Komga source is added
+- **WHEN** a Komga source answers
+- **THEN** the books of its first series are rows of the library, shown by the Library tab, Home and Search and counted in the source's "N titles"
+- **AND** a source that holds more says so, and the rest stays in the server's own browser
+
+#### Scenario: Opening a row
+- **WHEN** the reader keeps or opens a row of a Komga source
+- **THEN** the book goes through the download queue, as it does from the server's own browser
+
+#### Scenario: Searching within a Komga source
+- **WHEN** the library is narrowed to a Komga source and the reader types a term
+- **THEN** the app offers to open that server's own browser
+
 ### Requirement: Komga progress synchronisation
 
 The app SHALL synchronise reading progress with Komga in both directions, by the rules of

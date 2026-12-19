@@ -48,3 +48,11 @@ watched it work on a device or against a real Komga server.
 - [x] 7.1 `scripts/komga-server.mjs` on port 5003, with a `--self-test` (seen to fail when the progress write was broken), and its row in `AGENTS.md` section 7.
 - [x] 7.2 One line in `RELEASE_NOTES.md` under `## Unreleased`, four languages, when the add flow works for a reader.
 - [ ] 7.3 Device check on API 36 and on a simulator against the mock and a real Komga.
+
+## 8. Titles in the library
+
+- [x] 8.1 A Komga series and book become library rows by the rule of a Kavita series, bounded to the first 30 series. `ServerBookContributorTests`, `ServerBookContributorTest`.
+- [x] 8.2 A kept or opened row goes through the download queue, on both platforms.
+- [x] 8.3 The search offer names a Komga source, so its browser opens from a scoped search. `ServerSearchOfferTests`, `ServerSearchOfferTest`.
+- [ ] 8.4 Device check: add a Komga source and see its titles in the library, then keep one.
+
