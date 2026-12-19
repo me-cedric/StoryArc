@@ -27,6 +27,8 @@ const positions = new Map()
 
 const server = createServer((request, response) => {
   const reply = (status, body = {}) => {
+    // One line for each request, so a device check can see what the app sent. No header is printed.
+    if (!selfTest) console.log(`${request.method} ${new URL(request.url, 'http://x').pathname} ${status}`)
     response.writeHead(status, { 'content-type': 'application/json' })
     response.end(JSON.stringify(body))
   }
