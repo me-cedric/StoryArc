@@ -67,6 +67,7 @@ public struct AudiobookshelfSheet: View {
                 .padding(StoryArcSpace.gutter)
             }
             .background(theme.palette.surfaceCanvas)
+            .scrollsAboveKeyboard()
             .navigationTitle(Text("audiobookshelf.title", bundle: .module))
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {

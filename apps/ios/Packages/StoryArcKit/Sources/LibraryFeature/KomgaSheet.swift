@@ -67,6 +67,7 @@ public struct KomgaSheet: View {
                 .padding(StoryArcSpace.gutter)
             }
             .background(theme.palette.surfaceCanvas)
+            .scrollsAboveKeyboard()
             .navigationTitle(Text("komga.title", bundle: .module))
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {

@@ -88,6 +88,7 @@ public struct WebDavSheet: View {
                     outcome
                 }
             }
+            .scrollsAboveKeyboard()
             .navigationTitle(Text("webdav.title", bundle: .module))
             #if os(iOS)
             .navigationBarTitleDisplayMode(.inline)

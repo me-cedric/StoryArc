@@ -55,6 +55,7 @@ public struct CatalogueSheet: View {
                 .padding(StoryArcSpace.gutter)
             }
             .background(theme.palette.surfaceCanvas)
+            .scrollsAboveKeyboard()
             .navigationTitle(Text("catalogue.title", bundle: .module))
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
