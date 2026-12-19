@@ -106,6 +106,7 @@ struct AudiobookshelfOpening {
 public final class AudiobookshelfSession {
     private var gate = AudiobookshelfPushGate()
     private let client: AudiobookshelfClient
+    private var progress: ProgressStore?
 
     /// The account of a saved source, by the source's id. Set by the app, which owns the registry.
     public var accountFor: (String) -> AudiobookshelfAccount? = { _ in nil }
@@ -122,6 +123,7 @@ public final class AudiobookshelfSession {
         guard let origin = AudiobookshelfOrigin.read(from: url), let account = accountFor(origin.sourceId),
               let progress
         else { return }
+        self.progress = progress
         let local = try? await progress.progress(for: publication.identity)
         let pulled = await AudiobookshelfSync.pull(
             client: client, account: account, origin: origin, identity: publication.identity, local: local)
@@ -134,6 +136,8 @@ public final class AudiobookshelfSession {
         guard gate.mayPush(record.identity.stableID), let origin = AudiobookshelfOrigin.read(from: url),
               let account = accountFor(origin.sourceId)
         else { return }
+        let stored = try? await progress?.progress(for: record.identity)
+        guard AudiobookshelfSync.mayPush(record, over: stored) else { return }
         _ = await AudiobookshelfSync.push(client: client, account: account, origin: origin, record: record)
     }
 }

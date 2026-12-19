@@ -96,6 +96,16 @@ struct AudiobookshelfBookTests {
         #expect(!gate.mayPush("c"))
     }
 
+    @Test func aStartPositionIsNotSentOverAFinishedBookButAFinishAndAnyOtherSaveAre() {
+        let start = local(.listening(part: 0, partCount: 2, offset: 0, of: 100))
+        var done = local(.listening(part: 1, partCount: 2, offset: 200, of: 200))
+        done.isFinished = true
+        #expect(!AudiobookshelfSync.mayPush(start, over: done))
+        #expect(AudiobookshelfSync.mayPush(done, over: done))
+        #expect(AudiobookshelfSync.mayPush(start, over: start))
+        #expect(AudiobookshelfSync.mayPush(start, over: nil))
+    }
+
     @Test func thePullTimeoutIsFourSeconds() {
         #expect(AudiobookshelfSync.pullTimeout == .seconds(4))
     }
