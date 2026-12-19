@@ -111,8 +111,6 @@ struct SourcesSettings: View {
                 SyncSettingsSection(runner: syncRunner, sources: sources, highlight: highlight)
             }
 
-            KosyncSettingsSection()
-
             if sources.isEmpty {
                 Text("sources.none", bundle: .module)
                     .textRole(.footnote)
@@ -150,6 +148,16 @@ struct SourcesSettings: View {
                     if sources.contains(where: { $0.id != ImportedCopies.sourceID }) {
                         Text("sources.remove.footer", bundle: .module)
                     }
+                }
+            }
+
+            // Under the libraries and one row high: an optional sync server must not push
+            // the list of libraries off the first screen.
+            Section {
+                NavigationLink {
+                    List { KosyncSettingsSection() }
+                } label: {
+                    Text("kosync.title", bundle: .module)
                 }
             }
         }
