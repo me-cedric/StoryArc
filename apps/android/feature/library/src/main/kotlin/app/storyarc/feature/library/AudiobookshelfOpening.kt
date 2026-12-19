@@ -89,27 +89,37 @@ internal class AudiobookshelfOpening(
         val name = folderName(item.id)
         if (files.isEmpty() || name == null) return Result.Unreadable
 
-        val folder = File(context.filesDir, "audiobookshelf/$sourceId/$name").apply { mkdirs() }
+        val folder = File(context.filesDir, "audiobookshelf/$sourceId/$name")
+        // A folder with an origin note is a whole book; any other is the residue of a failed fetch.
+        val whole = AbsOrigin.read(folder) != null
+        folder.mkdirs()
+        fun failed(result: Result): Result {
+            if (!whole) folder.deleteRecursively()
+            return result
+        }
         val credential = OpdsCredential.Bearer(account.token)
         files.forEachIndexed { index, file ->
             val remote = try {
                 AbsRequest.file(account, item.id, file.ino).url
             } catch (_: AbsError) {
-                return Result.Unreadable
+                return failed(Result.Unreadable)
             }
+            val id = downloadId(item.id, file.ino, sourceId)
             val landed = queue.fetchChapter(
-                id = downloadId(item.id, file.ino, sourceId),
+                id = id,
                 title = item.title,
                 remote = remote,
                 sourceId = sourceId,
                 credential = credential,
-            ) ?: return Result.NotSent
+            ) ?: return failed(Result.NotSent)
             link(landed, File(folder, "%03d-%s".format(index + 1, partName(file.metadata.filename))))
+            // The folder is the book now; the part's own record would list it as a book of its own.
+            queue.remove(id)
         }
 
         val origin = AbsOrigin.of(sourceId.toString(), item)
         origin.write(folder)
-        val indexed = runCatching { PublicationIndexer.index(folder) }.getOrNull() ?: return Result.Unreadable
+        val indexed = runCatching { PublicationIndexer.index(folder) }.getOrNull() ?: return failed(Result.Unreadable)
         val publication = indexed.copy(
             sourceId = sourceId,
             displayTitle = item.title.ifBlank { indexed.displayTitle },
