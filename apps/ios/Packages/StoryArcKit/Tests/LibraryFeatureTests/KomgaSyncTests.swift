@@ -75,8 +75,14 @@ final class SyncStub: URLProtocol {
     private static let lock = NSLock()
     nonisolated(unsafe) private static var logs: [String: SyncStubLog] = [:]
 
-    static func session(host: String, log: SyncStubLog) -> URLSessionConfiguration {
-        lock.withLock { logs[host] = log }
+    nonisolated(unsafe) private static var books: [String: Data] = [:]
+
+    /// `book` is what a GET answers with; without it a GET is answered with no body.
+    static func session(host: String, log: SyncStubLog, book: Data? = nil) -> URLSessionConfiguration {
+        lock.withLock {
+            logs[host] = log
+            books[host] = book
+        }
         let configuration = URLSessionConfiguration.ephemeral
         configuration.protocolClasses = [SyncStub.self]
         return configuration
@@ -89,10 +95,15 @@ final class SyncStub: URLProtocol {
         if let host = request.url?.host(), let log = Self.lock.withLock({ Self.logs[host] }) {
             log.add("\(request.httpMethod ?? "") \(request.url?.path() ?? "")")
         }
+        let host = request.url?.host() ?? ""
+        let body = request.httpMethod == "GET" ? Self.lock.withLock { Self.books[host] } : nil
         guard let url = request.url,
-              let response = HTTPURLResponse(url: url, statusCode: 204, httpVersion: "HTTP/1.1", headerFields: [:])
+              let response = HTTPURLResponse(
+                  url: url, statusCode: body == nil ? 204 : 200, httpVersion: "HTTP/1.1", headerFields: [:]
+              )
         else { return client?.urlProtocol(self, didFailWithError: URLError(.badServerResponse)) ?? () }
         client?.urlProtocol(self, didReceive: response, cacheStoragePolicy: .notAllowed)
+        if let body { client?.urlProtocol(self, didLoad: body) }
         client?.urlProtocolDidFinishLoading(self)
     }
 

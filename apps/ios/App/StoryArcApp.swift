@@ -103,6 +103,8 @@ struct StoryArcApp: App {
     /// from. Held here because this is where the reader closes.
     let kavitaProgress = KavitaProgressStore()
     let komgaProgress = KomgaProgressStore()
+    /// Pull on open and push on close for a Komga book, whichever way it was opened.
+    let komga = KomgaSession()
     /// Pull on open and push on save for a book downloaded from an Audiobookshelf server.
     let audiobookshelf = AudiobookshelfSession()
     let credentials = CredentialStore()

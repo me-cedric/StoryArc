@@ -80,8 +80,8 @@ public enum KomgaSync {
         _ held: KomgaUnsent, in store: KomgaProgressStore, into progress: ProgressStore?
     ) async {
         guard held.page != nil, let progress,
-              let id = store.publication(forBook: held.origin.bookId, on: held.origin.sourceId),
-              let existing = try? await progress.progress(forStableID: id)
+              let existing = try? await progress.progress(for: PublicationIdentity(
+                  serverIdentifier: held.origin.serverIdentifier))
         else { return }
         try? await progress.save(KomgaExchange.settled(existing))
     }
@@ -125,7 +125,8 @@ public enum KomgaSync {
             guard let server = book.readProgress,
                   let id = store.publication(forBook: book.id, on: sourceId),
                   let origin = store.origin(of: id),
-                  let held = try? await progress.progress(forStableID: id)
+                  let held = try? await progress.progress(for: PublicationIdentity(
+                      serverIdentifier: origin.serverIdentifier))
             else { continue }
             let key = held.identity.stableID
             local[key] = held

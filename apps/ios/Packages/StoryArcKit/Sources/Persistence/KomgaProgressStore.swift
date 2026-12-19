@@ -1,6 +1,7 @@
 public import Foundation
 
 public import Komga
+public import StoryArcCore
 
 /// The link between a local publication and its Komga book, and what has not been sent.
 ///
@@ -27,6 +28,13 @@ public struct KomgaProgressStore: @unchecked Sendable {
 
     /// Where a publication came from, or nil when it did not come from a Komga server.
     public func origin(of publicationId: String) -> KomgaOrigin? { links()[publicationId] }
+
+    /// Where a publication came from, by the book it names when its own id has no note: a library
+    /// row has the server's id, and the note was filed under the kept file's.
+    public func origin(of identity: PublicationIdentity) -> KomgaOrigin? {
+        origin(of: identity.stableID)
+            ?? identity.serverIdentifier.flatMap { server in links().values.first { $0.serverIdentifier == server } }
+    }
 
     /// The publication one book was opened as on this device, if it ever was.
     public func publication(forBook bookId: String, on sourceId: String) -> String? {
