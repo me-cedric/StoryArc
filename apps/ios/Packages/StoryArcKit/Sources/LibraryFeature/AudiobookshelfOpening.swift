@@ -115,6 +115,19 @@ public final class AudiobookshelfSession {
         client = AudiobookshelfClient(pins: pins)
     }
 
+    /// Deletes the books of one source under the download tree. A book folder has no download record,
+    /// so removing the source's downloads never reached it. The item folder goes when it is empty.
+    public nonisolated static func removeBooks(of sourceID: UUID, under root: URL) {
+        let manager = FileManager.default
+        let list = { (url: URL) in (try? manager.contentsOfDirectory(at: url, includingPropertiesForKeys: nil)) ?? [] }
+        for itemFolder in list(root) where itemFolder.lastPathComponent.hasPrefix("audiobookshelf-") {
+            for book in list(itemFolder) where AudiobookshelfOrigin.read(from: book)?.sourceId == sourceID.uuidString {
+                try? manager.removeItem(at: book)
+            }
+            if list(itemFolder).isEmpty { try? manager.removeItem(at: itemFolder) }
+        }
+    }
+
     /// Closes the book's gate at the start of an open: playback begins before the pull ends, and the
     /// gate of an earlier open of the same book must not let a start position through meanwhile.
     public func closeGate(for publicationId: String) { gate.close(publicationId) }

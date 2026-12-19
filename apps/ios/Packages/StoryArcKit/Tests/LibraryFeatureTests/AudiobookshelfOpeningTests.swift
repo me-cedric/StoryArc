@@ -29,4 +29,27 @@ struct AudiobookshelfOpeningTests {
         let id = UUID()
         #expect(AudiobookshelfOpening.downloadID("li_1", ino: "9", on: id) == "audiobookshelf:\(id.uuidString):li_1:9")
     }
+
+    @Test("Removing a source deletes its books and leaves those of another source")
+    func removeBooksOfOneSource() throws {
+        let root = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: root) }
+        let json = #"{"id":"li_1","media":{"audioFiles":[{"index":1,"ino":"9","duration":300.0}]}}"#
+        let item = try JSONDecoder().decode(AbsItem.self, from: Data(json.utf8))
+        let gone = UUID()
+        let kept = UUID()
+        var folders: [UUID: URL] = [:]
+        for (index, source) in [gone, kept].enumerated() {
+            let folder = root.appending(path: "audiobookshelf-li_\(index)/Book", directoryHint: .isDirectory)
+            try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+            try AudiobookshelfOrigin(sourceId: source.uuidString, item: item).write(to: folder)
+            folders[source] = folder
+        }
+
+        AudiobookshelfSession.removeBooks(of: gone, under: root)
+
+        #expect(!FileManager.default.fileExists(atPath: try #require(folders[gone]).path))
+        #expect(!FileManager.default.fileExists(atPath: try #require(folders[gone]).deletingLastPathComponent().path))
+        #expect(FileManager.default.fileExists(atPath: try #require(folders[kept]).path))
+    }
 }
