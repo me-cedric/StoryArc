@@ -84,6 +84,8 @@ const readBody = (request) =>
 const server = createServer(async (request, response) => {
   const url = new URL(request.url, 'http://mock')
   const send = (status, body, type = 'application/json') => {
+    // One line for each request, so a device check can see what the app asked. No header is printed.
+    if (!selfTest) console.log(`${request.method} ${new URL(request.url, 'http://x').pathname} ${status}`)
     response.writeHead(status, { 'Content-Type': type })
     response.end(typeof body === 'string' || Buffer.isBuffer(body) ? body : JSON.stringify(body))
   }
