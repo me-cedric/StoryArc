@@ -1,4 +1,5 @@
 import Foundation
+import StoryArcCore
 import Synchronization
 import Testing
 
@@ -108,6 +109,22 @@ struct AudiobookshelfClientTests {
         await #expect(throws: AbsError.unreachable) { try await moved.libraries(Self.account) }
 
         #expect(hosts.withLock { $0 } == ["abs.example.test"])
+    }
+
+    @Test func aPullThatFailsIsUnansweredAndOnlyANotFoundIsAnAnswerOfNoRecord() async throws {
+        let origin = AudiobookshelfOrigin(
+            sourceId: "s", item: try JSONDecoder().decode(AbsItem.self, from: Data(AbsFixtures.item.utf8)))
+        let identity = PublicationIdentity(contentDigest: "a")
+        for status in [500, 403] {
+            let failing = client { _ in (status, "no") }
+            let pulled = await AudiobookshelfSync.pull(
+                client: failing, account: Self.account, origin: origin, identity: identity, local: nil)
+            #expect(!pulled.answered)
+        }
+        let none = client { _ in (404, "Not found") }
+        let pulled = await AudiobookshelfSync.pull(
+            client: none, account: Self.account, origin: origin, identity: identity, local: nil)
+        #expect(pulled.answered && pulled.save == nil)
     }
 
     @Test func anUnsafeAddressSendsNothing() async throws {

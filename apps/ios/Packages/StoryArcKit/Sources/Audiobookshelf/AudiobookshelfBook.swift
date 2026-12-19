@@ -128,7 +128,10 @@ public enum AudiobookshelfSync {
         identity: PublicationIdentity, local: ReadingProgress?
     ) async -> Pulled {
         let answer: AbsProgress?? = await withTaskGroup(of: AbsProgress??.self) { group in
-            group.addTask { try? await client.progress(account, id: origin.itemId) }
+            // A throw is no answer: only a reply, with a record or without one, opens the push gate.
+            group.addTask {
+                do { return .some(try await client.progress(account, id: origin.itemId)) } catch { return .none }
+            }
             group.addTask {
                 try? await Task.sleep(for: pullTimeout)
                 return .none
