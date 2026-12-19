@@ -101,7 +101,7 @@ internal fun SettingsHost(
             // source, so deleting the source before its files leaves bytes on disk that
             // nothing in the app can name, let alone offer to remove.
             host.downloads.value =
-                removeDownloads(source, dependencies.queue, dependencies.kavitaCards)
+                removeDownloads(source, dependencies.queue, dependencies.kavitaCards, context.filesDir)
             host.library.removeSource(source, dependencies.credentials)
             dependencies.komgaProgress.forget(source.id.toString())
             dependencies.audiobookshelf.forget(source.id.toString())
@@ -127,10 +127,10 @@ internal fun SettingsHost(
                     host.library.refreshSource(source, dependencies.credentials, dependencies.pins)
                 SourceAction.CLEAR_CACHE -> host.library.clearSourceCache(source)
                 SourceAction.REMOVE_DOWNLOADS -> host.downloads.value =
-                    removeDownloads(source, dependencies.queue, dependencies.kavitaCards)
+                    removeDownloads(source, dependencies.queue, dependencies.kavitaCards, context.filesDir)
                 SourceAction.REMOVE -> {
                     host.downloads.value =
-                        removeDownloads(source, dependencies.queue, dependencies.kavitaCards)
+                        removeDownloads(source, dependencies.queue, dependencies.kavitaCards, context.filesDir)
                     host.library.removeSource(source, dependencies.credentials)
                     dependencies.komgaProgress.forget(source.id.toString())
                     dependencies.audiobookshelf.forget(source.id.toString())

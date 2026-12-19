@@ -5,6 +5,8 @@ import app.storyarc.core.model.Source
 import app.storyarc.core.persistence.KavitaCardStore
 import app.storyarc.feature.library.DownloadQueue
 import app.storyarc.feature.library.removingAll
+import java.io.File
+import java.util.UUID
 
 /**
  * Deletes the files one source produced, and the records of them.
@@ -38,9 +40,21 @@ internal fun removeDownloads(
      * it behind would put a row in an offline search that opens nothing.
      */
     cards: KavitaCardStore? = null,
+    /** The app's files directory, for the Audiobookshelf books that no download record names. */
+    filesDir: File? = null,
 ): DownloadLibrary {
+    filesDir?.let { removeAudiobookshelfBooks(it, source.id) }
     val removed = queue.removingAll(source.id)
     if (removed.isEmpty()) return queue.library.value
     cards?.removeAll(source.id.toString())
     return queue.library.value
+}
+
+/**
+ * Deletes the folder of the Audiobookshelf books of one source. Each book folder holds hard links
+ * to its files and has no download record, so [removeDownloads] cannot reach it through the queue.
+ * The path is the one `AudiobookshelfOpening.fetch` writes.
+ */
+internal fun removeAudiobookshelfBooks(filesDir: File, sourceId: UUID) {
+    File(filesDir, "audiobookshelf/$sourceId").deleteRecursively()
 }
