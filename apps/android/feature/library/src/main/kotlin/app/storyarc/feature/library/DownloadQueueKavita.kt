@@ -3,6 +3,8 @@ package app.storyarc.feature.library
 import app.storyarc.core.catalogue.OpdsCredential
 import app.storyarc.core.format.PublicationIndexer
 import app.storyarc.core.model.Download
+import app.storyarc.core.model.DownloadFailure
+import app.storyarc.core.model.DownloadLibrary
 import app.storyarc.core.model.PublicationFormat
 import java.io.File
 import java.util.UUID
@@ -105,4 +107,15 @@ suspend fun DownloadQueue.fetchChapter(
     }
     promote(id)
     return waiter.await().also { given -= id }
+}
+
+/**
+ * Leaves a failed record for a keep that never reached the queue, so the reader sees why the tap
+ * did nothing. Marked as though every attempt were spent: nothing here is waiting to retry it.
+ */
+internal fun DownloadQueue.recordFailure(download: Download, reason: DownloadFailure) {
+    _library.update {
+        it.queueing(download).marking(download.id, Download.State.Failed(reason.stored, DownloadLibrary.ATTEMPT_LIMIT))
+    }
+    store?.save(_library.value)
 }

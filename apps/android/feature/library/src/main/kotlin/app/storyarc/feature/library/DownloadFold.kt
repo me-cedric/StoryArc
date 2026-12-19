@@ -45,7 +45,7 @@ internal object DownloadFold {
      */
     fun described(publication: Publication, card: KavitaCard?, record: Download? = null): Publication {
         val described = card?.appliedTo(publication) ?: publication
-        val server = card?.remoteIdentity ?: record?.let(::opdsIdentity) ?: return described
+        val server = card?.remoteIdentity ?: record?.let(::opdsIdentity) ?: record?.let(::komgaIdentity) ?: return described
         return described.copy(identity = described.identity.recordingServer(server))
     }
 
@@ -65,6 +65,22 @@ internal object DownloadFold {
         return PublicationIdentity.ServerIdentifier(
             sourceId = source,
             remoteId = "opds:${download.id.removePrefix(prefix)}",
+        )
+    }
+
+    /**
+     * The server identity a Komga download's own record implies, or null for any other.
+     *
+     * `KomgaContributor` builds the row's identifier as `book:<id>`, and
+     * [KomgaOpening.downloadId] keys the record `komga:<source>:<id>`.
+     */
+    fun komgaIdentity(download: Download): PublicationIdentity.ServerIdentifier? {
+        val source = download.sourceId ?: return null
+        val prefix = "komga:$source:"
+        if (!download.id.startsWith(prefix)) return null
+        return PublicationIdentity.ServerIdentifier(
+            sourceId = source,
+            remoteId = "book:${download.id.removePrefix(prefix)}",
         )
     }
 

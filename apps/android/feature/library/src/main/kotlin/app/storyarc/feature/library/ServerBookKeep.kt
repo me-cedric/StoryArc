@@ -1,13 +1,18 @@
 package app.storyarc.feature.library
 
 import android.content.Context
+import app.storyarc.core.audiobookshelf.AbsError
 import app.storyarc.core.audiobookshelf.AudiobookshelfClient
 import app.storyarc.core.catalogue.CertificatePins
 import app.storyarc.core.komga.KomgaClient
+import app.storyarc.core.komga.KomgaError
+import app.storyarc.core.model.Download
+import app.storyarc.core.model.DownloadFailure
 import app.storyarc.core.model.Publication
 import app.storyarc.core.model.SourceRegistry
 import app.storyarc.core.persistence.CredentialStore
 import app.storyarc.core.persistence.KomgaProgressStore
+import java.io.IOException
 
 /**
  * Keeping a book of a Komga or an Audiobookshelf server that the library only lists.
@@ -23,9 +28,22 @@ internal object ServerBookKeep {
     /** What an Audiobookshelf row's remote id is prefixed with. See [AudiobookshelfContributor.publication]. */
     const val ABS = "abs:"
 
+    /** What a server's answer is called in a download record. */
+    internal fun reason(error: Throwable): DownloadFailure = when (error) {
+        is KomgaError.RouteMissing, is AbsError.NotFound -> DownloadFailure.Http(404)
+        is KomgaError.Http -> DownloadFailure.Http(error.status)
+        is KomgaError.Unauthorized, is AbsError.Refused -> DownloadFailure.Unauthorized
+        is IOException -> CatalogueMessages.reaching(error)
+        else -> DownloadFailure.Unreachable
+    }
+
     fun isServerBook(remoteId: String): Boolean = remoteId.startsWith(BOOK) || remoteId.startsWith(ABS)
 
-    /** The queue's id for what it kept, which is what an undo takes back. Null when the server did not hand it over. */
+    /**
+     * The queue's id for what it kept, which is what an undo takes back. Null when the server did
+     * not hand it over; a failure is then a failed record in the queue, which is where the reader
+     * reads why. [onKept] puts what landed into the row it came from.
+     */
     suspend fun keep(
         context: Context,
         publication: Publication,
@@ -33,23 +51,49 @@ internal object ServerBookKeep {
         credentials: CredentialStore?,
         queue: DownloadQueue,
         pins: CertificatePins,
+        onKept: (Publication, String) -> Unit = { _, _ -> },
     ): String? {
         val server = publication.identity.serverIdentifier ?: return null
         val source = registry[server.sourceId] ?: return null
         val app = context.applicationContext
+        fun fail(id: String, remote: String, reason: DownloadFailure): String? {
+            queue.recordFailure(
+                Download(id = id, sourceId = source.id, title = publication.displayTitle, remote = remote, mediaType = ""),
+                reason,
+            )
+            return null
+        }
         if (server.remoteId.startsWith(BOOK)) {
             val address = KomgaSourcePage.of(source, credentials)?.address ?: return null
             val bookId = server.remoteId.removePrefix(BOOK)
-            val book = runCatching { KomgaClient(address, pins).book(bookId) }.getOrNull() ?: return null
+            val id = KomgaOpening.downloadId(bookId, source.id)
+            val remote = runCatching { address.fileUrl(bookId) }.getOrNull() ?: return null
+            val book = try {
+                KomgaClient(address, pins).book(bookId)
+            } catch (error: IOException) {
+                return fail(id, remote, reason(error))
+            }
             val opening = KomgaOpening(app, address, source.id, KomgaProgressStore.open(app), null, queue)
-            if (opening.fetch(book, publication.series.orEmpty()) !is KomgaOpening.Result.Opened) return null
-            return KomgaOpening.downloadId(bookId, source.id)
+            return when (val result = opening.fetch(book, publication.series.orEmpty())) {
+                is KomgaOpening.Result.Opened -> id.also { onKept(result.publication, result.path) }
+                KomgaOpening.Result.NotSent -> null // the queue has recorded why
+                KomgaOpening.Result.Unreadable -> fail(id, remote, DownloadFailure.Unreadable)
+            }
         }
         val account = AudiobookshelfSourcePage.of(source, credentials)?.account ?: return null
         val client = AudiobookshelfClient(pins)
-        val item = runCatching { client.item(account, server.remoteId.removePrefix(ABS)) }.getOrNull() ?: return null
+        val serverUrl = account.address
+        val item = try {
+            client.item(account, server.remoteId.removePrefix(ABS))
+        } catch (error: AbsError) {
+            return fail(publication.id, serverUrl, reason(error))
+        }
         // A session of its own: a book kept from the library reports once it is opened from the browser.
         val opening = AudiobookshelfOpening(app, account, source.id, queue, null, client, AudiobookshelfSession { client })
-        return if (opening.fetch(item) is AudiobookshelfOpening.Result.Opened) publication.id else null
+        return when (val result = opening.fetch(item)) {
+            is AudiobookshelfOpening.Result.Opened -> publication.id.also { onKept(result.publication, result.path) }
+            AudiobookshelfOpening.Result.NotSent -> fail(publication.id, serverUrl, DownloadFailure.Unreachable)
+            AudiobookshelfOpening.Result.Unreadable -> fail(publication.id, serverUrl, DownloadFailure.Unreadable)
+        }
     }
 }

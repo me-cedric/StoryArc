@@ -750,7 +750,7 @@ class LibraryViewModel(
             resolver, downloads, _publications.value, selection, ::location, downloadQueue,
             registry = _registry.value, credentials = credentials,
             context = getApplication(), kavita = KavitaProgressStore.open(getApplication()),
-            pins = pins,
+            pins = pins, onKept = ::adoptKept,
         )
 
     /** Forgets copies [keepOffline] made, deleting the files with them. */

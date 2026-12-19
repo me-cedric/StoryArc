@@ -327,3 +327,12 @@ internal fun LibraryViewModel.adopt(publication: Publication, sourceId: UUID?): 
 }
 
 private const val REBUILD_EVERY = 24
+
+/**
+ * Puts a book the keep just fetched into the row it came from, so the page and the shelf see it
+ * at once. The row keeps its key; it learns where its bytes are. iOS's `adoptKept` is the same.
+ */
+internal fun LibraryViewModel.adoptKept(publication: Publication, path: String) {
+    adopt(publication, publication.sourceId, path)
+    rebuild()
+}

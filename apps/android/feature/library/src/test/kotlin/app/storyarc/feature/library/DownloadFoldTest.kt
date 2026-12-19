@@ -80,6 +80,27 @@ class DownloadFoldTest {
     }
 
     @Test
+    fun `a komga download record names the row it is a copy of`() {
+        val record = Download(
+            id = KomgaOpening.downloadId("B1", source),
+            sourceId = source,
+            title = "series-1 #1",
+            remote = "https://komga.example/api/v1/books/B1/file",
+            mediaType = "",
+            state = Download.State.Finished,
+        )
+        val row = remote.copy(
+            identity = PublicationIdentity(
+                serverIdentifier = PublicationIdentity.ServerIdentifier(source, "book:B1"),
+            ),
+        )
+
+        val linked = DownloadFold.described(downloaded, null, record)
+
+        assertEquals(0, DownloadFold.rowFor(listOf(row), linked))
+    }
+
+    @Test
     fun `without the fold they are two rows, which is the defect`() {
         // The control. Nothing in the two identities is shared, and `matches` is honest
         // about that — which is why the bridge has to be built rather than found.

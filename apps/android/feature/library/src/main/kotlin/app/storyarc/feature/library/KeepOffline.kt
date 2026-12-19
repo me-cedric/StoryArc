@@ -92,6 +92,8 @@ internal object KeepOffline {
         kavita: KavitaProgressStore? = null,
         /** The pins a Komga or Audiobookshelf keep talks to its server with. */
         pins: CertificatePins = CertificatePins(),
+        /** Puts a kept server book into the row it came from. */
+        onKept: (Publication, String) -> Unit = { _, _ -> },
     ): Set<String> {
         val wanted = BulkSelection.downloading(selection, kept(store))
         store.prepare()
@@ -124,7 +126,7 @@ internal object KeepOffline {
                 isKavitaChapter(publication) && context != null ->
                     enqueueKavitaChapter(context, publication, registry, kavita, credentials, queue)
                 ServerBookKeep.isServerBook(remote) && context != null ->
-                    ServerBookKeep.keep(context, publication, registry, credentials, queue, pins)
+                    ServerBookKeep.keep(context, publication, registry, credentials, queue, pins, onKept)
                 else -> enqueueRemote(publication, registry, credentials, queue)
             }
             queued?.let { copied += it }
