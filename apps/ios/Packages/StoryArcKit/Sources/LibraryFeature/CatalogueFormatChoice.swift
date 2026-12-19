@@ -37,6 +37,8 @@ struct CatalogueFormatChoice: View {
                     Text("catalogue.detail.readStreamed", bundle: .module)
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, StoryArcSpace.xs)
+                        // The accent on its own tint is 3.9:1 in light and 3.5:1 in dark.
+                        .foregroundStyle(theme.palette.textPrimary)
                 }
                 .buttonStyle(.bordered)
                 .tint(theme.accent)

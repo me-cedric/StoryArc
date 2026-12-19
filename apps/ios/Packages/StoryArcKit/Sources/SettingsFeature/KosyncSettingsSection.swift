@@ -32,7 +32,7 @@ struct KosyncSettingsSection: View {
                     Text(account.address.absoluteString)
                 }
                 Button { Task { await test(account) } } label: { Text("kosync.test", bundle: .module) }
-                Button { turnOff() } label: { Text("kosync.remove", bundle: .module) }
+                Button(role: .destructive) { turnOff() } label: { Text("kosync.remove", bundle: .module) }
             } else {
                 field("kosync.address", text: $address)
                     #if os(iOS)

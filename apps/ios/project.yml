@@ -388,6 +388,8 @@ targets:
         product: Formats
       - package: StoryArcKit
         product: Catalogue
+      - package: StoryArcKit
+        product: Kosync
       - package: StoryArcEpub
         product: EpubReaderFeature
     settings:

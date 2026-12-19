@@ -38,6 +38,15 @@ struct PrivacySettings: View {
     /// The row a search result pointed at, if the reader arrived through one.
     var highlight: SettingsAnchor?
 
+    /// Figures to show in place of what this device holds, so a snapshot draws the same on every run.
+    var fixedFigures: Figures?
+
+    struct Figures {
+        var cacheBytes: Int64
+        var historyBytes: Int64
+        var statistics: ReadingStatistics
+    }
+
     @Environment(\.theme) private var theme
 
     private let usage = StorageUsage()
@@ -262,6 +271,13 @@ struct PrivacySettings: View {
     /// Walking a directory tree and opening a store are not things to do while a list
     /// scrolls, which is why this is a step rather than a computed property.
     private func measure() async {
+        if let fixedFigures {
+            cacheBytes = fixedFigures.cacheBytes
+            historyBytes = fixedFigures.historyBytes
+            statistics = fixedFigures.statistics
+            downloadBytes = downloadedBytes
+            return
+        }
         cacheBytes = usage.cacheBytes()
         historyBytes = (try? await ProgressStore().sizeOnDisk()) ?? 0
         let finished = ((try? await ProgressStore().recent(limit: .max)) ?? [])

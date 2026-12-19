@@ -14,7 +14,7 @@ A tick means the code exists and a host check asserts it. It does not mean anyon
 - [x] 2.1 iOS rows in `PrivacySettings`, strings in four languages.
 - [x] 2.2 Android rows in `PrivacyGroup`, strings in four languages.
 - [x] 2.3 Android snapshot `Catalogue28ReadingStatisticsTest`, looked at in light, dark and largest.
-- [ ] 2.4 iOS snapshot of Privacy with the rows: needs a simulator.
+- [x] 2.4 iOS snapshot of Privacy with the rows, entry 34 (`FeatureScreenCatalogueTests`), looked at in light, dark and largest. It draws fixed figures through `PrivacySettings.fixedFigures`, so the cache and history sizes of the device do not change the image.
 
 ## 3. Release notes and gates
 

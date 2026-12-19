@@ -48,6 +48,8 @@ struct SelectionMenu: View {
                 action("annotations.lookUp", "character.book.closed", onLookUp)
                 action("annotations.translate", "translate", onTranslate)
             }
+            // Icons only: at the largest text size five of them are wider than the screen.
+            .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
         }
         .padding(StoryArcSpace.md)
     }

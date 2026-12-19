@@ -1,5 +1,6 @@
 internal import SwiftUI
 
+internal import DesignSystem
 internal import StoryArcCore
 
 // `ebook-reader`, *Story so far*: the row, the offer and the sheet. The work is in
@@ -26,7 +27,10 @@ extension EpubReaderView {
 
 /// Plain text in a system sheet. Closing it cancels the work, because `.task` ends.
 struct RecapSheet: View {
+    @Environment(\.theme) private var theme
     let model: EpubReaderModel
+    /// False for a snapshot that draws a state it set, so the task does not replace it.
+    var makesRecap = true
 
     var body: some View {
         NavigationStack {
@@ -38,11 +42,11 @@ struct RecapSheet: View {
                     case let .done(recap):
                         Text(verbatim: recap.text)
                         if recap.isPartial {
-                            Text("recap.partial", bundle: .module).foregroundStyle(.secondary)
+                            Text("recap.partial", bundle: .module).foregroundStyle(theme.palette.textSecondary)
                         }
                         Text("recap.label", bundle: .module)
                             .font(.footnote)
-                            .foregroundStyle(.secondary)
+                            .foregroundStyle(theme.palette.textSecondary)
                     case .failed:
                         Text("recap.failed", bundle: .module)
                     }
@@ -61,7 +65,7 @@ struct RecapSheet: View {
             }
         }
         .presentationDetents([.medium, .large])
-        .task { await model.makeRecap() }
+        .task { if makesRecap { await model.makeRecap() } }
     }
 }
 

@@ -25,7 +25,7 @@ A tick means the code exists and a host check asserts it. It does not mean anyon
 - [x] 4.1 iOS button in `CatalogueDetailView`, string in four languages.
 - [x] 4.2 Android button in `CatalogueDetailScreen`, string in four languages.
 - [x] 4.3 Android snapshot of the detail with the button, looked at in light and dark.
-- [ ] 4.4 iOS snapshot of the detail with the button: needs a simulator.
+- [x] 4.4 iOS snapshot of the detail with the button, entry 29 (`FeatureScreenCatalogueTests`), looked at in light, dark and largest. The label was the accent on its own tint (3.9:1 light, 3.5:1 dark): now the primary text colour. The cover fills most of the first screen, so the actions sit at the bottom edge; that is the layout of every catalogue entry.
 
 ## 5. Open checks
 

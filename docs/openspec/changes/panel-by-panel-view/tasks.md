@@ -30,6 +30,6 @@ watched it work on a device.
 
 - [x] 5.1 `RELEASE_NOTES.md` line in four languages, if the Play text stays under 500 characters.
 - [ ] 5.2 Device check on a phone, both platforms: a real comic page steps through its panels in order, an RTL manga page steps right to left, Reduce Motion and e-ink change panels with no animation.
-- [ ] 5.3 iOS snapshot of the Settings Reading row, on a simulator.
-- [ ] 5.4 iOS snapshot of a focused panel, on a simulator.
+- [x] 5.3 iOS snapshot of the Settings Reading group with the *Panel by panel* row, entry 35 (`FeatureScreenCatalogueTests`), looked at in light, dark and largest. No fault.
+- [ ] 5.4 iOS snapshot of a focused panel, on a simulator. Open: `ReaderView` loads its pages through the reader model, and no fixture page with detected panels is wired into a snapshot. Needs a fixture page and a seam in `ReaderPanels`.
 - [ ] 5.5 The wave's checks pass on the merged result.

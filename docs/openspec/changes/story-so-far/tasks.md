@@ -26,7 +26,7 @@ watched it work on a device.
 
 ## 5. Open, needs a device
 
-- [ ] 5.1 Record the iOS snapshot of the recap sheet on a simulator: `pnpm snap:ios:record`.
+- [x] 5.1 iOS snapshots of the recap sheet, entries 36a (a stub result) and 36b (could not make a recap), looked at in light, dark and largest. The two grey lines were 4.2:1 in light: now `textSecondary`.
 - [ ] 5.2 Device check on an Apple Intelligence iPhone with iOS 26: the row appears, the recap is made with Airplane Mode on, and a book not opened for 7 days shows the offer.
 - [ ] 5.3 Device check on a device without the model: no row, no offer, no error.
 - [ ] 5.4 Check a real EPUB: the recap holds nothing from after the position.

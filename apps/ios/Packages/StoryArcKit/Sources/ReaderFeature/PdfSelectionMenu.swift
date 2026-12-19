@@ -31,7 +31,7 @@ struct PdfSelectionMenu: View {
             // before they mark it.
             Text(text)
                 .textRole(.caption)
-                .foregroundStyle(.white)
+                .storyArcGlassText(.primary)
                 .lineLimit(2)
                 .frame(maxWidth: .infinity, alignment: .leading)
 
@@ -44,7 +44,7 @@ struct PdfSelectionMenu: View {
                         Circle()
                             .fill(colour.swatch)
                             .frame(width: 28, height: 28)
-                            .overlay(Circle().strokeBorder(.white.opacity(0.6), lineWidth: 0.5))
+                            .overlay(Circle().strokeBorder(.secondary, lineWidth: 0.5))
                             .hitRegion()
                     }
                     .buttonStyle(.plain)
@@ -55,6 +55,8 @@ struct PdfSelectionMenu: View {
 
                 action("reader.pdf.deselect", "xmark", onDismiss)
             }
+            // Icons only: at the largest text size five of them are wider than the screen.
+            .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
 
             HStack(spacing: StoryArcSpace.lg) {
                 action("reader.pdf.note", "square.and.pencil", onNote)
@@ -64,6 +66,7 @@ struct PdfSelectionMenu: View {
                 action("reader.pdf.translate", "translate", onTranslate)
                 Spacer()
             }
+            .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
         }
         .padding(StoryArcSpace.md)
         .storyArcGlass(in: RoundedRectangle(cornerRadius: StoryArcRadius.md))
@@ -85,7 +88,7 @@ struct PdfSelectionMenu: View {
             .hitRegion()
         }
         .buttonStyle(.plain)
-        .foregroundStyle(.white)
+        .storyArcGlassText(.primary)
         .accessibilityLabel(Text(key, bundle: .module))
     }
 }

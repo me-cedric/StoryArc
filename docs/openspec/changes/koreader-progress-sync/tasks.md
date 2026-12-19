@@ -21,7 +21,8 @@ A tick means the code exists and a host check asserts it. It does not mean anyon
 - [x] 3.2 Pull when a book opens and push on save, EPUB, PDF and page-based comics. Both platforms, for a file on the device. The decision is host-tested (`KosyncSyncTest`, `KosyncSyncTests`); no reader was run.
 - [x] 3.3 Grey state for an unreachable server. Android snapshot `kosync-rows-unreachable`; the sentence table is tested on both platforms.
 - [x] 3.4 Snapshot tests of the new rows: Android (`Catalogue12KosyncRowsTest`, form and unreachable, light, dark and largest).
-- [ ] 3.4a The iOS snapshot of `KosyncSettingsSection` needs a simulator: record it with `pnpm snap:ios:record` and look at it.
+- [x] 3.4a iOS snapshots of `KosyncSettingsSection`, entries 33a (no account) and 33b (account, server did not answer), looked at in light, dark and largest. *Turn off* is now in the destructive style.
+- [ ] 3.4b iOS: confirm before *Turn off*. It deletes the stored key at once and the reader must type the password again; a confirmation dialog is not built.
 - [x] 3.5 `scripts/kosync-server.mjs` on port 5002, row in AGENTS.md section 7. Self-test in `pnpm lint`. Client tests: `KosyncClientTest` (local server) and `KosyncClientTests` (stubbed transport).
 - [x] 3.5a Certificate pins: the Android client installs `OpdsTrust` before anything connects (`KosyncTrustTest`, with a body request); the iOS client uses `OpdsTrustDelegate`. Settings describe an untrusted certificate and offer to trust it.
 - [x] 3.5b Review fixes, both platforms, case for case: a pull has a 4 second connect and read timeout (`KosyncClientTest`, `KosyncClientTests`); a book is not pushed in a session until its pull was answered or a local record existed (`KosyncSyncTest`, `KosyncSyncTests`); no redirect is followed; only `http` and `https`, clear text only to a local host (`KosyncAddress`); a body over 1 MiB is unreachable. Each test was seen to fail with its fix removed.
