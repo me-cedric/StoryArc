@@ -27,7 +27,7 @@ watched it work on a device or against a real Komga server.
 - [x] 3.1 `SourceKind.komgaServer` and every exhaustive `switch` and `when` on both platforms.
 - [x] 3.2 Add sheet with address, API key or user name and password; the secret goes to the secure store.
 - [x] 3.3 Libraries and series browser with paging; grey when unreachable.
-- [~] 3.4 Snapshot of the add sheet in light and dark. Android recorded and looked at (`Catalogue31AddKomgaSheetTest`). iOS is open: it needs a simulator.
+- [x] 3.4 Snapshot of the add sheet in light and dark. Android recorded and looked at (`Catalogue31AddKomgaSheetTest`). iOS: entry 31 (`SourceSheetCatalogueTests`), looked at in light, dark and largest. The large title was cut to "Komga serv..." at the largest size: now an inline title.
 - [x] 3.5 Four-language strings on both platforms.
 
 ## 4. Read a book

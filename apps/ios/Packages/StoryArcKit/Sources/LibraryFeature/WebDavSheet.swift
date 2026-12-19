@@ -28,7 +28,10 @@ public struct WebDavSheet: View {
                     TextField(
                         String(localized: "webdav.address.label", bundle: .module.inChosenLanguage, locale: .storyArc),
                         text: Binding(get: { connection.address }, set: { connection.address = $0 }),
-                        prompt: Text("webdav.address.prompt", bundle: .module)
+                        // Verbatim: a localised `Text` turns the URL into a link, drawn blue like a typed value.
+                        prompt: Text(verbatim: String(
+                            localized: "webdav.address.prompt", bundle: .module.inChosenLanguage, locale: .storyArc
+                        ))
                     )
                     .autocorrectionDisabled()
                     #if os(iOS)

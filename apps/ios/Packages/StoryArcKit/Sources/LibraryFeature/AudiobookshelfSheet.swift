@@ -69,6 +69,9 @@ public struct AudiobookshelfSheet: View {
             .background(theme.palette.surfaceCanvas)
             .scrollsAboveKeyboard()
             .navigationTitle(Text("audiobookshelf.title", bundle: .module))
+            #if os(iOS)
+            .navigationBarTitleDisplayMode(.inline)
+            #endif
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button(role: .cancel) { dismiss() }

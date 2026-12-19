@@ -56,7 +56,7 @@ on a device.
       `node scripts/audiobookshelf-server.mjs --self-test` passes, and fails by name when the
       newer-record rule, the token check or the password check is removed.
 - [ ] 6.2 Run against a real Audiobookshelf server: login, browse, download, play, progress.
-- [ ] 6.3 `pnpm snap:ios:record` for the add-server sheet on a simulator, and look at the image.
+- [x] 6.3 iOS snapshot of the add-server sheet, entry 32 (`SourceSheetCatalogueTests`), looked at in light, dark and largest. The large title was cut at the largest size: now an inline title.
 - [x] 6.5 iOS pin test against a self-signed server (`AudiobookshelfTrustTests`). It proves that
       the per-task delegate forwards the challenge to `OpdsTrustDelegate`: with the forwarding
       replaced by default handling, all three cases fail. The server helper is a copy of the one
@@ -64,7 +64,7 @@ on a device.
 - [x] 6.4 `RELEASE_NOTES.md`: Audiobookshelf is in the "New sources" line, four languages.
 - [ ] 6.6 Run the mock (`node scripts/audiobookshelf-server.mjs packages/test-fixtures`) with an
       Android emulator and an iOS simulator: add, browse, download, play, close, reopen.
-- [ ] 6.7 Snapshot tests for the library list, book list and book detail, on both platforms.
+- [ ] 6.7 Snapshot tests for the library list, book list and book detail, on both platforms. iOS: open. `AudiobookshelfBrowserView`, `AudiobookshelfBookList` and `AudiobookshelfBookDetail` load through `AudiobookshelfClient` into private `@State`, so a fixture needs a seam first (an injected loader).
 - [ ] 6.8 Remove `AudiobookshelfAccountStore` on both platforms: the single-account flow of
       section 2.4 is replaced by the Source kind and nothing calls it.
 - [x] 6.9 iOS: a downloaded Audiobookshelf book is not in the library after a relaunch (its folder
