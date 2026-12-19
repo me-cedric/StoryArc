@@ -369,7 +369,11 @@ struct AddSourceButton: View {
             item(.audiobookshelfServer, onAddAudiobookshelf)
             item(.networkShare, onAddShare)
         } label: {
+            // The whole row opens the menu: a menu in a list row takes the touch of its text
+            // only, so the label fills the row and says so.
             Text("sources.add", bundle: .module)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .contentShape(.rect)
         }
     }
 
