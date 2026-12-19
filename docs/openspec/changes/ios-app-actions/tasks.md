@@ -20,7 +20,8 @@ A tick means the code exists and a host check asserts it. It does not mean anyon
 
 ## 4. On a device
 
-- [ ] 4.1 Siri, Shortcuts and Spotlight list the four actions and run each one, on a device with a book in progress and on one with none. Needs a simulator or a device.
+- [~] 4.1 Siri, Shortcuts and Spotlight list the four actions and run each one, on a device with a book in progress and on one with none. Needs a simulator or a device.
+  Seen (2026-12-19, iPhone 17 Pro simulator, iOS 27.0): the Shortcuts app lists the four actions, and Continue reading opens the book in progress. Not seen: Siri, Spotlight, the other three actions, a device with no book.
 - [ ] 4.2 Each phrase works in en, fr, de and es.
 
 ## Follow-up for another change

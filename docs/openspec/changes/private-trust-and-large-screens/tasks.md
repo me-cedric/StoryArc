@@ -22,7 +22,8 @@ watched it work on a device.
 - [x] 3.2 `KavitaClient` delegate and `defaultPins`; `takeRefusal()` public; app sets `defaultPins`.
 - [x] 3.3 `KavitaConnection` step and `trustCertificate()`; `KavitaSheet` warning; `describe` branch.
 - [x] 3.4 Remove the Kavita system-trust string (four languages) and its row.
-- [ ] 3.5 Re-record the iOS snapshot `Catalogue10SourcesList` on a simulator: `pnpm snap:ios:record`. The row lost one line.
+- [x] 3.5 Re-record the iOS snapshot `Catalogue10SourcesList` on a simulator: `pnpm snap:ios:record`. The row lost one line.
+  Done 2026-12-19: recorded again after the KOReader sync form moved to one row; light, dark and largest looked at.
 
 ## 4. Close
 

@@ -30,7 +30,8 @@ A tick means the code exists and a host check asserts it. It does not mean anyon
 
 ## 4. Release notes and gates
 
-- [ ] 4.1 One line in `RELEASE_NOTES.md`, four languages. Not added: Play's text in fr-FR is 496 characters now, and any line passes 500. Add it when a release makes room.
+- [x] 4.1 One line in `RELEASE_NOTES.md`, four languages. Not added: Play's text in fr-FR is 496 characters now, and any line passes 500. Add it when a release makes room.
+  Done: the unreleased notes were regrouped and carry the sync line in four languages.
 - [ ] 4.2 `pnpm lint`, `pnpm spec:validate`, `pnpm spec:guard`.
 
 ## Notes

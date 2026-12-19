@@ -18,7 +18,8 @@ watched it work on a device.
 - [x] 2.2 `SelectionMenu` and `PdfSelectionMenu` actions; state and modifiers in `EpubReaderView` and `PdfTextControls`.
 - [x] 2.3 Four-language strings in both catalogues.
 - [x] 2.4 iOS snapshots of the selection menus: both are app views, so entries 37a (`SelectionMenu`) and 37b (`PdfSelectionMenu` over a white page) are in `FeatureScreenCatalogueTests`, looked at in light, dark and largest. Faults fixed: the PDF menu drew white icons on glass over a white page (now `storyArcGlassText`), and five icons ran off the screen at the largest size (icon rows capped at `xxxLarge`). The system Look Up and Translate sheets are not drawn.
-- [ ] 2.5 Device check on iOS 26: Look Up opens the dictionary, Translate opens the translation sheet, from the EPUB popover and from the PDF menu.
+- [~] 2.5 Device check on iOS 26: Look Up opens the dictionary, Translate opens the translation sheet, from the EPUB popover and from the PDF menu.
+  Seen (2026-12-19, iPhone 17 Pro simulator, iOS 27.0): from the EPUB popover, Look up opens the system dictionary sheet with the word, and Translate opens the system translation sheet. Not seen: the PDF menu, a real device. The system sheet says the text is sent to Apple unless offline translation is on, then asks to continue; its text is cut at both edges on this simulator.
 
 ## 3. Release notes
 

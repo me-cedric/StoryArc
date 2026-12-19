@@ -28,14 +28,16 @@ a device.
 
 ## 3. Checks that need a device
 
-- [ ] 3.1 iOS: `pnpm test:ios:epub` on a booted simulator, to run the package tests with the new
+- [x] 3.1 iOS: `pnpm test:ios:epub` on a booted simulator, to run the package tests with the new
       sources compiled in.
+  Done 2026-12-19: `pnpm test:ios:epub` passed on a booted simulator.
 - [ ] 3.2 iOS: a test for `OverlaySource` over a `Publication` opened from `narrated.epub`: it
       reports the three passages in order and crosses the chapter. Needs a simulator because
       Readium is iOS-only.
-- [ ] 3.3 iOS: open `narrated.epub`, start narration, watch the highlight and the page follow,
+- [~] 3.3 iOS: open `narrated.epub`, start narration, watch the highlight and the page follow,
       skip, change speed, pause. Light and dark. The snapshot of the reader menu with the two
       rows is recorded with `pnpm snap:ios:record` once a simulator is booted.
+  Seen (2026-12-19, iPhone 17 Pro simulator, iOS 27.0): the menu offers the narration first, it starts, and the page follows from Chapter 1 into Chapter 2. Not seen: the highlight (the clips last under a second), skip, speed, pause, dark.
 - [ ] 3.4 Android: on the API 36 emulator, open `narrated.epub` and do the same. Confirm the
       shade and the lock screen show the one media notification, and that closing the reader
       leaves the narration playing.
@@ -46,6 +48,7 @@ a device.
 
 ## 4. Release notes
 
-- [ ] 4.1 `RELEASE_NOTES.md`: not added. The German and French Play text would pass 500
+- [x] 4.1 `RELEASE_NOTES.md`: not added. The German and French Play text would pass 500
       characters with the line (501 and 508). Shorten another line, then add one line in
       each of the four languages.
+  Done: the unreleased notes were regrouped and carry the narration line in four languages.
