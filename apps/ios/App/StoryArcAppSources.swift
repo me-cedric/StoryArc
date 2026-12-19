@@ -54,9 +54,7 @@ extension StoryArcApp {
     /// exactly what "a source removal is undone by the next queue save" describes.
     func removeDownloads(of source: Source) {
         // The Audiobookshelf book folders have no download record, so the queue never names them.
-        if let root = DownloadQueue.shared().store?.directory {
-            AudiobookshelfSession.removeBooks(of: source.id, under: root)
-        }
+        AudiobookshelfSession.removeBooks(of: source.id, under: downloadStore.directory)
         let removed = DownloadQueue.shared().removingAll(from: source.id)
         guard !removed.isEmpty else { return }
         downloads = DownloadQueue.shared().library

@@ -117,7 +117,7 @@ public final class AudiobookshelfSession {
 
     /// Deletes the books of one source under the download tree. A book folder has no download record,
     /// so removing the source's downloads never reached it. The item folder goes when it is empty.
-    public nonisolated static func removeBooks(of sourceID: UUID, under root: URL) {
+    nonisolated public static func removeBooks(of sourceID: UUID, under root: URL) {
         let manager = FileManager.default
         let list = { (url: URL) in (try? manager.contentsOfDirectory(at: url, includingPropertiesForKeys: nil)) ?? [] }
         for itemFolder in list(root) where itemFolder.lastPathComponent.hasPrefix("audiobookshelf-") {
