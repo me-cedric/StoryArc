@@ -119,41 +119,58 @@ These draw states that a later task owed a frame for. Each has a light and a dar
 ### Catalogue entry with page streaming (2026-12-18)
 
 `opds-page-streaming` task 4.3. The actions of a catalogue entry that offers OPDS-PSE page
-streaming beside its download. Android only for now: the iOS snapshot needs a simulator and is an
-open task of the change.
+streaming beside its download. The iOS snapshot (task 4.4) draws the whole detail page; the cover
+fills most of the first screen, so the actions sit at the bottom edge and the formats below them.
 
-| No. | Screen | Android images |
-| --- | --- | --- |
-| 29 | Catalogue entry actions with *Read without downloading* | `:feature:library` `Catalogue29CatalogueStreamActionsTest`, `29-catalogue-stream-actions` |
+| No. | Screen | iOS snapshot test | iOS images | Android images |
+| --- | --- | --- | --- | --- |
+| 29 | Catalogue entry actions with *Read without downloading* | `FeatureScreenCatalogueTests/testCatalogue29CatalogueStreamActions` | `FeatureScreenCatalogueTests/29-catalogue-stream-actions` | `:feature:library` `Catalogue29CatalogueStreamActionsTest`, `29-catalogue-stream-actions` |
 
 ### Add a WebDAV folder (2026-12-18)
 
-`webdav-source` task 1.7. The sheet that adds a WebDAV folder, at rest. Android only for now: the
-iOS snapshot needs a simulator and is an open task of the change. The sheet's scrim and drag handle
-belong to the system window and are not drawn.
+`webdav-source` tasks 1.7 and 2.5b. The sheet that adds a WebDAV folder, at rest. The sheet's scrim
+and drag handle belong to the system window and are not drawn. The folder browser has no entry: it
+loads its rows through a client into private state, so a fixture listing needs a new seam.
 
-| No. | Screen | Android images |
-| --- | --- | --- |
-| 30 | Add a WebDAV folder sheet | `:feature:library` `Catalogue30AddWebDavSheetTest`, `30-add-webdav-sheet` |
+| No. | Screen | iOS snapshot test | iOS images | Android images |
+| --- | --- | --- | --- | --- |
+| 30 | Add a WebDAV folder sheet | `SourceSheetCatalogueTests/testCatalogue30AddWebDavSheet` | `SourceSheetCatalogueTests/30-add-webdav-sheet` | `:feature:library` `Catalogue30AddWebDavSheetTest`, `30-add-webdav-sheet` |
 
 ### Add a Komga server sheet (2026-12-18)
 
-`komga-server` task 3.4. The sheet that adds a Komga server, at rest. Android only for now: the iOS
-snapshot needs a simulator and is an open task of the change. The sheet's scrim and drag handle
-belong to the system window and are not drawn.
+`komga-server` task 3.4. The sheet that adds a Komga server, at rest. The sheet's scrim and drag
+handle belong to the system window and are not drawn.
 
-| No. | Screen | Android images |
-| --- | --- | --- |
-| 31 | Add a Komga server sheet | `:feature:library` `Catalogue31AddKomgaSheetTest`, `31-add-komga-sheet` |
+| No. | Screen | iOS snapshot test | iOS images | Android images |
+| --- | --- | --- | --- | --- |
+| 31 | Add a Komga server sheet | `SourceSheetCatalogueTests/testCatalogue31AddKomgaSheet` | `SourceSheetCatalogueTests/31-add-komga-sheet` | `:feature:library` `Catalogue31AddKomgaSheetTest`, `31-add-komga-sheet` |
 
 ### Add an Audiobookshelf server sheet (2026-12-18)
 
-`audiobookshelf-server` task 3.1. The sheet that adds an Audiobookshelf server, at rest. Android
-only for now: the iOS snapshot needs a simulator and is an open task of the change.
+`audiobookshelf-server` tasks 3.1 and 6.3. The sheet that adds an Audiobookshelf server, at rest.
+The library list, book list and book detail have no entry: they load through a client into
+private state, so a fixture needs a new seam (task 6.7).
 
-| No. | Screen | Android images |
-| --- | --- | --- |
-| 32 | Add an Audiobookshelf server sheet | `:feature:library` `Catalogue32AddAudiobookshelfSheetTest`, `32-add-audiobookshelf-sheet` |
+| No. | Screen | iOS snapshot test | iOS images | Android images |
+| --- | --- | --- | --- | --- |
+| 32 | Add an Audiobookshelf server sheet | `SourceSheetCatalogueTests/testCatalogue32AddAudiobookshelfSheet` | `SourceSheetCatalogueTests/32-add-audiobookshelf-sheet` | `:feature:library` `Catalogue32AddAudiobookshelfSheetTest`, `32-add-audiobookshelf-sheet` |
+
+### Screens of the changes of 2026-12 (iOS only, 2026-12-19)
+
+All in `FeatureScreenCatalogueTests`, with fixture data and no network. Each has a light, a dark
+and a largest-text image. The recap sheet sets its state on the model and does not ask the system
+model.
+
+| No. | Screen | iOS snapshot test | iOS images |
+| --- | --- | --- | --- |
+| 33a | KOReader sync form with no account (`koreader-progress-sync` 3.4a) | `testCatalogue33aKosyncNoAccount` | `33a-kosync-no-account` |
+| 33b | KOReader sync with an account and a server that did not answer: grey status, *Turn off* in the destructive style | `testCatalogue33bKosyncUnreachable` | `33b-kosync-unreachable`. At the largest size the address breaks inside the port number |
+| 34 | Settings, Privacy, with the reading statistics rows (`reading-statistics` 2.4), fixed figures | `testCatalogue34SettingsPrivacy` | `34-settings-privacy` |
+| 35 | Settings, Reading, with the *Panel by panel* row (`panel-by-panel-view` 5.3) | `testCatalogue35SettingsReading` | `35-settings-reading` |
+| 36a | Recap sheet with a stub result, partial (`story-so-far` 5.1) | `testCatalogue36aRecapSheet` | `36a-recap-sheet` |
+| 36b | Recap sheet, *A recap could not be made here.* | `testCatalogue36bRecapFailed` | `36b-recap-failed` |
+| 37a | EPUB selection menu: five colours and five verbs (`look-up-and-translate` 2.4) | `testCatalogue37aEpubSelectionMenu` | `37a-epub-selection-menu` |
+| 37b | PDF selection menu over a white page | `testCatalogue37bPdfSelectionMenu` | `37b-pdf-selection-menu` |
 
 ### Foldable postures (2026-10-24)
 
