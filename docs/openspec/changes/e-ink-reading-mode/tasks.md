@@ -22,4 +22,5 @@ watched it work on a device.
 ## 4. Close
 
 - [ ] 4.1 Device check on an e-ink Android device: taps turn with no animation, chrome appears with no fade, EPUB is black on white.
+  Seen (2026-12-19, API 36 emulator, not an e-ink device): the E-ink screen switch turns on, the launcher resolves to `MainActivityInk`, and an EPUB opens black on white with the Bold theme. Still open: an e-ink device, and the animation and fade judged by eye.
 - [x] 4.2 No catalogue entry draws the Reading group (09 draws the Settings root), so no snapshot changes. `pnpm test:android` passes.

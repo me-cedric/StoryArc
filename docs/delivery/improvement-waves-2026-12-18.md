@@ -51,7 +51,8 @@ television client (a new platform under ADR-0001).
 ## Device check, 2026-12-19
 
 Run on an iPhone 17 Pro simulator (iOS 27.0) and on an API 36 emulator, against the mock
-servers on ports 4450, 5002, 5003 and 5004. No real device and no real server was used.
+servers on ports 4444, 4445, 4450, 5001, 5002, 5003 and 5004 (Kavita on 5001 because macOS
+takes 5000). No real device and no real server was used.
 Each change's `tasks.md` carries a dated note of what was seen and what was not.
 
 Seen to work on iOS: KOReader sync (pull on open, push on a page turn), Komga and
@@ -60,7 +61,15 @@ Komga), Look up, Translate, reading statistics, EPUB narration with the page fol
 four App Shortcuts. `pnpm test:ios:epub` and `pnpm snap:ios` pass.
 
 Seen to work on Android: Komga (add, titles in the library, keep, read, progress write on the
-back gesture), the Reading settings for e-ink and panels, reading statistics.
+back gesture), Audiobookshelf (add, titles in the library, keep, listen, restart, resume,
+progress write), WebDAV (add, titles in the library, read a title, open an EPUB, download it),
+KOReader sync for a book on the device (pull on open, push on open and a page turn), Look up
+and Translate (both open the system handler), narration (starts, the page follows from
+Chapter 1 into Chapter 2, the passage is shaded, one media notification and a playing
+session), the Reading settings for e-ink (black on white, Bold theme) and panels (a page with
+no panels stays whole and a tap turns one page), reading statistics, the rotation lock in the
+comic reader (the window stays at 1080x2400 while the device rotates), a rotation of the EPUB
+reader (it reflows and keeps the place), and the add sheets opened expanded.
 `connectedDebugAndroidTest` passes.
 
 Defects that only the running app showed, all fixed on this branch:
@@ -74,12 +83,21 @@ Defects that only the running app showed, all fixed on this branch:
   any server when the Android reader closed with the back gesture. The second one is older
   than this branch and covered Kavita too.
 - A series page opened under the shelf of its source (iOS). Older than this branch.
+- On Android every add sheet opened at half height and hid the result of Connect below the
+  fold. It now opens with its result and action in view.
 
-Not checked: the Live Activity and the Live Update, panel-by-panel reading on a real comic,
-OPDS page streaming (the mock has no route), WebDAV add and browse, the highlight during
-narration, Siri and Spotlight, the recap (needs Apple Intelligence), both watches, an e-ink
-device, and on Android: KOReader sync, Audiobookshelf, narration, Look up and Translate, a
-restart with a kept book, a rotation of the reader.
+Not checked: the Live Activity and the Live Update (the mock download is 1 kB and finishes at
+once), panel-by-panel reading on a real comic, OPDS page streaming (the mock has no route),
+Siri and Spotlight, the recap (needs Apple Intelligence), both watches, an e-ink device, the
+reader orientation lock on an API 37 tablet, and on Android: the PDF Look up and Translate
+bar, the system handler behind its Google consent page, WebDAV stream, offline grey, a
+rejected password and a Nextcloud, KOReader sync against a real server and for a book not on
+the device, and narration seen past the fixture's 1.5 seconds (pause, skip, speed, the shade
+and lock screen, and closing the reader while it plays).
+
+An open observation from the walk, not investigated: after `Download it` on `narrated.epub`
+from WebDAV and an app restart, Library and Search show two rows for the same file, `narrated`
+(`From 10.0.2.2/dav`) and `Narrated` (`On this device`).
 
 Owner decisions that the check raised: the system Translate sheet sends the text to Apple
 unless offline translation is on, while the Privacy screen says data leaves only to the

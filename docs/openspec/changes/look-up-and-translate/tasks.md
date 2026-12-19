@@ -10,7 +10,8 @@ watched it work on a device.
 - [x] 1.3 `PdfSelectionBar` buttons and `PdfTextLayers` wiring.
 - [x] 1.4 Four-language strings in `feature/epubreader` and `feature/reader`.
 - [ ] 1.5 Re-record the Android snapshot of the PDF selection bar, if one exists: `pnpm snap:android:record`. No snapshot of `PdfSelectionBar` or `SelectionActions` existed at the start of this change.
-- [ ] 1.6 Device check on API 36: both items appear in the EPUB selection bar and the PDF bar, and open the system handler.
+- [~] 1.6 Device check on API 36: both items appear in the EPUB selection bar and the PDF bar, and open the system handler.
+  Seen (2026-12-19, API 36 emulator): in the EPUB selection bar both items appear. Look up opens `com.google.android.googlequicksearchbox/.ImplicitDefineSearchEntrypointInternal` and Translate opens `.ImplicitTranslateSearchEntrypointInternal`; both show the Google consent page on this image before any word or translation. Not seen: the PDF bar, and a system app that answers the intent without a consent page.
 
 ## 2. iOS
 

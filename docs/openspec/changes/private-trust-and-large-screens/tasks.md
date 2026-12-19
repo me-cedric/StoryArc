@@ -7,7 +7,8 @@ watched it work on a device.
 
 - [x] 1.1 `ReaderOrientationLockTest`: `systemHonoursOrientation(599)` is true, `600` and `840` are false. `feature/reader/.../ReaderControls.kt`.
 - [x] 1.2 Draw the lock switch only when the rule says yes. `ReaderControls.kt`.
-- [ ] 1.3 Device check on an API 37 tablet: the menu has no lock switch; on a phone it has one.
+- [~] 1.3 Device check on an API 37 tablet: the menu has no lock switch; on a phone it has one.
+  Seen (2026-12-19, API 36 phone emulator, smallest width 420 dp): the comic reader menu shows *Lock rotation*; with it on, changing the device rotation kept the window at 1080x2400. Not seen: an API 37 tablet (the menu with no lock switch) and the API 37 behaviour.
 
 ## 2. Kavita certificate trust (Android)
 

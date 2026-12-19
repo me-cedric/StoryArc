@@ -38,9 +38,10 @@ a device.
       skip, change speed, pause. Light and dark. The snapshot of the reader menu with the two
       rows is recorded with `pnpm snap:ios:record` once a simulator is booted.
   Seen (2026-12-19, iPhone 17 Pro simulator, iOS 27.0): the menu offers the narration first, it starts, and the page follows from Chapter 1 into Chapter 2. Not seen: the highlight (the clips last under a second), skip, speed, pause, dark.
-- [ ] 3.4 Android: on the API 36 emulator, open `narrated.epub` and do the same. Confirm the
+- [~] 3.4 Android: on the API 36 emulator, open `narrated.epub` and do the same. Confirm the
       shade and the lock screen show the one media notification, and that closing the reader
       leaves the narration playing.
+  Seen (2026-12-19, API 36 emulator, `narrated.epub` first streamed from WebDAV, then on the device): the menu offers the narration, it starts, the page moves from Chapter 1 into Chapter 2, the passage on screen is shaded grey while it plays, and the controls show previous, pause, next and stop. Media3 has one session in state `PLAYING` with title `narrated`, and one notification in `dumpsys notification` (id 1001, category `transport`, actions 3). Not seen: the shade and the lock screen themselves, pause, skip or speed (the fixture's clips last 0.4 s, 0.6 s and 0.5 s), and closing the reader during playback.
 - [ ] 3.5 Both: with the network off, narration plays. With a proxy that logs requests, none is
       made while it plays.
 - [ ] 3.6 Android: record a menu snapshot with `pnpm snap:android:record` if the menu is added to

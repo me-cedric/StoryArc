@@ -27,6 +27,7 @@ A tick means the code exists and a host check asserts it. It does not mean anyon
 - [x] 3.5a Certificate pins: the Android client installs `OpdsTrust` before anything connects (`KosyncTrustTest`, with a body request); the iOS client uses `OpdsTrustDelegate`. Settings describe an untrusted certificate and offer to trust it.
 - [x] 3.5b Review fixes, both platforms, case for case: a pull has a 4 second connect and read timeout (`KosyncClientTest`, `KosyncClientTests`); a book is not pushed in a session until its pull was answered or a local record existed (`KosyncSyncTest`, `KosyncSyncTests`); no redirect is followed; only `http` and `https`, clear text only to a local host (`KosyncAddress`); a body over 1 MiB is unreachable. Each test was seen to fail with its fix removed.
 - [ ] 3.6 Device check against a real KOReader sync server.
+  Seen (2026-12-19, API 36 emulator, against `scripts/kosync-server.mjs` on 5002): Test connection sends `GET /users/auth 200`. For an EPUB on the device, opening it sends `GET /syncs/progress/<id> 200` and `PUT /syncs/progress 200`, and a page turn sends another `PUT /syncs/progress 200`. A book still streamed from WebDAV sends nothing (the documented shortcut); after `Download it` and an app restart, the scanned copy on the device syncs. Not seen: a real KOReader sync server, and a conflict between two positions.
 
 ## 4. Release notes and gates
 

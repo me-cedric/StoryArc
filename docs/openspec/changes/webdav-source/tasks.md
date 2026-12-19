@@ -13,7 +13,8 @@ watched it work on a device or against a real WebDAV server.
 - [x] 1.6 Four-language strings for the sheet and the source detail sentence; `WebDavTransportNoteTest`.
 - [x] 1.7 `Catalogue30AddWebDavSheetTest`: the sheet in light, dark and at the largest text size, drawn through `WebDavForm` (the sheet's content, split from the connection so a snapshot can draw it). Catalogue entry 30.
 - [x] 1.8 `WebDavBrowserScreen`, reached from the source tap (`Screen.WebDav`); `WebDavSourceTest` asserts the rows.
-- [ ] 1.9 Device check on API 36 against `scripts/webdav-server.mjs` and a Nextcloud: add, read, stream, download, offline grey, rejected password.
+- [~] 1.9 Device check on API 36 against `scripts/webdav-server.mjs` and a Nextcloud: add, read, stream, download, offline grey, rejected password.
+  Seen (2026-12-19, API 36 emulator, `scripts/webdav-server.mjs` on 4450): add `10.0.2.2/dav` (10 titles in the library), read a title from Library and Search, open `narrated.epub`, and `Download it` (detail then says `On this device, readable with no network`). Not seen: stream, offline grey, a rejected password, a Nextcloud server. The folder-by-folder browser was not reached from the UI: a WebDAV source with ten items is not partial and no row opened it.
 - [x] 1.10 `WebDavTrustTest`: a self-signed server over TLS, driven end to end. The untrusted certificate is refused before any request or password reaches the server, the pinned one lists, a pin for another certificate does not. Seen to fail when the trust check was removed. The same file asserts that `HttpURLConnection` refuses `PROPFIND`, which is why the client is a socket client.
 - [x] 1.11 `WebDavTest`: a redirect whose `Location` is not a URI (a space, a brace) is `NotWebDav`, never an exception. Seen to fail before the fix.
 
