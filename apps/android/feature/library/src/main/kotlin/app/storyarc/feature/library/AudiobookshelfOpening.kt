@@ -27,19 +27,27 @@ import java.util.UUID
  * is the same.
  */
 class AudiobookshelfSession(private val client: () -> AudiobookshelfClient) {
-    private data class Entry(val account: AudiobookshelfAccount, val origin: AbsOrigin)
+    private data class Entry(val account: AudiobookshelfAccount, val origin: AbsOrigin, val progress: ProgressStore?)
 
     private val entries = mutableMapOf<String, Entry>()
     private val gate = AudiobookshelfPushGate()
 
-    internal fun opened(publicationId: String, account: AudiobookshelfAccount, origin: AbsOrigin, hadLocal: Boolean, answered: Boolean) {
-        entries[publicationId] = Entry(account, origin)
+    internal fun opened(
+        publicationId: String,
+        account: AudiobookshelfAccount,
+        origin: AbsOrigin,
+        progress: ProgressStore?,
+        hadLocal: Boolean,
+        answered: Boolean,
+    ) {
+        entries[publicationId] = Entry(account, origin, progress)
         gate.opened(publicationId, hadLocal, answered)
     }
 
     /** Sends a saved position, once the gate allows it. A failed push is sent again by the next save. */
     suspend fun saved(publicationId: String, record: ReadingProgress) {
         val entry = entries[publicationId]?.takeIf { gate.mayPush(publicationId) } ?: return
+        if (!AudiobookshelfSync.mayPush(record, entry.progress?.progress(record.identity))) return
         AudiobookshelfSync.push(client(), entry.account, entry.origin, record)
     }
 }
@@ -105,7 +113,7 @@ internal class AudiobookshelfOpening(
         val local = progress?.progress(publication.identity)
         val pulled = AudiobookshelfSync.pull(client, account, origin, publication.identity, local)
         pulled.save?.let { progress?.save(it) }
-        session.opened(publication.id, account, origin, hadLocal = local != null, answered = pulled.answered)
+        session.opened(publication.id, account, origin, progress, hadLocal = local != null, answered = pulled.answered)
         return Result.Opened(publication, folder.absolutePath)
     }
 

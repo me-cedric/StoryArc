@@ -100,6 +100,16 @@ class AudiobookshelfBookTest {
     }
 
     @Test
+    fun `a start position is not sent over a finished book but a finish and any other save are`() {
+        val start = local(ReadingPosition.Listening(0, 2, 0, 100_000))
+        val done = local(ReadingPosition.Listening(1, 2, 200_000, 200_000)).copy(isFinished = true)
+        assertFalse(AudiobookshelfSync.mayPush(start, done))
+        assertTrue(AudiobookshelfSync.mayPush(done, done))
+        assertTrue(AudiobookshelfSync.mayPush(start, start))
+        assertTrue(AudiobookshelfSync.mayPush(start, null))
+    }
+
+    @Test
     fun `the pull timeout is four seconds`() {
         assertEquals(4_000L, AudiobookshelfSync.PULL_TIMEOUT_MILLIS)
     }

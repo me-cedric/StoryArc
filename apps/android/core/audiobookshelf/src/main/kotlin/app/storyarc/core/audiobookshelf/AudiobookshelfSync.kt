@@ -66,6 +66,14 @@ object AudiobookshelfSync {
     }
 
     /**
+     * Whether a saved position may go. The store keeps finished sticky, so a listener who plays a
+     * finished book again saves start positions that say unfinished, and sending one would erase
+     * the finished flag on the server.
+     */
+    fun mayPush(record: ReadingProgress, stored: ReadingProgress?): Boolean =
+        record.isFinished || stored?.isFinished != true
+
+    /**
      * Sends a saved position. False when it did not go; the next save sends again. Only a
      * listening position is sent, since the server's one number is seconds into the book.
      */
