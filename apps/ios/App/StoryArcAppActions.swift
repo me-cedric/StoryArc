@@ -154,11 +154,11 @@ extension StoryArcApp {
             // seam — `ReadAloudCentre.begin` — because one player owes one platform half.
             centre.adoptSystemPlatform()
             wirePlayerRecording()
+            audiobookshelf.closeGate(for: publication.id)
             centre.begin(
                 SpokenBook(publication: publication, url: url),
                 source: NarratedSource(book)
             )
-
             // The server's position first, so the resume below finds what another device reached.
             await pullFromAudiobookshelf(publication, at: url)
 

@@ -115,6 +115,10 @@ public final class AudiobookshelfSession {
         client = AudiobookshelfClient(pins: pins)
     }
 
+    /// Closes the book's gate at the start of an open: playback begins before the pull ends, and the
+    /// gate of an earlier open of the same book must not let a start position through meanwhile.
+    public func closeGate(for publicationId: String) { gate.close(publicationId) }
+
     /// Asks the server where the reader got to, for at most four seconds, and saves what the
     /// merge rules decide. A book with no local record and no answer may not push this session.
     public func opened(

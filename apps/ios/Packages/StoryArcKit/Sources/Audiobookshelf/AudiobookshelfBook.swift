@@ -189,5 +189,8 @@ public struct AudiobookshelfPushGate: Sendable {
         if hadLocalRecord || pullAnswered { open.insert(publicationId) } else { open.remove(publicationId) }
     }
 
+    /// Closes a book's gate when an open begins: the pull that decides it again comes later.
+    public mutating func close(_ publicationId: String) { open.remove(publicationId) }
+
     public func mayPush(_ publicationId: String) -> Bool { open.contains(publicationId) }
 }

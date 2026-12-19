@@ -106,6 +106,15 @@ struct AudiobookshelfBookTests {
         #expect(AudiobookshelfSync.mayPush(start, over: nil))
     }
 
+    @Test func aGateAnEarlierOpenOpenedIsClosedWhenTheNextOpenBegins() {
+        var gate = AudiobookshelfPushGate()
+        gate.opened("a", hadLocalRecord: true, pullAnswered: true)
+        gate.opened("b", hadLocalRecord: true, pullAnswered: true)
+        gate.close("a")
+        #expect(!gate.mayPush("a"))
+        #expect(gate.mayPush("b"))
+    }
+
     @Test func thePullTimeoutIsFourSeconds() {
         #expect(AudiobookshelfSync.pullTimeout == .seconds(4))
     }
