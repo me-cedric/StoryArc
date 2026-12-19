@@ -8,6 +8,7 @@ import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import app.storyarc.core.designsystem.theme.StoryArcTheme
 import app.storyarc.core.model.Download
+import app.storyarc.core.model.DownloadFailure
 import app.storyarc.core.model.MetadataOrigin
 import app.storyarc.core.model.Publication
 import app.storyarc.core.model.PublicationFormat
@@ -214,6 +215,30 @@ class DetailNeedsCopyTest {
         // Not both. A held transfer described as downloading is the page stating something
         // untrue, and a bare fraction could never have avoided it.
         compose.onNodeWithText("Downloading").assertDoesNotExist()
+    }
+
+    /** A keep that failed says why, in the queue's words, and does not claim to be downloading. */
+    @Test
+    fun `a failed keep says why and does not say downloading`() {
+        show(transfer = transfer(Download.State.Failed(DownloadFailure.Unauthorized.stored, 3)))
+
+        compose.onNodeWithText("This catalogue refused the sign-in it was given.").assertIsDisplayed()
+        compose.onNodeWithText("Downloading").assertDoesNotExist()
+    }
+
+    /** A Komga book of a reachable source has the copy route that a Kavita chapter has. */
+    @Test
+    fun `a Komga book offers the copy as a Kavita chapter does`() {
+        val book = row.copy(
+            identity = PublicationIdentity(
+                serverIdentifier = PublicationIdentity.ServerIdentifier(SOURCE, "book:B1"),
+            ),
+        )
+        val route: (() -> Unit)? = if (ServerBookKeep.canKeep(book) { true }) ({}) else null
+
+        show(copyStart = null, onCopyFromLocation = route)
+
+        compose.onNodeWithText("Download it").assertIsDisplayed()
     }
 
     private fun transfer(state: Download.State) = Download(

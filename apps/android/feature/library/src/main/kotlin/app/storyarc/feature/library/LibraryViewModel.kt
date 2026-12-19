@@ -753,6 +753,20 @@ class LibraryViewModel(
             pins = pins, onKept = ::adoptKept,
         )
 
+    /** Whether the page of this row can offer to keep it: a Komga or Audiobookshelf book whose source holds its secret. */
+    fun canKeepServerBook(publication: Publication): Boolean = ServerBookKeep.canKeep(publication) { id ->
+        _registry.value[id]?.let { KomgaSourcePage.of(it, credentials) ?: AudiobookshelfSourcePage.of(it, credentials) } != null
+    }
+
+    /** Keeps a Komga or Audiobookshelf book the library only lists. iOS's `keepServerBook` is the same. */
+    suspend fun keepServerBook(publication: Publication): String? =
+        ServerBookKeep.keep(
+            getApplication(), publication, _registry.value, credentials, downloadQueue ?: return null, pins, ::adoptKept,
+        )
+
+    /** Where a keep of this row left its record, so the page can read a failure. */
+    fun serverBookRecordId(publication: Publication): String? = ServerBookKeep.recordId(publication)
+
     /** Forgets copies [keepOffline] made, deleting the files with them. */
     fun forgetKept(ids: Set<String>) = KeepOffline.forget(downloads, ids, downloadQueue)
 }

@@ -545,6 +545,16 @@ internal fun DetailMainPane(
         // indeterminate bar, not a bar at zero: `offline-downloads` calls a fabricated size
         // worse than an honest blank.
         transfer?.let { record ->
+            val failed = record.state as? Download.State.Failed
+            // A keep that failed says why, in the queue's words, and is not "downloading".
+            if (failed != null) {
+                Text(
+                    text = DownloadFailureWords.sentence(LocalContext.current, failed.reason),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.error,
+                )
+                return@let
+            }
             val paused = record.state as? Download.State.Paused
             val waiting = when (paused?.reason) {
                 Download.Pause.WAITING_FOR_WIFI -> stringResource(R.string.downloads_paused_waiting_for_wifi)

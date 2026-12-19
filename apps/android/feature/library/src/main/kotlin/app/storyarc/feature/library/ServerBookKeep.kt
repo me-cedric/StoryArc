@@ -13,6 +13,7 @@ import app.storyarc.core.model.SourceRegistry
 import app.storyarc.core.persistence.CredentialStore
 import app.storyarc.core.persistence.KomgaProgressStore
 import java.io.IOException
+import java.util.UUID
 
 /**
  * Keeping a book of a Komga or an Audiobookshelf server that the library only lists.
@@ -38,6 +39,23 @@ internal object ServerBookKeep {
     }
 
     fun isServerBook(remoteId: String): Boolean = remoteId.startsWith(BOOK) || remoteId.startsWith(ABS)
+
+    /** Whether the page can offer to keep this row: a server book whose source [isReachable] says holds its secret. */
+    internal fun canKeep(publication: Publication, isReachable: (UUID) -> Boolean): Boolean {
+        val server = publication.identity.serverIdentifier ?: return false
+        return isServerBook(server.remoteId) && isReachable(server.sourceId)
+    }
+
+    /** The id a keep of this row leaves its record under, which is where the page reads a failure. */
+    internal fun recordId(publication: Publication): String? {
+        val server = publication.identity.serverIdentifier ?: return null
+        return when {
+            server.remoteId.startsWith(BOOK) ->
+                KomgaOpening.downloadId(server.remoteId.removePrefix(BOOK), server.sourceId)
+            server.remoteId.startsWith(ABS) -> publication.id
+            else -> null
+        }
+    }
 
     /**
      * The queue's id for what it kept, which is what an undo takes back. Null when the server did

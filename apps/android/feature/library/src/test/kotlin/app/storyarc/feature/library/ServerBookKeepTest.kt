@@ -19,6 +19,8 @@ import java.util.UUID
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -110,5 +112,27 @@ class ServerBookKeepTest {
         assertEquals(DownloadFailure.Http(404), ServerBookKeep.reason(AbsError.NotFound()))
         assertEquals(DownloadFailure.Unauthorized, ServerBookKeep.reason(AbsError.Refused()))
         assertEquals(DownloadFailure.Unreachable, ServerBookKeep.reason(KomgaError.Unreachable))
+    }
+
+    @Test
+    fun `a Komga or Audiobookshelf row of a reachable source can be kept`() {
+        assertTrue(ServerBookKeep.canKeep(row("book:B1")) { it == source })
+        assertTrue(ServerBookKeep.canKeep(row("abs:li_1")) { it == source })
+    }
+
+    @Test
+    fun `a row whose source has no secret, or that is no server book, cannot be kept`() {
+        assertFalse(ServerBookKeep.canKeep(row("book:B1")) { false })
+        assertFalse(ServerBookKeep.canKeep(row("abs:li_1")) { false })
+        assertFalse(ServerBookKeep.canKeep(row("opds:x")) { true })
+        assertFalse(ServerBookKeep.canKeep(row("chapter:7")) { true })
+    }
+
+    @Test
+    fun `a Komga row's failed keep is found under the queue's id, an Audiobookshelf row's under its own`() {
+        assertEquals(KomgaOpening.downloadId("B1", source), ServerBookKeep.recordId(row("book:B1")))
+        val abs = row("abs:li_1")
+        assertEquals(abs.id, ServerBookKeep.recordId(abs))
+        assertNull(ServerBookKeep.recordId(row("opds:x")))
     }
 }

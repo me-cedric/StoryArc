@@ -396,7 +396,9 @@ private fun PublicationPage(
     val publication = screen.publication
     val downloads by host.downloads
     val scope = rememberCoroutineScope()
+    // A Komga keep leaves its record under the queue's own id, which is where a failure is read.
     val record = downloads[publication.id]
+        ?: host.library.serverBookRecordId(publication)?.let { downloads[it] }
     val isDownloaded = record?.state == Download.State.Finished
     // A file in a folder the reader gave the app is already here; only a publication that
     // came from somewhere else has to be fetched to be on the device.
@@ -420,6 +422,8 @@ private fun PublicationPage(
     val canKeepKavita = remember(publication.id, registry) {
         kavitaKeepRoute(publication, registry, dependencies.kavitaProgress, dependencies.credentials) != null
     }
+
+    val canKeepServerBook = remember(publication.id, registry) { host.library.canKeepServerBook(publication) }
 
     // The audio half of the page, and the four scenarios nothing could reach while this was
     // left at its defaults: the list, the marks on it, the chapter the action names, and the
@@ -532,6 +536,14 @@ private fun PublicationPage(
                         dependencies.credentials,
                         dependencies.queue,
                     )
+                    host.downloads.value = dependencies.queue.library.value
+                }
+            }
+        } else if (!isDownloaded && canKeepServerBook) {
+            // A Komga or Audiobookshelf book the library only lists: the same Download a chapter gets.
+            {
+                scope.launch {
+                    host.library.keepServerBook(publication)
                     host.downloads.value = dependencies.queue.library.value
                 }
             }
