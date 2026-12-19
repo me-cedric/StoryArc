@@ -55,4 +55,7 @@ watched it work on a device or against a real Komga server.
 - [x] 8.2 A kept or opened row goes through the download queue, on both platforms.
 - [x] 8.3 The search offer names a Komga source, so its browser opens from a scoped search. `ServerSearchOfferTests`, `ServerSearchOfferTest`.
 - [ ] 8.4 Device check: add a Komga source and see its titles in the library, then keep one.
+- [x] 8.5 A kept Komga book is the row it came from: its download record folds into the `book:<id>` row, the keep adopts it at once, and a relaunch adopts it again. `ServerBookKeepTests`, `ServerBookKeepTest`, `DownloadFoldTest`.
+- [x] 8.6 A keep that fails leaves a failed record in the queue, so the reader sees the reason. `ServerBookKeepTests`, `ServerBookKeepTest`.
+- [x] 8.7 iOS: a series opened from a source shelf opens on top of it. The source screen is a page on the stack path, not an item destination. Not unit-testable: check on a simulator.
 
