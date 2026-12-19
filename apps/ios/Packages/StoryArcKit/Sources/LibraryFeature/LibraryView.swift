@@ -242,7 +242,7 @@ public struct LibraryView: View {
     public var body: some View {
         container
             // The shelf, asked for by name.
-            .onChange(of: showLibrary) { _, _ in browsing = nil }
+            .onChange(of: browsing) { _, destination in openSource(destination) }
             .onChange(of: openShelvesRequest, initial: true) { _, request in
                 guard request != answeredShelvesRequest else { return }
                 answeredShelvesRequest = request

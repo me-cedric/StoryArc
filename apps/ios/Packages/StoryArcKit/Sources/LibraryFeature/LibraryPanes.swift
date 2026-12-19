@@ -108,7 +108,7 @@ extension LibraryView {
                         // too, rather than over it. It is the same verb as choosing a cover —
                         // *show me this* — and giving it the other column would put the one
                         // navigation this screen has in two places.
-                        .navigationDestination(item: $browsing) { destination in
+                        .navigationDestination(for: SourceDestination.self) { destination in
                             sourceScreen(destination)
                         }
                         // The exhaustive shelves list, opened from outside this screen —
@@ -143,10 +143,10 @@ extension LibraryView {
                 compactColumn = isShowing ? .detail : .sidebar
             }
         } else {
-            NavigationStack {
+            NavigationStack(path: $detailPath) {
                 libraryColumn
                     .publicationPages(in: model, onOpen: onOpen, onListen: onListen)
-                    .navigationDestination(item: $browsing) { destination in
+                    .navigationDestination(for: SourceDestination.self) { destination in
                         sourceScreen(destination)
                     }
                     .navigationDestination(isPresented: $isShowingShelves) {
@@ -154,6 +154,18 @@ extension LibraryView {
                     }
             }
         }
+    }
+
+    /// Opens a source's screen as one more page on the stack's path.
+    ///
+    /// Not as an item destination: a series page opened from the source's shelf is a value on
+    /// the path, and SwiftUI stacks every path page before every item page, so the series
+    /// opened under the shelf. Both are path pages now, in the order they were opened.
+    func openSource(_ destination: SourceDestination?) {
+        guard let destination else { return }
+        browsing = nil
+        detailPath.append(destination)
+        compactColumn = .detail
     }
 
     /// Which of a source's two screens this destination asks for — see ``SourceDestination``.
