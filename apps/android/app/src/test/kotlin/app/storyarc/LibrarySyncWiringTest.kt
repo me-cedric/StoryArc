@@ -36,8 +36,8 @@ class LibrarySyncWiringTest {
         assertTrue(
             "ReaderHost no longer syncs the publication it closes.",
             read(READER_HOST).contains(
-                "activity.lifecycleScope.launch {\n                    report()\n                    reportToKomga()\n" +
-                    "                }\n                host.syncAfterLeaving(publication)",
+                "activity.lifecycleScope.launch {\n                report()\n                reportToKomga()\n" +
+                    "            }\n            host.syncAfterLeaving(publication)",
             ),
         )
         assertTrue(
