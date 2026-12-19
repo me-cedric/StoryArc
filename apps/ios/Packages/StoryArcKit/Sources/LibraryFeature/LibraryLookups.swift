@@ -121,9 +121,9 @@ extension LibraryModel {
                 covers[publication.id] = image
                 return image
             }
-            guard let image = await kavitaCover(for: publication, maxPixelSize: maxPixelSize) else {
-                return nil
-            }
+            var remote = await kavitaCover(for: publication, maxPixelSize: maxPixelSize)
+            if remote == nil { remote = await serverBookCover(for: publication, maxPixelSize: maxPixelSize) }
+            guard let image = remote else { return nil }
             covers[publication.id] = image
             return image
         }

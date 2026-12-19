@@ -48,6 +48,7 @@ enum PublicationActions {
         if let file, ShareRead.isShare(file) { return true }
         guard let remote = publication.identity.serverIdentifier?.remoteID else { return false }
         if remote.hasPrefix("chapter:") { return model.canKeepKavitaChapter(publication) }
+        if ServerBookRoute(publication, in: model.registry) != nil { return true }
         return remote.hasPrefix("opds:")
     }
 }

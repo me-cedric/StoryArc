@@ -1,6 +1,8 @@
+import Audiobookshelf
 import Catalogue
 import Foundation
 import Kavita
+import Komga
 import Persistence
 import Smb
 import StoryArcCore
@@ -115,9 +117,21 @@ enum ServerLibrary {
             reading.smbQueues[source.id] = fetched.queue
             return fetched.slice
 
-        // Already in the library: its files are what the scan walks. A Komga server is
-        // browsed on its own screen and adds nothing to the library (komga-server).
-        case .localFolder, .komgaServer, .audiobookshelfServer: return .none
+        case .komgaServer:
+            guard let page = KomgaSourcePage(source: source, credentials: credentials) else { return .none }
+            return (try? await KomgaContributor.slice(source: source.id, client: KomgaClient(address: page.address)))
+                ?? .none
+
+        case .audiobookshelfServer:
+            guard let page = AudiobookshelfSourcePage(source: source, credentials: credentials) else {
+                return .none
+            }
+            return (try? await AudiobookshelfContributor.slice(
+                source: source.id, account: page.account, client: AudiobookshelfClient()
+            )) ?? .none
+
+        // Already in the library: its files are what the scan walks.
+        case .localFolder: return .none
         }
     }
 

@@ -34,16 +34,19 @@ public struct KavitaServerSearchOffer: View {
         self.onAsk = onAsk
     }
 
-    /// The Kavita server this search is scoped to, when it is scoped to one and there is
-    /// something to ask.
-    private var server: Source? {
+    /// The server this search is scoped to, when it is scoped to one and there is something
+    /// to ask. A Komga or an Audiobookshelf server is offered too: its browser is the same
+    /// way to what the library does not hold, and nothing else on a phone leads to it.
+    static func server(registry: SourceRegistry, query: LibraryQuery) -> Source? {
         guard let id = query.scope.sourceID,
               let source = registry[id],
-              source.kind == .kavitaServer,
+              [.kavitaServer, .komgaServer, .audiobookshelfServer].contains(source.kind),
               !query.search.trimmingCharacters(in: .whitespaces).isEmpty
         else { return nil }
         return source
     }
+
+    private var server: Source? { Self.server(registry: registry, query: query) }
 
     public var body: some View {
         if let server {

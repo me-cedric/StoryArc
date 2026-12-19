@@ -166,9 +166,14 @@ extension LibraryModel {
             // per offline-downloads" — this is that queueing, for the member kind the
             // copy above cannot reach at all.
             let isKavitaChapter = publication.identity.serverIdentifier?.remoteID.hasPrefix("chapter:") == true
-            let queued = isKavitaChapter
-                ? await enqueueKavita(publication, queue: queue)
-                : await enqueueRemote(publication, queue: queue)
+            let queued: Download.ID?
+            if isKavitaChapter {
+                queued = await enqueueKavita(publication, queue: queue)
+            } else if ServerBookRoute(publication, in: registry) != nil {
+                queued = await keepServerBook(publication, queue: queue)
+            } else {
+                queued = await enqueueRemote(publication, queue: queue)
+            }
             if let queued { kept.insert(queued) }
         }
         return kept

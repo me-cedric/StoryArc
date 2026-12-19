@@ -72,6 +72,10 @@ public actor KomgaClient {
         try decode(KomgaSeries.self, try await get("v1/series/\(KomgaAddress.segment(id))"))
     }
 
+    public func book(id: String) async throws -> KomgaBook {
+        try decode(KomgaBook.self, try await get("v1/books/\(KomgaAddress.segment(id))"))
+    }
+
     public func books(seriesId: String, page: Int = 0) async throws -> KomgaPage<KomgaBook> {
         try decode(
             KomgaPage<KomgaBook>.self,
