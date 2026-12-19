@@ -90,6 +90,8 @@ internal object KeepOffline {
         context: Context? = null,
         /** Where a Kavita chapter's origin is resolved from, which is what names its series. */
         kavita: KavitaProgressStore? = null,
+        /** The pins a Komga or Audiobookshelf keep talks to its server with. */
+        pins: CertificatePins = CertificatePins(),
     ): Set<String> {
         val wanted = BulkSelection.downloading(selection, kept(store))
         store.prepare()
@@ -117,10 +119,13 @@ internal object KeepOffline {
             // feed lookup never matched one and every chapter in a group was silently left
             // out. [enqueueKavitaChapter] rebuilds the chapter and series from the origin the
             // device already recorded, which is what made the second kind reachable.
-            val queued = if (isKavitaChapter(publication) && context != null) {
-                enqueueKavitaChapter(context, publication, registry, kavita, credentials, queue)
-            } else {
-                enqueueRemote(publication, registry, credentials, queue)
+            val remote = publication.identity.serverIdentifier?.remoteId.orEmpty()
+            val queued = when {
+                isKavitaChapter(publication) && context != null ->
+                    enqueueKavitaChapter(context, publication, registry, kavita, credentials, queue)
+                ServerBookKeep.isServerBook(remote) && context != null ->
+                    ServerBookKeep.keep(context, publication, registry, credentials, queue, pins)
+                else -> enqueueRemote(publication, registry, credentials, queue)
             }
             queued?.let { copied += it }
         }

@@ -28,7 +28,9 @@ object PublicationActions {
      * enqueues nothing, which the *An action that does not apply* scenario forbids outright.
      */
     fun isQueueableRemote(publication: Publication): Boolean =
-        publication.identity.serverIdentifier?.remoteId?.startsWith("opds:") == true
+        publication.identity.serverIdentifier?.remoteId?.let { remote ->
+            remote.startsWith("opds:") || ServerBookKeep.isServerBook(remote)
+        } == true
 
     /**
      * Whether a download would actually copy this publication.

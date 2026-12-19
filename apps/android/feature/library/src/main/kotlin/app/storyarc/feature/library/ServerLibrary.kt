@@ -2,8 +2,10 @@ package app.storyarc.feature.library
 
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
+import app.storyarc.core.audiobookshelf.AudiobookshelfClient
 import app.storyarc.core.catalogue.CertificatePins
 import app.storyarc.core.kavita.KavitaClient
+import app.storyarc.core.komga.KomgaClient
 import app.storyarc.core.smb.SmbClient
 import app.storyarc.core.model.Publication
 import app.storyarc.core.model.Source
@@ -174,11 +176,13 @@ internal object ServerLibrary {
             // Already in the library: its files are what the scan walks.
             SourceKind.LOCAL_FOLDER -> null
 
-            // Komga adds nothing to the unified library: it is browsed on its own screen.
-            SourceKind.KOMGA_SERVER -> null
+            SourceKind.KOMGA_SERVER -> KomgaSourcePage.of(source, credentials)?.let { page ->
+                KomgaContributor.slice(source.id, KomgaClient(page.address, pins))
+            }
 
-            // Audiobookshelf the same: its books are browsed and downloaded on their own screen.
-            SourceKind.AUDIOBOOKSHELF_SERVER -> null
+            SourceKind.AUDIOBOOKSHELF_SERVER -> AudiobookshelfSourcePage.of(source, credentials)?.let { page ->
+                AudiobookshelfContributor.slice(source.id, page.account, AudiobookshelfClient(pins))
+            }
         }
 
     /** A source that refused, or was never configured, gave nothing and held nothing back. */
@@ -204,8 +208,23 @@ internal object ServerLibrary {
         return when {
             remote.remoteId.startsWith(CHAPTER) -> kavitaCover(remote.remoteId, source, credentials)
             remote.remoteId.startsWith(OPDS) -> opdsCover(remote.remoteId, source, credentials, pins)
+            remote.remoteId.startsWith(ServerBookKeep.BOOK) -> serverBookCover {
+                KomgaSourcePage.of(source, credentials)?.let {
+                    KomgaClient(it.address, pins).bookCover(remote.remoteId.removePrefix(ServerBookKeep.BOOK))
+                }
+            }
+            remote.remoteId.startsWith(ServerBookKeep.ABS) -> serverBookCover {
+                AudiobookshelfSourcePage.of(source, credentials)?.let {
+                    AudiobookshelfClient(pins).cover(it.account, remote.remoteId.removePrefix(ServerBookKeep.ABS))
+                }
+            }
             else -> null
         }
+    }
+
+    /** A Komga or Audiobookshelf row's artwork, fetched through its server. */
+    private suspend fun serverBookCover(fetch: suspend () -> ByteArray?): Bitmap? = withContext(Dispatchers.IO) {
+        runCatching { fetch()?.let { BitmapFactory.decodeByteArray(it, 0, it.size) } }.getOrNull()
     }
 
     private suspend fun kavitaCover(remoteId: String, source: Source, credentials: CredentialStore?): Bitmap? {

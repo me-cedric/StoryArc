@@ -39,11 +39,7 @@ internal fun KavitaSearchOffer(
     onSearchOnServer: (Source, String) -> Unit,
 ) {
     val palette = LocalStoryArcPalette.current
-    val server = registry.sources.firstOrNull {
-        it.id == query.scope.sourceId &&
-            it.kind == SourceKind.KAVITA_SERVER &&
-            query.search.isNotBlank()
-    } ?: return
+    val server = searchOfferServer(registry, query) ?: return
 
     Text(
         text = stringResource(R.string.library_search_on_server, server.displayName),
@@ -57,3 +53,15 @@ internal fun KavitaSearchOffer(
             .padding(horizontal = StoryArcSpace.gutter, vertical = StoryArcSpace.xs),
     )
 }
+
+/**
+ * The server a search is scoped to, when there is something to ask it. A Komga or an
+ * Audiobookshelf server is offered too: its browser is the same way to what the library does
+ * not hold, and nothing else on a phone leads to it. iOS's `KavitaServerSearchOffer.server`.
+ */
+internal fun searchOfferServer(registry: SourceRegistry, query: LibraryQuery): Source? =
+    registry.sources.firstOrNull {
+        it.id == query.scope.sourceId &&
+            it.kind in setOf(SourceKind.KAVITA_SERVER, SourceKind.KOMGA_SERVER, SourceKind.AUDIOBOOKSHELF_SERVER) &&
+            query.search.isNotBlank()
+    }

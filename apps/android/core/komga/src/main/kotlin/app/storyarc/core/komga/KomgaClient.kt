@@ -49,6 +49,8 @@ class KomgaClient(
 
     suspend fun seriesDetail(id: String): KomgaSeries = decode(get("v1/series/${KomgaAddress.segment(id)}"))
 
+    suspend fun book(id: String): KomgaBook = decode(get("v1/books/${KomgaAddress.segment(id)}"))
+
     suspend fun books(seriesId: String, page: Int = 0): KomgaPage<KomgaBook> = decode(
         get("v1/series/${KomgaAddress.segment(seriesId)}/books", paging(page, "metadata.numberSort")),
     )
