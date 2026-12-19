@@ -3,6 +3,7 @@ package app.storyarc.feature.library
 import android.content.Context
 import androidx.test.core.app.ApplicationProvider
 import app.storyarc.core.audiobookshelf.AbsError
+import app.storyarc.core.audiobookshelf.AbsOrigin
 import app.storyarc.core.catalogue.CertificatePins
 import app.storyarc.core.komga.KomgaError
 import app.storyarc.core.model.AppSettings
@@ -16,6 +17,7 @@ import app.storyarc.core.persistence.DownloadStore
 import java.io.File
 import java.util.UUID
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -63,6 +65,21 @@ class ServerBookKeepTest {
         assertEquals("The kept book became a second row.", 1, library.publications.value.size)
         assertEquals(path, library.location(listed))
         assertTrue("The row is not on this device after the keep.", library.isOnDevice(listed))
+    }
+
+    @Test
+    fun `a launch gives a kept Audiobookshelf folder to its row`() = runBlocking {
+        val library = LibraryViewModel(context.applicationContext as android.app.Application, downloadStore = DownloadStore.open(context))
+        val listed = row("abs:li_1")
+        library._publications.value = listOf(listed)
+        // A folder has no download record, so only its origin note names the row.
+        val folder = File(context.filesDir, "audiobookshelf/$source/Title").apply { mkdirs() }
+        AbsOrigin(source.toString(), "li_1", listOf(1.0)).write(folder)
+
+        library.adoptKeptAudiobookshelf()
+
+        assertEquals(folder.absolutePath, library.location(listed))
+        assertEquals("The folder became a second row.", 1, library.publications.value.size)
     }
 
     @Test

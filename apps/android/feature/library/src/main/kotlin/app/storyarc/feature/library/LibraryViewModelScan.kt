@@ -2,10 +2,12 @@ package app.storyarc.feature.library
 
 import android.net.Uri
 import androidx.lifecycle.viewModelScope
+import app.storyarc.core.audiobookshelf.AbsOrigin
 import app.storyarc.core.format.LibraryScanner
 import app.storyarc.core.format.ScanEvent
 import app.storyarc.core.model.FolderSnapshot
 import app.storyarc.core.model.Publication
+import app.storyarc.core.model.PublicationIdentity
 import java.util.UUID
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
@@ -192,6 +194,7 @@ fun LibraryViewModel.rescan() {
 fun LibraryViewModel.adoptDownloads() {
     val store = downloadStore ?: return
     viewModelScope.launch {
+        adoptKeptAudiobookshelf()
         val downloads = store.library()
         if (downloads.finished.isEmpty()) return@launch
 
@@ -216,6 +219,29 @@ fun LibraryViewModel.adoptDownloads() {
         // that the library and the reader are talking about the same book.
         refreshProgress()
     }
+}
+
+/**
+ * Gives each kept Audiobookshelf folder to the row it is a copy of. A folder is outside the download
+ * store, so the walk above cannot find it; its origin note names the row. iOS's
+ * `adoptKeptAudiobookshelf` is the same.
+ */
+internal suspend fun LibraryViewModel.adoptKeptAudiobookshelf() {
+    val root = File(getApplication<android.app.Application>().filesDir, "audiobookshelf")
+    val kept = withContext(Dispatchers.IO) {
+        root.listFiles().orEmpty().flatMap { it.listFiles().orEmpty().toList() }
+            .mapNotNull { folder -> AbsOrigin.read(folder)?.let { it to folder } }
+    }
+    var changed = false
+    for ((origin, folder) in kept) {
+        val source = runCatching { UUID.fromString(origin.sourceId) }.getOrNull() ?: continue
+        val server = PublicationIdentity.ServerIdentifier(source, "abs:${origin.itemId}")
+        val row = _publications.value.firstOrNull { it.identity.serverIdentifier == server } ?: continue
+        if (locations[row.id] == folder.absolutePath) continue
+        locations[row.id] = folder.absolutePath
+        changed = true
+    }
+    if (changed) rebuild()
 }
 
 /**
