@@ -78,7 +78,16 @@ enum DownloadFold {
     /// Which row on the shelf this file belongs to, or `nil` when it is a new one.
     ///
     /// The first match, because two rows that both match would already be one row.
-    static func rowFor(_ rows: [Publication], downloaded: Publication) -> Int? {
-        rows.firstIndex { $0.identity.matches(downloaded.identity) }
+    ///
+    /// A share row — SMB or WebDAV — is identified by its remote address and has no server
+    /// identifier, so a kept copy of it matched nothing: the library drew the share row and
+    /// the downloaded file as two rows. The keep record says where the bytes came from, and
+    /// that address is the row's own location; matching on it folds the two back into one.
+    static func rowFor(_ rows: [Publication], downloaded: Publication, record: Download? = nil) -> Int? {
+        if let index = rows.firstIndex(where: { $0.identity.matches(downloaded.identity) }) {
+            return index
+        }
+        guard let remote = record?.remote.absoluteString else { return nil }
+        return rows.firstIndex { $0.identity.serverIdentifier == nil && $0.identity.normalizedPath == remote }
     }
 }

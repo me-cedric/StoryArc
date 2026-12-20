@@ -122,7 +122,7 @@ extension ReaderModel {
         // Only the page on screen, and only for a share: `network-share`'s notice is
         // about *that* page's own trouble, not a prefetched neighbour's, and a plain
         // local file offers no download-for-offline and no "share" to name.
-        let isShare = url.scheme == "smb"
+        let isShare = url.scheme.map { ["smb", "http", "https"].contains($0) } ?? false
         if isShare, index == currentIndex { pageWaitStarted = Date() }
         reading.insert(index)
         let result = await outcome(at: index, maxPixelSize: maxPixelSize)

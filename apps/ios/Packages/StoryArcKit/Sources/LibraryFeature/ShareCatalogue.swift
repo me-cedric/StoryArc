@@ -22,11 +22,6 @@ internal import StoryArcCore
 /// Android keeps the same pair in `ShareCatalogue.kt`.
 enum ShareCatalogue {
 
-    /// The scheme a share row's address carries. ``LibraryMerge/location(forNormalizedPath:)``
-    /// recognises a share by the same prefix, for the same reason: a share row is the one
-    /// kind whose normalised path is an address rather than a file.
-    private static let shareScheme = "smb://"
-
     /// Whether this row is still the name-only one ``SmbContributor`` built.
     ///
     /// **The digest is the mark, not the page count.**
@@ -41,9 +36,10 @@ enum ShareCatalogue {
     /// before any read (``SmbContributor``), and there is nothing a header could add to a
     /// container the app does not open.
     static func needsCataloguing(_ publication: Publication) -> Bool {
-        publication.isOpenable
-            && publication.identity.contentDigest == nil
-            && publication.identity.normalizedPath?.hasPrefix(shareScheme) == true
+        guard publication.isOpenable, publication.identity.contentDigest == nil,
+              let path = publication.identity.normalizedPath,
+              let url = URL(string: path) else { return false }
+        return ShareRead.isShare(url)
     }
 
     /// The row, with what a ranged index of its own headers found merged into it.

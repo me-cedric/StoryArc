@@ -174,6 +174,31 @@ struct DownloadFoldTests {
         #expect(DownloadFold.described(downloaded, card: nil, record: kavita).identity == downloaded.identity)
     }
 
+    @Test("A kept share download joins the share row it came from")
+    func shareRow() {
+        let address = "http://10.0.2.2:4450/dav/narrated.epub"
+        let url = URL(string: address) ?? URL(fileURLWithPath: address)
+        let row = Publication(
+            identity: PublicationIdentity(normalizedPath: address),
+            format: .epub,
+            displayTitle: "narrated",
+            origin: .inferred,
+            sourceID: source
+        )
+        let record = Download(
+            id: row.id,
+            sourceID: source,
+            title: row.displayTitle,
+            remote: url,
+            mediaType: "application/epub+zip",
+            state: .finished
+        )
+
+        // The control: without the record there is nothing shared between the two rows.
+        #expect(DownloadFold.rowFor([row], downloaded: downloaded) == nil)
+        #expect(DownloadFold.rowFor([row], downloaded: downloaded, record: record) == 0)
+    }
+
     @Test("A download with no source is left alone, because the id carries no source to key on")
     func noSource() {
         let unscoped = Download(

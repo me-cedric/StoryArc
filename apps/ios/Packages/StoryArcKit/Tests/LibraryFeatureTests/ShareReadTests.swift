@@ -57,9 +57,10 @@ struct ShareReadTests {
         #expect(ShareRead.isShare(Self.share))
         #expect(!ShareRead.isShare(URL(fileURLWithPath: "/comics/Ashfall.cbz")))
         #expect(
-            !ShareRead.isShare(URL(string: "https://nas/comics/Ashfall.cbz") ?? Self.share),
-            "An acquisition URL is the download queue's, not a share's."
+            ShareRead.isShare(URL(string: "https://nas/comics/Ashfall.cbz") ?? Self.share),
+            "A WebDAV row is filed under its http(s) address, so it is a share too."
         )
+        #expect(ShareRead.isShare(URL(string: "http://nas/dav/Ashfall.cbz") ?? Self.share))
     }
 
     // MARK: - The metered connection

@@ -59,7 +59,8 @@ enum LibraryMerge {
     /// the one scheme this app writes into an identity, so nothing already relying on
     /// `URL(fileURLWithPath:)` for a local or a `content://`-style path changes.
     static func location(forNormalizedPath path: String) -> URL? {
-        path.hasPrefix("smb://") ? URL(string: path) : URL(fileURLWithPath: path)
+        if let url = URL(string: path), ShareRead.isShare(url) { return url }
+        return URL(fileURLWithPath: path)
     }
 }
 

@@ -26,7 +26,10 @@ enum ShareRead {
     /// Android's `isOnDevice(_:)` already states: that one answers from a table the app layer
     /// fills at start-up, so it is true or false depending on how far the app has booted, and
     /// a host test cannot assert it at all.
-    static func isShare(_ address: URL) -> Bool { address.scheme == "smb" }
+    nonisolated static func isShare(_ address: URL) -> Bool {
+        guard let scheme = address.scheme else { return false }
+        return ["smb", "http", "https"].contains(scheme)
+    }
 
     /// What a tap on a share row owes the reader before anything is opened.
     enum Ask: Equatable {

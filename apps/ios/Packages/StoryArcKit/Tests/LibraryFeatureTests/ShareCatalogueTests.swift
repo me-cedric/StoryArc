@@ -101,6 +101,26 @@ struct ShareCatalogueTests {
         #expect(!ShareCatalogue.needsCataloguing(seven))
     }
 
+    @Test("A WebDAV row is a share row too")
+    func cataloguesWebDavRow() async throws {
+        let walked = Publication(
+            identity: PublicationIdentity(
+                normalizedPath: "http://nas.local/dav/Lantern%20Green/mislabelled-zip.cbr"
+            ),
+            format: .cbr,
+            displayTitle: "mislabelled-zip",
+            origin: .inferred,
+            streaming: .streams,
+            sourceID: sourceID
+        )
+
+        #expect(ShareCatalogue.needsCataloguing(walked))
+        let found = try #require(await catalogued(walked, as: "comics/mislabelled-zip.cbr"))
+        #expect(found.format == .cbz)
+        #expect(found.pageCount == 3)
+        #expect(found.id == walked.id)
+    }
+
     @Test("A publication on this device is not a share row")
     func ignoresALocalPublication() {
         let local = Publication(

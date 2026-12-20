@@ -184,6 +184,15 @@ struct LibraryMergeTests {
         #expect(url?.isFileURL == false)
     }
 
+    @Test("A WebDAV address is read as the address it is too")
+    func webDavAddressIsReadAsAnAddress() {
+        let url = LibraryMerge.location(forNormalizedPath: "https://nas.local/dav/Bone.cbz")
+
+        #expect(url?.absoluteString == "https://nas.local/dav/Bone.cbz")
+        #expect(url?.scheme == "https")
+        #expect(url?.isFileURL == false)
+    }
+
     @Test("A plain filesystem path is still read the plain way")
     func localPathIsUnaffected() {
         let url = LibraryMerge.location(forNormalizedPath: "/downloads/bone.cbz")

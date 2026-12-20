@@ -107,7 +107,7 @@ extension LibraryModel {
         )
         attributed.sourceID = record.sourceID
 
-        if let seen = DownloadFold.rowFor(publications, downloaded: attributed) {
+        if let seen = DownloadFold.rowFor(publications, downloaded: attributed, record: record) {
             if publications[seen].sourceID == nil, attributed.sourceID != nil {
                 publications[seen].sourceID = attributed.sourceID
             }
