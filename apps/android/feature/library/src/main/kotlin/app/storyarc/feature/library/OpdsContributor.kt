@@ -46,8 +46,13 @@ internal object OpdsContributor {
         val publications = feed.publications.mapNotNull { entry -> publication(sourceId, entry) }
         // The feed says so itself. A `next` link is the catalogue's own statement that this
         // page is not the whole of it, which is a better answer than counting entries
-        // against a limit this side invented.
-        return Page(SourceSlice(publications, holdsMore = feed.next != null), next = feed.next)
+        // against a limit this side invented. A navigation root has no publications and no
+        // `next` link, but its sections hold publications this read has not seen.
+        val navigationRoot = !feed.isAcquisition && !feed.isEmpty
+        return Page(
+            SourceSlice(publications, holdsMore = feed.next != null || navigationRoot),
+            next = feed.next,
+        )
     }
 
     /**

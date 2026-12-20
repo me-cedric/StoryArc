@@ -32,6 +32,7 @@ class OpdsContinuedReadTest {
         server = HttpServer.create(InetSocketAddress("localhost", 0), 0)
         server.createContext("/opds/page1") { respond(it, feed(entry = "Tidal Reach", next = "page2")) }
         server.createContext("/opds/page2") { respond(it, feed(entry = "Second Wave", next = null)) }
+        server.createContext("/opds/root") { respond(it, navigationFeed()) }
         server.start()
     }
 
@@ -76,5 +77,25 @@ class OpdsContinuedReadTest {
         assertEquals(listOf("Second Wave"), second.slice.publications.map { it.displayTitle })
         assertFalse("the last page reports nothing more to read", second.slice.holdsMore)
         assertNull(second.next)
+    }
+
+    private fun navigationFeed() = """
+    <?xml version="1.0" encoding="utf-8"?>
+    <feed xmlns="http://www.w3.org/2005/Atom">
+      <title>Library</title>
+      <link rel="subsection" href="all" title="All publications"
+            type="application/atom+xml;profile=opds-catalog;kind=acquisition"/>
+    </feed>
+    """.trimIndent()
+
+    @Test
+    fun `a navigation root holds more even with no next link`() = runBlocking {
+        val source = UUID.randomUUID()
+        val page = CataloguePage(title = "Library", url = "${base}root", credential = null)
+
+        val fetched = OpdsContributor.page(source, page, CertificatePins(), url = page.url)
+        assertTrue("a navigation root has no publications", fetched.slice.publications.isEmpty())
+        assertTrue("a navigation root holds more", fetched.slice.holdsMore)
+        assertNull(fetched.next)
     }
 }
