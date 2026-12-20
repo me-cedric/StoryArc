@@ -54,10 +54,12 @@ class ShareReadTest {
         assertTrue(isShareLocation(SHARE))
         assertFalse(isShareLocation("/comics/Ashfall.cbz"))
         assertFalse(isShareLocation("content://tree/comics/Ashfall.cbz"))
-        assertFalse(
-            "An acquisition URL is the download queue's, not a share's.",
+        assertTrue(
+            "A WebDAV row is filed under its http(s) address, so it is a share too.",
             isShareLocation("https://nas/comics/Ashfall.cbz"),
         )
+        assertTrue(isShareLocation("http://nas/dav/Ashfall.cbz"))
+        assertFalse(isShareLocation("storyarc-pse://stream?count=3"))
         assertFalse(isShareLocation(null))
     }
 

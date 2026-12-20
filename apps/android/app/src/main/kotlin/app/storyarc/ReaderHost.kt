@@ -203,7 +203,7 @@ private fun ReaderHostBody(host: AppHost, screen: Screen.Reader, onClose: () -> 
             // Answers whether the copy landed, so `NetworkNotice` can say so when it did not --
             // the share is still unreachable then, which is the entire reason the offer exists.
             onDownloadForOffline = screen.path
-                .takeIf { it.startsWith("smb://") }
+                .takeIf { it.startsWith("smb://") || it.startsWith("http://") || it.startsWith("https://") }
                 ?.let { remote ->
                     suspend {
                         val local = keepForOffline(dependencies.queue, dependencies.downloads, publication, remote)

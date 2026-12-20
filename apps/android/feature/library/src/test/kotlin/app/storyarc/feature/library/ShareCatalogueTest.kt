@@ -115,6 +115,24 @@ class ShareCatalogueTest {
     }
 
     @Test
+    fun `a WebDAV row is a share row too`() = runTest {
+        val walked = Publication(
+            identity = PublicationIdentity(normalizedPath = "http://nas.local/dav/Lantern%20Green/mislabelled-zip.cbr"),
+            format = PublicationFormat.CBR,
+            displayTitle = "mislabelled-zip",
+            origin = MetadataOrigin.INFERRED,
+            streaming = StreamingCapability.STREAMS,
+            sourceId = sourceId,
+        )
+
+        assertTrue(ShareCatalogue.needsCataloguing(walked))
+        val found = catalogued(walked, "comics/mislabelled-zip.cbr")
+        assertEquals(PublicationFormat.CBZ, found?.format)
+        assertEquals(3, found?.pageCount)
+        assertEquals(walked.id, found?.id)
+    }
+
+    @Test
     fun `a publication on this device is not a share row`() {
         val local = Publication(
             identity = PublicationIdentity(normalizedPath = "/storage/Comics/natural-sort.cbz"),

@@ -5,6 +5,7 @@ import androidx.lifecycle.viewModelScope
 import app.storyarc.core.audiobookshelf.AbsOrigin
 import app.storyarc.core.format.LibraryScanner
 import app.storyarc.core.format.ScanEvent
+import app.storyarc.core.model.Download
 import app.storyarc.core.model.FolderSnapshot
 import app.storyarc.core.model.Publication
 import app.storyarc.core.model.PublicationIdentity
@@ -209,7 +210,7 @@ fun LibraryViewModel.adoptDownloads() {
                 // names the row this file is a copy of. Both in [DownloadFold.described];
                 // this is the one place every kept download passes through.
                 val described = DownloadFold.described(publication, cards?.card(publication.id), record)
-                if (adopt(described, record.sourceId, path)) added = true
+                if (adopt(described, record.sourceId, path, record)) added = true
             }
         }
         if (!added) return@launch
@@ -256,8 +257,13 @@ internal suspend fun LibraryViewModel.adoptKeptAudiobookshelf() {
  * folder scan hands one over -- a row that knows where it came from beats one that does
  * not, whichever found it first.
  */
-private fun LibraryViewModel.adopt(publication: Publication, sourceId: UUID?, path: String): Boolean {
-    val seen = DownloadFold.rowFor(_publications.value, publication)
+private fun LibraryViewModel.adopt(
+    publication: Publication,
+    sourceId: UUID?,
+    path: String,
+    record: Download? = null,
+): Boolean {
+    val seen = DownloadFold.rowFor(_publications.value, publication, record)
     if (seen != null) {
         if (_publications.value[seen].sourceId == null && sourceId != null) {
             _publications.update { current ->

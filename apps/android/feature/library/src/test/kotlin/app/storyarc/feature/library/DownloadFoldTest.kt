@@ -222,6 +222,30 @@ class DownloadFoldTest {
     }
 
     @Test
+    fun `a kept share download joins the share row it came from`() {
+        val address = "http://10.0.2.2:4450/dav/narrated.epub"
+        val shareRow = Publication(
+            identity = PublicationIdentity(normalizedPath = address),
+            format = PublicationFormat.EPUB,
+            displayTitle = "narrated",
+            origin = MetadataOrigin.INFERRED,
+            sourceId = source,
+        )
+        val record = Download(
+            id = shareRow.id,
+            sourceId = source,
+            title = shareRow.displayTitle,
+            remote = address,
+            mediaType = "application/epub+zip",
+            state = Download.State.Finished,
+        )
+
+        // The control: without the record there is nothing shared between the two rows.
+        assertNull(DownloadFold.rowFor(listOf(shareRow), downloaded))
+        assertEquals(0, DownloadFold.rowFor(listOf(shareRow), downloaded, record))
+    }
+
+    @Test
     fun `a download with no source is left alone, because the id carries no source to key on`() {
         val unscoped = Download(
             id = "urn:uuid:bone",

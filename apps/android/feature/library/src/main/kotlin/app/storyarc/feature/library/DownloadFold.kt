@@ -88,7 +88,17 @@ internal object DownloadFold {
      * Which row on the shelf this file belongs to, or null when it is a new one.
      *
      * The first match, because two rows that both match would already be one row.
+     *
+     * A share row -- SMB or WebDAV -- is identified by its remote address and has no server
+     * identifier, so a kept copy of it matched nothing: the library drew the share row and
+     * the downloaded file as two rows. The keep record says where the bytes came from, and
+     * that address is the row's own location; matching on it folds the two back into one.
      */
-    fun rowFor(rows: List<Publication>, downloaded: Publication): Int? =
-        rows.indexOfFirst { it.identity.matches(downloaded.identity) }.takeIf { it >= 0 }
+    fun rowFor(rows: List<Publication>, downloaded: Publication, record: Download? = null): Int? {
+        rows.indexOfFirst { it.identity.matches(downloaded.identity) }.takeIf { it >= 0 }?.let { return it }
+        val remote = record?.remote ?: return null
+        return rows.indexOfFirst {
+            it.identity.serverIdentifier == null && it.identity.normalizedPath == remote
+        }.takeIf { it >= 0 }
+    }
 }

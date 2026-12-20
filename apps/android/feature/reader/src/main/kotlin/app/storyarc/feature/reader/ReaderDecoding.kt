@@ -78,7 +78,8 @@ private sealed interface PageOutcome {
  * page's own trouble, not a prefetched neighbour's, and a plain local file offers no
  * download-for-offline and no "share" to name.
  */
-private val ReaderViewModel.isShare: Boolean get() = path.startsWith("smb://")
+private val ReaderViewModel.isShare: Boolean
+    get() = path.startsWith("smb://") || path.startsWith("http://") || path.startsWith("https://")
 
 private suspend fun ReaderViewModel.decode(index: Int, page: PageEntry) {
     attempted += index

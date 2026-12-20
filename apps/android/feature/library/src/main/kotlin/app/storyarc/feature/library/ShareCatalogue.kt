@@ -29,13 +29,6 @@ import java.net.URLDecoder
 internal object ShareCatalogue {
 
     /**
-     * The scheme a share row's address carries. `LibraryMerge` recognises a share by the same
-     * prefix, for the same reason: a share row is the one kind whose normalised path is an
-     * address rather than a file.
-     */
-    private const val SHARE_SCHEME = "smb://"
-
-    /**
      * Whether this row is still the name-only one [SmbContributor] built.
      *
      * **The digest is the mark, not the page count.** [PublicationIndexer.index] records one
@@ -52,7 +45,7 @@ internal object ShareCatalogue {
     fun needsCataloguing(publication: Publication): Boolean =
         publication.isOpenable &&
             publication.identity.contentDigest == null &&
-            publication.identity.normalizedPath?.startsWith(SHARE_SCHEME) == true
+            isShareLocation(publication.identity.normalizedPath)
 
     /**
      * The row, with what a ranged index of its own headers found merged into it.

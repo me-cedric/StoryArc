@@ -38,7 +38,12 @@ import kotlinx.coroutines.launch
  * states: that one answers from a table the app layer fills at start-up, so it is true or false
  * depending on how far the app has booted, and a JVM test cannot assert it at all.
  */
-fun isShareLocation(location: String?): Boolean = location?.startsWith("smb://") == true
+fun isShareLocation(location: String?): Boolean =
+    location != null && (
+        location.startsWith("smb://") ||
+            location.startsWith("http://") ||
+            location.startsWith("https://")
+        )
 
 /** What a tap on a share row owes the reader before anything is opened. */
 internal sealed interface ShareAsk {
