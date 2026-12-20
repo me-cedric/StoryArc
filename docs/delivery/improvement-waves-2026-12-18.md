@@ -72,6 +72,17 @@ comic reader (the window stays at 1080x2400 while the device rotates), a rotatio
 reader (it reflows and keeps the place), and the add sheets opened expanded.
 `connectedDebugAndroidTest` passes.
 
+Also seen on Android in a second pass on 2026-12-19: OPDS page streaming (`Panel Stream`,
+`Page 1 of 3` to `Page 3 of 3`, with `/pse/comic/0..2` requested), a PDF streamed from WebDAV
+and read with the selection bar, a rejected WebDAV password in the add sheet, the WebDAV source
+reading `Not answering` in grey with the downloaded copy still readable, the KOReader Turn off
+confirmation (Cancel leaves the account), the PDF Look up and Translate bar (both open the
+Google handler), narration with the longer fixture (pause, next, stop, the shade, the lock
+screen, closing the reader, airplane mode), an ongoing ProgressStyle notification for a slow
+download (indeterminate, because the mock entry states no size), panel-by-panel on real panels
+including an RTL page, and a WebDAV row that offers Download and is catalogued with its pages,
+direction, digest and cover.
+
 Defects that only the running app showed, all fixed on this branch:
 
 - Every add sheet opened from iOS Settings was black with a black title in the light
@@ -85,21 +96,81 @@ Defects that only the running app showed, all fixed on this branch:
 - A series page opened under the shelf of its source (iOS). Older than this branch.
 - On Android every add sheet opened at half height and hid the result of Connect below the
   fold. It now opens with its result and action in view.
+- A WebDAV shelf row was not treated as a share: its long-press menu had no Download, a
+  downloaded copy could not pair with it, and `ShareCatalogue` did not read its pages,
+  direction or cover. Fixed on both platforms; `ShareReadTest`/`ShareReadTests`,
+  `ShareCatalogueTest`/`ShareCatalogueTests` and `LibraryMergeTests` cover it.
+- A kept publication from a share drew two rows, the share row and the local copy. Fixed
+  in `DownloadFold` on both platforms; `DownloadFoldTest` and `DownloadFoldTests` cover it.
+- The Android PDF selection bar put eleven controls in one row and clipped Search, Look up,
+  Translate and Deselect off-screen. It is now two rows, like iOS's `PdfSelectionMenu`.
+- `Turn off` for KOReader sync deleted the key without asking on both platforms; it now asks
+  first. Seen on Android; on iOS the dialog title first showed the raw key
+  `kosync.remove.confirm`, fixed to read the feature's string table, and the simulator then
+  showed the localized title.
+- No source detail offered a way into a source's own browser, so a saved OPDS navigation
+  root (0 titles) and a WebDAV folder could not be browsed from Settings on either platform.
+  Each source whose kind has its own browser now has a Browse row above Test connection;
+  seen on both platforms on 2026-12-20 with an OPDS source saved at `/opds`: Browse closes
+  Settings, selects the Library tab and opens the catalogue browser. Snapshot entries 11 and
+  24 on iOS and `11-source-detail` on Android were re-recorded and viewed.
+- The first Browse after launch on iOS landed on `Not answering`, because a library health
+  probe cancelled by the tab transition was recorded as unreachable. `probeNetworkSources`
+  now ignores a cancelled probe; `SourceRetryWiringTests` asserts the guard. Seen on the
+  iPhone 17 Pro simulator: Browse on the WebDAV source opens its folder browser on the first
+  tap.
+- A saved OPDS feed that is a navigation root drew no "More from this library" footer
+  because its slice looked complete. A navigation root now reports that it holds more, so the
+  footer appears on both platforms; the seeded `/opds` source reads `At least 0 titles` and
+  `More from Attic Catalogue`. `OpdsContinuedReadTests` and `OpdsContinuedReadTest` assert the
+  slice.
 
-Not checked: the Live Activity and the Live Update (the mock download is 1 kB and finishes at
-once), panel-by-panel reading on a real comic, OPDS page streaming (the mock has no route),
-Siri and Spotlight, the recap (needs Apple Intelligence), both watches, an e-ink device, the
-reader orientation lock on an API 37 tablet, and on Android: the PDF Look up and Translate
-bar, the system handler behind its Google consent page, WebDAV stream, offline grey, a
-rejected password and a Nextcloud, KOReader sync against a real server and for a book not on
-the device, and narration seen past the fixture's 1.5 seconds (pause, skip, speed, the shade
-and lock screen, and closing the reader while it plays).
+Also seen on 2026-12-20: on the iPhone 17 Pro simulator (iOS 27.0) and the API 36 emulator, a
+seeded OPDS source saved at `/opds` (0 titles) reached its catalogue browser through
+Settings → Your libraries → Attic Catalogue → Browse. Settings closed, the Library tab was
+selected, and the browser showed `All publications, 11 titles`, `Series, 2 titles` and
+`Members only`. The `Retry` seen below the sections on Android was the failed-download
+reminder for an earlier download named `unreadable`, not part of the catalogue page.
 
-An open observation from the walk, not investigated: after `Download it` on `narrated.epub`
-from WebDAV and an app restart, Library and Search show two rows for the same file, `narrated`
-(`From 10.0.2.2/dav`) and `Narrated` (`On this device`).
+Also seen on 2026-12-20: the WebDAV folder browser on both platforms against
+`scripts/webdav-server.mjs` on 4450 with a folder and files. Android: added
+`http://10.0.2.2:4450/dav` through the WebDAV sheet, then Browse on its source detail opened
+the folder browser showing `Series`, `single-page.cbz` and `text-pages.pdf`; `Series` showed
+`natural-sort.cbz`, which opened at `Page 1 of 12`. iOS: Browse on `Server Rack` opened the
+same rows; `single-page.cbz` opened at `Page 1 of 1`. Against a local Nextcloud 35 server on
+port 4460, both apps added the WebDAV folder with `ada` / `lovelace`, listed its rows
+(`Documents`, `Photos`, `Series`, `Templates`, the PDFs, `single-page.cbz` and `text-pages.pdf`),
+and opened `Series` → `natural-sort.cbz` at `Page 1 of 12` (2026-12-20).
+
+Also seen on 2026-12-20: KOReader progress sync on the iPhone 17 Pro simulator against a real
+`koreader/kosync` server in Docker on port 5003. Test connection accepted the account; a page
+turn in `Fine Print` wrote progress `2` at 50% to the server, and setting the server to progress
+`3` at 100% moved the book to `Page 3 of 3` when it reopened.
+
+Also seen on iOS in the simulator on 2026-12-19: WebDAV add (`Server Rack`, 11 titles); OPDS
+page streaming from the `--pse` route (`Page 1 of 3` to `Page 3 of 3`, with `/pse/comic/0..2`
+requested) through the remote search row; the PDF selection menu's Look up and Translate, which
+open the system dictionary sheet (`No Content Found`) and the Apple translation consent sheet;
+anchored Turn off confirmation with the localized title, outside tap leaving the account and
+confirm removing it; and the Dynamic Island compact Live Activity indicator during the slow
+download, gone when the queue ended.
+
+Not checked: the Live Activity lock screen, a system-promoted Live Update chip and a sized
+download whose bar moves; panel-by-panel on iOS, Reduce Motion and an e-ink device; Siri and
+Spotlight; the recap (needs Apple Intelligence); both watches; the reader orientation lock on
+an API 37 tablet; and on Android the system handler behind its Google consent page and
+narration speed change. On iOS: a title downloaded from WebDAV, the lock-screen Live
+Activity, a dictionary entry on the simulator, and a real device. On Android: a real KOReader
+sync server.
+
+Open observations: the new Browse row in source detail opens its catalogue browser directly
+on both platforms. On WebDAV a source with ten items is not partial; its folder browser is
+reachable from the Browse row in source detail and was seen on a simulator and an emulator
+against the mock WebDAV server and a local Nextcloud 35 server on 2026-12-20. The stale
+duplicate row for `narrated.epub` from an older cache was still visible, but the second pass
+did not reproduce it for a new WebDAV download.
 
 Owner decisions that the check raised: the system Translate sheet sends the text to Apple
 unless offline translation is on, while the Privacy screen says data leaves only to the
-reader's libraries; "Turn off" for KOReader sync deletes the key with no confirmation; one
-"More from" row for each server stays at the foot of the Library tab on iOS.
+reader's libraries; the KOReader "Turn off" confirmation is now added on both platforms;
+one "More from" row for each server stays at the foot of the Library tab on iOS.
