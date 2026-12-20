@@ -32,6 +32,7 @@ import app.storyarc.feature.library.reorderSource
 import app.storyarc.feature.library.restore
 import app.storyarc.feature.library.testSource
 import app.storyarc.feature.settings.SettingsScreen
+import app.storyarc.navigation.AppDestination
 import app.storyarc.navigation.AppSheet
 import app.storyarc.navigation.Screen
 
@@ -137,6 +138,12 @@ internal fun SettingsHost(
                     host.library.forgetPinIfUnshared(source, dependencies.pins, dependencies.pinStore)
                 }
             }
+        },
+        onSourceBrowse = { source ->
+            // The browser belongs to the Library destination, so leave Settings and open it
+            // there. Back returns to the shelf, as it does on iOS.
+            host.navigate { open(AppDestination.LIBRARY) }
+            host.browse(source, "")
         },
         // Read from the store rather than from a browser's acquisition: the store is the
         // record, and Settings can be reached without ever having opened a catalogue.

@@ -120,6 +120,8 @@ fun SettingsScreen(
      * five; four of them had nowhere to be pressed.
      */
     onSourceAction: (Source, SourceAction) -> Unit = { _, _ -> },
+    /** Opens a source's own browser, asked for from its detail screen. */
+    onSourceBrowse: (Source) -> Unit = {},
     /**
      * What is on the device, and what it weighs. Handed in for the same reason the sources
      * are: the downloads belong to the library that fetched them.
@@ -215,6 +217,7 @@ fun SettingsScreen(
                 diagnosis = diagnose(diagnosed),
                 onAction = { onSourceAction(diagnosed, it) },
                 onBack = { openSource = null },
+                onBrowse = { onSourceBrowse(diagnosed) },
                 modifier = modifier,
             )
         } else {

@@ -155,6 +155,7 @@
     <string name="sources_detail_transport_encrypted">StoryArc reads this share over %1$s. The connection is encrypted.</string>
     <string name="sources_detail_transport_unknown">StoryArc reads this share over SMB. No connection has been made since StoryArc started.</string>
     <string name="sources_detail_open">Open %1$s</string>
+    <string name="sources_action_browse">Browse</string>
     <string name="sources_action_reconnect">Sign in again</string>
     <string name="sources_action_test">Test connection</string>
     <string name="sources_action_refresh">Refresh</string>
@@ -373,6 +374,8 @@
     <string name="kosync_save">Save and test</string>
     <string name="kosync_test">Test connection</string>
     <string name="kosync_remove">Turn off</string>
+    <string name="kosync_remove_confirm">Turn off KOReader sync?</string>
+    <string name="kosync_remove_body">The saved key is deleted. To sync again, type the password again.</string>
     <string name="kosync_status_reachable">The server accepted this account.</string>
     <string name="kosync_status_unreachable">The server did not answer. Reading carries on without it.</string>
     <string name="kosync_status_refused">The server did not accept this user name and password.</string>

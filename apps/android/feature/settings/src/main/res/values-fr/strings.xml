@@ -144,6 +144,7 @@
     <string name="sources_detail_transport_encrypted">StoryArc lit ce partage en %1$s. La connexion est chiffrée.</string>
     <string name="sources_detail_transport_unknown">StoryArc lit ce partage en SMB. Aucune connexion n’a été établie depuis le lancement de StoryArc.</string>
     <string name="sources_detail_open">Ouvrir %1$s</string>
+    <string name="sources_action_browse">Parcourir</string>
     <string name="sources_action_reconnect">Se reconnecter</string>
     <string name="sources_action_test">Tester la connexion</string>
     <string name="sources_action_refresh">Actualiser</string>
@@ -355,6 +356,8 @@
     <string name="kosync_save">Enregistrer et tester</string>
     <string name="kosync_test">Tester la connexion</string>
     <string name="kosync_remove">Désactiver</string>
+    <string name="kosync_remove_confirm">Désactiver la synchronisation KOReader ?</string>
+    <string name="kosync_remove_body">La clé enregistrée est supprimée. Pour synchroniser à nouveau, saisissez le mot de passe.</string>
     <string name="kosync_status_reachable">Le serveur a accepté ce compte.</string>
     <string name="kosync_status_unreachable">Le serveur ne répond pas. La lecture continue sans lui.</string>
     <string name="kosync_status_refused">Le serveur n’a pas accepté ce nom d’utilisateur et ce mot de passe.</string>

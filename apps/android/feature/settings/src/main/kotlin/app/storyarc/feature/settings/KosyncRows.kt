@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
@@ -55,6 +56,7 @@ internal fun KosyncRows(
     var user by remember { mutableStateOf("") }
     var password by remember { mutableStateOf("") }
     var untrusted by remember { mutableStateOf<UntrustedCertificate?>(null) }
+    var confirmingRemoval by remember { mutableStateOf(false) }
 
     suspend fun test(target: KosyncAccount) {
         untrusted = (KosyncSync.check(target) as? KosyncError.Untrusted)?.certificate
@@ -112,11 +114,7 @@ internal fun KosyncRows(
             }
             Row(horizontalArrangement = Arrangement.spacedBy(StoryArcSpace.sm)) {
                 TextButton(onClick = { scope.launch { test(current) } }) { Text(stringResource(R.string.kosync_test)) }
-                TextButton(onClick = {
-                    store.clear()
-                    account = null
-                    untrusted = null
-                }) { Text(stringResource(R.string.kosync_remove)) }
+                TextButton(onClick = { confirmingRemoval = true }) { Text(stringResource(R.string.kosync_remove)) }
             }
         }
         val certificate = untrusted
@@ -136,6 +134,28 @@ internal fun KosyncRows(
                 Text(stringResource(it), style = MaterialTheme.typography.bodySmall, color = palette.textSecondary)
             }
         }
+    }
+    if (confirmingRemoval) {
+        AlertDialog(
+            onDismissRequest = { confirmingRemoval = false },
+            title = { Text(stringResource(R.string.kosync_remove_confirm)) },
+            text = { Text(stringResource(R.string.kosync_remove_body)) },
+            confirmButton = {
+                TextButton(onClick = {
+                    store.clear()
+                    account = null
+                    untrusted = null
+                    confirmingRemoval = false
+                }) {
+                    Text(text = stringResource(R.string.kosync_remove), color = MaterialTheme.colorScheme.error)
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { confirmingRemoval = false }) {
+                    Text(stringResource(R.string.settings_cancel))
+                }
+            },
+        )
     }
 }
 

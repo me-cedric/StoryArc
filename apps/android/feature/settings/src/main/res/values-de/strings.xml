@@ -144,6 +144,7 @@
     <string name="sources_detail_transport_encrypted">StoryArc liest diese Freigabe über %1$s. Die Verbindung ist verschlüsselt.</string>
     <string name="sources_detail_transport_unknown">StoryArc liest diese Freigabe über SMB. Seit dem Start von StoryArc wurde keine Verbindung hergestellt.</string>
     <string name="sources_detail_open">%1$s öffnen</string>
+    <string name="sources_action_browse">Durchsuchen</string>
     <string name="sources_action_reconnect">Erneut anmelden</string>
     <string name="sources_action_test">Verbindung testen</string>
     <string name="sources_action_refresh">Aktualisieren</string>
@@ -355,6 +356,8 @@
     <string name="kosync_save">Speichern und testen</string>
     <string name="kosync_test">Verbindung testen</string>
     <string name="kosync_remove">Ausschalten</string>
+    <string name="kosync_remove_confirm">KOReader-Sync ausschalten?</string>
+    <string name="kosync_remove_body">Der gespeicherte Schlüssel wird gelöscht. Um wieder zu synchronisieren, gib das Passwort erneut ein.</string>
     <string name="kosync_status_reachable">Der Server hat dieses Konto angenommen.</string>
     <string name="kosync_status_unreachable">Der Server antwortet nicht. Das Lesen geht ohne ihn weiter.</string>
     <string name="kosync_status_refused">Der Server hat Benutzername und Passwort nicht angenommen.</string>

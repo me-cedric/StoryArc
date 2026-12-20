@@ -68,6 +68,7 @@ internal fun SourceDetailScreen(
     diagnosis: SourceDiagnosis,
     onAction: (SourceAction) -> Unit,
     onBack: () -> Unit,
+    onBrowse: () -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
     val palette = LocalStoryArcPalette.current
@@ -227,6 +228,18 @@ internal fun SourceDetailScreen(
                     style = MaterialTheme.typography.bodySmall,
                     color = palette.textSecondary,
                 )
+            }
+
+            if (source.kind.hasItsOwnBrowser) {
+                TextButton(
+                    onClick = onBrowse,
+                    modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
+                ) {
+                    Text(
+                        text = stringResource(R.string.sources_action_browse),
+                        color = palette.textPrimary,
+                    )
+                }
             }
 
             diagnosis.actions.forEach { action ->
