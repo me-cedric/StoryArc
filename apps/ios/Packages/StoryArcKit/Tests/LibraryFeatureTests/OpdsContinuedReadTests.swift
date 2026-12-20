@@ -66,6 +66,35 @@ struct OpdsContinuedReadTests {
         #expect(!second.slice.holdsMore)
         #expect(second.next == nil)
     }
+
+    @Test("A navigation root holds more even with no next link")
+    func navigationRootHoldsMore() async throws {
+        Stub.answer = { _ in
+            .response(status: 200, headers: [:], body: Data("""
+            <?xml version="1.0" encoding="utf-8"?>
+            <feed xmlns="http://www.w3.org/2005/Atom">
+              <title>Library</title>
+              <link rel="subsection" href="all" title="All publications"
+                    type="application/atom+xml;profile=opds-catalog;kind=acquisition"/>
+            </feed>
+            """.utf8))
+        }
+
+        let configuration = URLSessionConfiguration.ephemeral
+        configuration.protocolClasses = [Stub.self]
+        let sourceID = UUID()
+        let catalogue = Source(
+            id: sourceID, displayName: "Library", kind: .opdsCatalog,
+            locator: "https://library.example/opds"
+        )
+        let page = try #require(CataloguePage(source: catalogue, credentials: nil))
+        let client = OpdsClient(origin: page.origin, configuration: configuration)
+
+        let fetched = try await OpdsContributor.page(source: sourceID, page: page, url: page.url, client: client)
+        #expect(fetched.slice.publications.isEmpty)
+        #expect(fetched.slice.holdsMore)
+        #expect(fetched.next == nil)
+    }
 }
 
 /// A transport that answers from a closure. `OpdsCoverTests`' and `OpdsClientTests`' own

@@ -38,7 +38,13 @@ enum OpdsContributor {
         let client = overridden ?? ServerLibrary.client(for: page)
         let feed = try await client.feed(at: url, credential: page.credential)
         let publications = feed.publications.compactMap { publication(source: source, entry: $0) }
-        return Page(slice: SourceSlice(publications: publications, holdsMore: feed.next != nil), next: feed.next)
+        // A navigation root has no publications and no `next` link, but its sections hold
+        // publications this read has not seen. It holds more so the shelf keeps its way in.
+        let navigationRoot = !feed.isAcquisition && !feed.isEmpty
+        return Page(
+            slice: SourceSlice(publications: publications, holdsMore: feed.next != nil || navigationRoot),
+            next: feed.next
+        )
     }
 
     /// One entry as a row, or nil for an entry that is not a publication.
