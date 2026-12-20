@@ -6,7 +6,7 @@
 // sign-in, and read a book. This is the server that makes that walkthrough possible on a
 // simulator or an emulator, with no account anywhere.
 //
-// Usage: node scripts/opds-server.mjs [corpus-directory] [--port 4444]
+// Usage: node scripts/opds-server.mjs [corpus-directory] [--port 4444] [--pse]
 //        node scripts/opds-server.mjs --self-test
 //
 // Routes, each one a case the spec names:
@@ -21,6 +21,7 @@
 //   /files/<name>    the publication itself, byte-served — see `byteRange` below
 //   /redirect/<name> a 302 to the file, so a redirect mid-stream is reachable
 //   /covers/<name>   a cover image
+//   /pse/comic/<n>   page N of a three-page OPDS-PSE stream, when started with `--pse`
 //
 // `/files/<name>` answers `Range`, which is what ADR-0008 needs a server to do: the first
 // page of a 400 MB archive is three ranged reads, not 400 MB. It also answers it *badly*
@@ -31,9 +32,11 @@ import { readFileSync, readdirSync, statSync, existsSync, writeFileSync, mkdtemp
 import { join, extname, basename } from 'node:path'
 import { tmpdir } from 'node:os'
 import { deflateSync } from 'node:zlib'
+import { png } from './png.mjs'
 
 const args = process.argv.slice(2)
 const selfTest = args.includes('--self-test')
+const pse = args.includes('--pse')
 const portFlag = args.indexOf('--port')
 // Port zero for the self-test: it must not collide with a mock someone is already watching,
 // and it has no reason to be reachable from outside its own process.
@@ -248,6 +251,7 @@ function acquisitionFeed({ path, title, page, matching, query }) {
   return `<?xml version="1.0" encoding="utf-8"?>
 <feed xmlns="http://www.w3.org/2005/Atom"
       xmlns:opds="http://opds-spec.org/2010/catalog"
+      xmlns:pse="http://vaemendis.net/opds-pse/"
       xmlns:thr="http://purl.org/syndication/thread/1.0">
   <id>urn:storyarc:${escape(title)}</id>
   <title>${escape(title)}${query ? ` — “${escape(query)}”` : ''}</title>
@@ -285,6 +289,19 @@ ${page === 0 && !query && title === 'All publications' ? `  <entry>
     <link rel="http://opds-spec.org/acquisition"
           href="/files/${encodeURIComponent(slowFile)}?slow=45"
           type="application/vnd.comicbook+zip"/>
+  </entry>
+` : ''}${page === 0 && !query && title === 'All publications' && pse ? `  <entry>
+    <id>urn:storyarc:pse</id>
+    <title>Panel Stream</title>
+    <updated>${new Date(0).toISOString().replace(/\.\d+Z$/, 'Z')}</updated>
+    <author><name>Ada Lovelace</name></author>
+    <summary>Three pages, streamed one at a time as OPDS-PSE.</summary>
+    <link rel="http://opds-spec.org/acquisition" href="/files/${encodeURIComponent(slowFile)}"
+          type="application/vnd.comicbook+zip"
+          length="${entries.find((entry) => entry.file === slowFile)?.size ?? 0}"/>
+    <link rel="http://vaemendis.net/opds-pse/stream"
+          href="/pse/comic/{pageNumber}?width={maxWidth}"
+          type="image/png" pse:count="3"/>
   </entry>
 ` : ''}${shown.map((entry) => `  <entry>
     <id>${entry.id}</id>
@@ -684,6 +701,15 @@ const server = createServer((request, response) => {
     return tick()
   }
 
+  if (url.pathname.startsWith('/pse/comic/')) {
+    const index = Number(url.pathname.slice('/pse/comic/'.length))
+    const colours = [[196, 80, 80], [80, 150, 196], [120, 170, 90]]
+    if (!Number.isInteger(index) || index < 0 || index >= colours.length) {
+      return send(404, 'text/plain', 'no such page')
+    }
+    return send(200, 'image/png', png(600, 900, colours[index]))
+  }
+
   send(404, 'text/plain', 'no such route')
 })
 
@@ -733,6 +759,14 @@ const drive = async () => {
       !tornBytes.includes(Buffer.from([0x50, 0x4b, 0x05, 0x06])))
   check('the feed offers the publication that will not open',
     atom.includes('/unopenable/torn-signal.cbz'))
+
+  const streamed = await get('/pse/comic/0')
+  const streamedBytes = await bytes(streamed)
+  check('a page stream answers one PNG page',
+    streamed.status === 200 &&
+      streamed.headers.get('content-type') === 'image/png' &&
+      streamedBytes.subarray(0, 8).equals(Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a])))
+  check('a page past the stream is 404', (await get('/pse/comic/99')).status === 404)
 
   check('the atom acquisition link declares its length',
     atom.includes(`length="${subject.size}"`))
@@ -859,5 +893,6 @@ if (selfTest) {
     console.log(`      /bearer for Bearer storyarc-token, /page and /empty for the refusals`)
     console.log(`      /files/<name> takes Range; add ?lie=<${Object.keys(LIES).join('|')}>`)
     console.log(`      or ?ranges=off to watch the app meet a server that answers badly`)
+    console.log(`      ${pse ? 'Panel Stream is in /opds/all — /pse/comic/<n> serves its pages' : '--pse adds a three-page OPDS-PSE entry to /opds/all'}`)
   })
 }
