@@ -19,5 +19,8 @@
 
 - [x] 4.1 Reader line in `RELEASE_NOTES.md`, four languages, Play text within 500 characters
 - [x] 4.2 `pnpm spec:validate && pnpm spec:guard && pnpm lint`
-- [ ] 4.3 Device check, iOS: start a download, lock the phone, see the activity and the Dynamic Island; it ends with the queue. Needs a device or simulator; not run here
-- [ ] 4.4 Device check, Android API 36: the notification is promoted and the bar moves. Needs an emulator; not run here
+- [x] 4.3 Device check, iOS simulator: start a download, see the Dynamic Island, and see it end with the queue.
+  Seen (2026-12-19, iPhone 17 Pro simulator, iOS 27.0, `scripts/opds-server.mjs --pse` on 4444, `Slow Transfer` with `?slow=45`): after Download, leaving the app to the home screen showed the compact Dynamic Island indicator with a downward arrow and a progress ring while the 45-second transfer ran, and it was gone after the queue finished.
+- [ ] 4.3a Device check, iOS: lock the phone and see the activity on the lock screen; needs a physical device or a simulator with the lock control.
+- [~] 4.4 Device check, Android API 36: the notification is promoted and the bar moves. Needs an emulator; not run here.
+  Seen (2026-12-19, API 36 emulator, `scripts/opds-server.mjs --pse` on 4444, OPDS entry `Slow Transfer` with `?slow=45`): tapping Read starts an ongoing notification with `android.title=Downloading 1 title`, `android.template=android.app.Notification$ProgressStyle`, `android.progressIndeterminate=true` and `android.requestPromotedOngoing=true`. The feed gives that entry no size, so the bar is indeterminate. Not seen: a sized download whose bar moves, and a system-promoted Live Update chip.

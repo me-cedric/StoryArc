@@ -29,7 +29,11 @@ A tick means the code exists and a host check asserts it. It does not mean anyon
 
 ## 5. Open checks
 
-- [ ] 5.1 `--pse` route on `scripts/opds-server.mjs`, and a read of a comic from it on a simulator and an emulator: needs a device.
+- [x] 5.1a Android emulator: the `--pse` route on `scripts/opds-server.mjs`, and a read of a comic from it.
+  Seen (2026-12-19, API 36 emulator, `scripts/opds-server.mjs --pse` on 4444): added `http://10.0.2.2:4444/opds`, reached the catalogue browser for the source through the remote search row, opened `All publications`, `Panel Stream`, `Read without downloading`. The reader showed `Page 1 of 3`, `Page 2 of 3` and `Page 3 of 3`; the mock logged `GET /pse/comic/0?width=1600` twice, then `1` and `2`; page 1 drew the red gradient and page 3 the green. Also seen (2026-12-20, same emulator, sources seeded with `--feed /opds` and `scripts/opds-server.mjs` on 4444): Library overflow → Settings → Your libraries → Attic Catalogue (`Available · 0 titles`) → Browse closed Settings, selected the Library tab, and showed the browser with `All publications, 11 titles`, `Series, 2 titles` and `Members only`.
+- [x] 5.1b iOS simulator: the same read from the `--pse` route.
+  Seen (2026-12-19, iPhone 17 Pro simulator, iOS 27.0, `scripts/opds-server.mjs --pse` on 4444): search `Bright` returned the remote row `Bright Panels, Ada Lovelace, From StoryArc Test Catalogue`; tapping it opened the source browser with `All publications`, `Series` and `Members only`; `All publications` → `Panel Stream` → `Read without downloading` showed `Page 1 of 3`, `Page 2 of 3` and `Page 3 of 3`, and the mock logged `/pse/comic/0?width=1600`, `1` and `2`. The saved `/opds` navigation root lists 0 titles; on that pass it had no browse action, and the browser was reached through the remote search row. Also seen (2026-12-20, same simulator, sources seeded with `--feed /opds` and `scripts/opds-server.mjs` on 4444): Settings → Your libraries → Attic Catalogue (`0 titles`, `Available`) → Browse closed Settings, selected the Library tab, and showed the browser with `All publications, 11 titles`, `Series, 2 titles` and `Members only`.
+- [ ] 5.1c iOS: the same read from a real OPDS server.
 
 ## 6. Release notes and gates
 

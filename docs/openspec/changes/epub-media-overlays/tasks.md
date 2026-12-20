@@ -41,9 +41,10 @@ a device.
 - [~] 3.4 Android: on the API 36 emulator, open `narrated.epub` and do the same. Confirm the
       shade and the lock screen show the one media notification, and that closing the reader
       leaves the narration playing.
-  Seen (2026-12-19, API 36 emulator, `narrated.epub` first streamed from WebDAV, then on the device): the menu offers the narration, it starts, the page moves from Chapter 1 into Chapter 2, the passage on screen is shaded grey while it plays, and the controls show previous, pause, next and stop. Media3 has one session in state `PLAYING` with title `narrated`, and one notification in `dumpsys notification` (id 1001, category `transport`, actions 3). Not seen: the shade and the lock screen themselves, pause, skip or speed (the fixture's clips last 0.4 s, 0.6 s and 0.5 s), and closing the reader during playback.
-- [ ] 3.5 Both: with the network off, narration plays. With a proxy that logs requests, none is
-      made while it plays.
+    Seen (2026-12-19, API 36 emulator, `narrated.epub` first streamed from WebDAV, then on the device): the menu offers the narration, it starts, the page moves from Chapter 1 into Chapter 2, the passage on screen is shaded grey while it plays, and the controls show previous, pause, next and stop. Media3 has one session in state `PLAYING` with title `narrated`, and one notification in `dumpsys notification` (id 1001, category `transport`, actions 3).
+  Seen again (2026-12-19, API 36 emulator, local `narrated-long.epub`, clips 6 s): pause switches the session to `PAUSED` and play back to `PLAYING`; next sentence moves to Chapter 2 with `Passage s3.`; stop sets the session to `NONE` and hides the controls. The notification shade shows one media card (`Narrated / StoryArc Fixtures`, pause and previous/next) and the lock screen shows the same card. Closing the reader during playback leaves the session `PLAYING` and the detail screen shows the mini player (`Narrated / Chapter 1 / Pause`). Not seen: speed change, and iOS.
+- [~] 3.5 Both: with the network off, narration plays. With a proxy that logs requests, none is made while it plays.
+  Seen (2026-12-19, API 36 emulator, local `narrated-long.epub`, airplane mode on): the reader opens and the narration state is `PLAYING`. Not seen: a proxy request log, and iOS.
 - [ ] 3.6 Android: record a menu snapshot with `pnpm snap:android:record` if the menu is added to
       the catalogue; today `ReadAloudRowTest` is the check of the two rows.
 
