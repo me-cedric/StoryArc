@@ -34,4 +34,25 @@ struct KosyncSettingsSectionTests {
         #expect(KosyncSettingsSection.address("http://sync.example.test") == nil)
         #expect(KosyncSettingsSection.address("") == nil)
     }
+
+    /// `koreader-progress-sync` 3.4b: Turn off deletes the stored key, so it asks first. A host
+    /// test cannot draw a confirmation dialog, so this reads the source, like
+    /// `SourceSwipeActionsTests`.
+    @Test("Turn off asks before it deletes the stored key")
+    func turnOffAsksFirst() throws {
+        var directory = URL(fileURLWithPath: #filePath)
+        for _ in 0..<2 { directory.deleteLastPathComponent() }
+        let source = directory
+            .appendingPathComponent("../Sources/SettingsFeature/KosyncSettingsSection.swift")
+            .standardized
+        let text = try String(contentsOf: source, encoding: .utf8)
+            .split(whereSeparator: \.isWhitespace).joined(separator: " ")
+        #expect(text.contains("Button(role: .destructive) { isConfirmingOff = true }"))
+        #expect(text.contains(".confirmationDialog("), "Turn off does not ask before it acts.")
+        #expect(
+            text.contains("Text(\"kosync.remove.confirm\", bundle: .module)"),
+            "The dialog title must read from the feature's string table, not show its key."
+        )
+        #expect(text.contains("Button(role: .destructive) { turnOff() }"))
+    }
 }

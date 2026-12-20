@@ -41,6 +41,17 @@ struct SourceRetryWiringTests {
         )
     }
 
+    @Test("A probe cancelled by the view going away does not mark its source unreachable")
+    func aCancelledProbeIsNotAnAnswer() throws {
+        let body = try probeNetworkSourcesBody()
+        let guardLine = try #require(
+            body.range(of: "guard !Task.isCancelled else { return }"),
+            "probeNetworkSources no longer ignores a cancelled probe."
+        )
+        let marking = try #require(body.range(of: "registry = registry.marking(source.id, as: state)"))
+        #expect(guardLine.lowerBound < marking.lowerBound)
+    }
+
     @Test("reconcileAndFlush both reconciles and flushes every answering source")
     func reconcileAndFlushDoesBoth() throws {
         let health = try source("Packages/StoryArcKit/Sources/LibraryFeature/ShelfOrderConflict.swift")

@@ -129,6 +129,8 @@ public struct LibraryView: View {
     let showLibrary: Int
     /// See the initialiser. Watched rather than read, the same way ``showLibrary`` is.
     let openShelvesRequest: Int
+    /// A source browser asked for from outside the Library tab.
+    let browseRequest: LibraryBrowseRequest?
 
     /// One pin set for the whole app, loaded once.
     ///
@@ -172,7 +174,8 @@ public struct LibraryView: View {
         /// ``isShowingShelves``. The same counter idiom as ``showLibrary``, for the same reason:
         /// where this view has navigated to is `@State`, so the app layer changes a number
         /// rather than reaching in to push a screen onto a stack it is not inside.
-        openShelvesRequest: Int = 0
+        openShelvesRequest: Int = 0,
+        browseRequest: LibraryBrowseRequest? = nil
     ) {
         self.model = model
         self.surface = surface
@@ -182,17 +185,9 @@ public struct LibraryView: View {
         self.onListen = onListen
         self.isReading = isReading
         self.openShelvesRequest = openShelvesRequest
+        self.browseRequest = browseRequest
 
         _pins = State(initialValue: CertificatePins.app)
-    }
-
-    /// The search text, written straight through to the query.
-    ///
-    /// `@Bindable` on the model would be the idiomatic shape, and it cannot be
-    /// used here: the model is a `let` owned by the app layer, not state this view
-    /// creates. A binding does the same job without pretending otherwise.
-    var searchBinding: Binding<String> {
-        Binding(get: { model.query.search }, set: { model.query.search = $0 })
     }
 
     // `open(_:)` used to be here, and nothing on this screen calls it any more: every cover
@@ -238,11 +233,13 @@ public struct LibraryView: View {
     /// arrives with the view itself, because that tap is what creates the Library tab, so a
     /// plain `onChange` never saw it change.
     @State private var answeredShelvesRequest = 0
+    @State var answeredBrowseRequest: Int?
 
     public var body: some View {
         container
             // The shelf, asked for by name.
             .onChange(of: browsing) { _, destination in openSource(destination) }
+            .onChange(of: browseRequest, initial: true) { _, request in answerBrowse(request) }
             .onChange(of: openShelvesRequest, initial: true) { _, request in
                 guard request != answeredShelvesRequest else { return }
                 answeredShelvesRequest = request

@@ -33,6 +33,18 @@ extension StoryArcApp {
         }
     }
 
+    /// Opens a source's own browser, asked for from Settings.
+    ///
+    /// Settings is a sheet over the shell, so the request leaves it and lands on the Library
+    /// tab. The library answers the sequence by pushing the source's browser. Android does
+    /// the same through `SettingsHost`.
+    func browse(_ source: Source) {
+        isShowingSettings = false
+        tab = .destination(.library)
+        let next = (libraryBrowseRequest?.sequence ?? 0) + 1
+        libraryBrowseRequest = LibraryBrowseRequest(sourceID: source.id, sequence: next)
+    }
+
     /// Removes a source, and everything `sources` says goes with it.
     ///
     /// The downloads first. The registry entry is what attributes a download to a source, so

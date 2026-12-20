@@ -156,6 +156,23 @@ extension LibraryView {
         }
     }
 
+    /// Answers a request from outside the Library tab to open one source's own browser.
+    func answerBrowse(_ request: LibraryBrowseRequest?) {
+        guard let request, request.sequence != answeredBrowseRequest else { return }
+        answeredBrowseRequest = request.sequence
+        serverSearch = ""
+        browsing = .browser(request.sourceID)
+    }
+
+    /// The search text, written straight through to the query.
+    ///
+    /// `@Bindable` on the model would be the idiomatic shape, and it cannot be
+    /// used here: the model is a `let` owned by the app layer, not state this view
+    /// creates. A binding does the same job without pretending otherwise.
+    var searchBinding: Binding<String> {
+        Binding(get: { model.query.search }, set: { model.query.search = $0 })
+    }
+
     /// Opens a source's screen as one more page on the stack's path.
     ///
     /// Not as an item destination: a series page opened from the source's shelf is a value on

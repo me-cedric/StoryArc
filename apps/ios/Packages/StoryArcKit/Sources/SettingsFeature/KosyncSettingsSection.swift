@@ -20,6 +20,7 @@ struct KosyncSettingsSection: View {
     @State private var password = ""
     @State private var status = KosyncSync.status
     @State private var untrusted: UntrustedCertificate?
+    @State private var isConfirmingOff = false
 
     private let store = KosyncSync.accounts
 
@@ -32,7 +33,7 @@ struct KosyncSettingsSection: View {
                     Text(account.address.absoluteString)
                 }
                 Button { Task { await test(account) } } label: { Text("kosync.test", bundle: .module) }
-                Button(role: .destructive) { turnOff() } label: { Text("kosync.remove", bundle: .module) }
+                Button(role: .destructive) { isConfirmingOff = true } label: { Text("kosync.remove", bundle: .module) }
             } else {
                 field("kosync.address", text: $address)
                     #if os(iOS)
@@ -57,6 +58,16 @@ struct KosyncSettingsSection: View {
             Text("kosync.title", bundle: .module)
         } footer: {
             Text("kosync.about", bundle: .module)
+        }
+        .confirmationDialog(
+            Text("kosync.remove.confirm", bundle: .module),
+            isPresented: $isConfirmingOff,
+            titleVisibility: .visible
+        ) {
+            Button(role: .destructive) { turnOff() } label: { Text("kosync.remove", bundle: .module) }
+            Button(role: .cancel) {} label: { Text("downloads.cancel", bundle: .module) }
+        } message: {
+            Text("kosync.remove.body", bundle: .module)
         }
         .task { account = store.load() }
     }

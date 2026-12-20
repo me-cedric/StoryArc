@@ -1,3 +1,5 @@
+public import Foundation
+
 internal import SwiftUI
 
 internal import DesignSystem
@@ -24,6 +26,20 @@ enum SourceDestination: Hashable {
         switch self {
         case let .shelf(id), let .browser(id): id
         }
+    }
+}
+
+/// A request from outside the Library tab to open one source's own browser.
+///
+/// The sequence lets a second request for the same source reopen it: a source identifier
+/// alone is unchanged when the reader browses one source twice from Settings.
+public struct LibraryBrowseRequest: Equatable, Sendable {
+    public let sourceID: UUID
+    public let sequence: Int
+
+    public init(sourceID: UUID, sequence: Int) {
+        self.sourceID = sourceID
+        self.sequence = sequence
     }
 }
 

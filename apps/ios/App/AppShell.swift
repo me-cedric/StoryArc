@@ -132,6 +132,8 @@ struct AppShell: View {
     let onOpenSettings: () -> Void
     /// See ``LibraryView/init(model:surface:progress:onOpen:showLibrary:)``.
     let showLibrary: Int
+    /// A source browser asked for from Settings, answered by the Library tab.
+    let browseRequest: LibraryBrowseRequest?
 
     /// Whether a reader has a publication open.
     ///
@@ -162,7 +164,11 @@ struct AppShell: View {
             }
 
             Tab(value: .destination(.library)) {
-                library(.shelf, openShelvesRequest: libraryShelvesRequest)
+                library(
+                    .shelf,
+                    openShelvesRequest: libraryShelvesRequest,
+                    browseRequest: browseRequest
+                )
             } label: {
                 label(Text("tab.library"), LibraryDestination.library.symbolName)
             }
@@ -301,7 +307,11 @@ struct AppShell: View {
     /// The same view each time, and deliberately: the shelf, the on-device shelf and
     /// search are one screen over three sets, so a cover looks and behaves the same on all
     /// of them and opens the same reader.
-    private func library(_ surface: LibrarySurface, openShelvesRequest: Int = 0) -> some View {
+    private func library(
+        _ surface: LibrarySurface,
+        openShelvesRequest: Int = 0,
+        browseRequest: LibraryBrowseRequest? = nil
+    ) -> some View {
         LibraryView(
             model: model,
             surface: surface,
@@ -313,7 +323,8 @@ struct AppShell: View {
             // the only place that knows whether a publication is open — the shelf cannot see
             // a reader presented over it.
             isReading: isReading,
-            openShelvesRequest: openShelvesRequest
+            openShelvesRequest: openShelvesRequest,
+            browseRequest: browseRequest
         )
     }
 

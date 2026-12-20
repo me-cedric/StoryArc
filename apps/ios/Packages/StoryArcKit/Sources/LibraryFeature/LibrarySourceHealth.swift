@@ -49,6 +49,7 @@ extension LibraryModel {
             || source.kind == .audiobookshelfServer
             || source.kind == .networkShare {
             let state = await reach(source, credentials: credentials, pins: pins)
+            guard !Task.isCancelled else { return } // A cancelled probe is not an answer.
             registry = registry.marking(source.id, as: state)
         }
         // Asked at the same moment, because it is the same question — what does this server
@@ -144,7 +145,6 @@ extension LibraryModel {
         guard let origin = kavita.resolvedOrigin(of: publication.id),
               origin.sourceId == list.server.id
         else { return false }
-
         let credentials = CredentialStore()
         let address = registry.sources
             .first { $0.id.uuidString == origin.sourceId }

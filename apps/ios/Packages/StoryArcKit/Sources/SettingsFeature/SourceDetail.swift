@@ -24,6 +24,8 @@ struct SourceDetail: View {
     let diagnosis: SourceDiagnosis
     /// Runs one action. Confirmation for the two that delete bytes happens here first.
     let perform: (SourceAction) async -> Void
+    /// Opens this source's own browser, when the source kind has one.
+    var onBrowse: () -> Void = {}
 
     @State private var confirming: SourceAction?
     @State private var isWorking = false
@@ -78,6 +80,12 @@ struct SourceDetail: View {
             }
 
             Section {
+                if source.kind.hasItsOwnBrowser {
+                    Button(action: onBrowse) {
+                        Text("sources.action.browse", bundle: .module)
+                    }
+                    .disabled(isWorking)
+                }
                 ForEach(diagnosis.actions, id: \.self) { action in
                     Button(role: action == .remove ? .destructive : nil) {
                         // The two that delete bytes ask first. The other three are cheap and

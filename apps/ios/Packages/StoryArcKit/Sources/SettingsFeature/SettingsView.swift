@@ -59,6 +59,7 @@ public struct SettingsView: View {
     /// Runs one of the five actions a source's detail screen offers. `sources` names all
     /// five; four of them had nowhere to be pressed.
     private let onSourceAction: (Source, SourceAction) async -> Void
+    private let onSourceBrowse: (Source) -> Void
 
     /// What is on the device, and what it weighs. Handed in for the same reason the sources
     /// are: the downloads belong to the library that fetched them.
@@ -128,6 +129,7 @@ public struct SettingsView: View {
         onAddShare: @escaping () -> Void = {},
         onReorderSource: @escaping (Source.ID, Int) -> Void = { _, _ in },
         onSourceAction: @escaping (Source, SourceAction) async -> Void = { _, _ in },
+        onSourceBrowse: @escaping (Source) -> Void = { _ in },
         downloads: DownloadLibrary = DownloadLibrary(),
         bytesOnDisk: Int64 = 0,
         importedBytes: Int64 = 0,
@@ -159,6 +161,7 @@ public struct SettingsView: View {
         self.onAddShare = onAddShare
         self.onReorderSource = onReorderSource
         self.onSourceAction = onSourceAction
+        self.onSourceBrowse = onSourceBrowse
         self.downloads = downloads
         self.bytesOnDisk = bytesOnDisk
         self.importedBytes = importedBytes
@@ -289,14 +292,14 @@ public struct SettingsView: View {
                 readTotal: readTotal,
                 onRemove: onRemoveSource,
                 onRename: onRenameSource,
-                onAddFolder: onAddFolder,
-                onImportSource: onImportSource,
+                onAddFolder: onAddFolder, onImportSource: onImportSource,
                 onAddCatalogue: onAddCatalogue,
                 onAddKavita: onAddKavita,
                 onAddKomga: onAddKomga, onAddAudiobookshelf: onAddAudiobookshelf,
                 onAddShare: onAddShare,
                 downloads: downloads,
                 perform: onSourceAction,
+                onBrowse: onSourceBrowse,
                 onReorder: onReorderSource,
                 libraryTransfer: libraryTransfer,
                 onLibraryImported: onLibraryImported,

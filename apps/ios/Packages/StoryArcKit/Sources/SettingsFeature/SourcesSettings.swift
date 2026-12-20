@@ -59,6 +59,9 @@ struct SourcesSettings: View {
     /// parameter every caller has to remember to pass.
     var perform: (Source, SourceAction) async -> Void = { _, _ in }
 
+    /// Opens a source's own browser, asked for from its detail screen.
+    var onBrowse: (Source) -> Void = { _ in }
+
     /// Moves a source to the position a drag reports.
     ///
     /// `sources` describes reordering as a drag, and on this platform a drag is what a
@@ -122,7 +125,8 @@ struct SourcesSettings: View {
                             SourceDetail(
                                 source: source,
                                 diagnosis: diagnosis(of: source),
-                                perform: { await perform(source, $0) }
+                                perform: { await perform(source, $0) },
+                                onBrowse: { onBrowse(source) }
                             )
                         } label: {
                             row(source)

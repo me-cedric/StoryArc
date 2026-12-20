@@ -23,9 +23,6 @@ struct StoryArcApp: App {
     /// only place UIKit will take that answer from. See `OrientationDelegate`.
     @UIApplicationDelegateAdaptor(OrientationDelegate.self) private var orientation
 
-    /// `settings-and-about`: System by default, applied without a restart.
-    /// Stored here rather than in a store so the shell has no dependency on a
-    /// persistence layer that does not exist yet.
     /// Everything Settings holds, and the store behind it.
     ///
     /// Held here rather than inside the settings screen: `settings-and-about` requires an
@@ -56,6 +53,8 @@ struct StoryArcApp: App {
     /// How many times the reader has asked to be taken back to the shelf. See
     /// ``show(_:)``.
     @State var libraryRequests = 0
+    /// A source browser asked for from Settings. See ``LibraryBrowseRequest``.
+    @State var libraryBrowseRequest: LibraryBrowseRequest?
 
     /// What the reader is currently showing, if anything.
     ///
@@ -244,6 +243,7 @@ struct StoryArcApp: App {
                     isShowingSettings = true
                 },
                 showLibrary: libraryRequests,
+                browseRequest: libraryBrowseRequest,
                 // The one place that knows. A reader is presented *over* the shelf, so the
                 // shelf cannot see it — and `sources` forbids automatic recovery from
                 // interrupting reading, which is checked each time the backoff comes round

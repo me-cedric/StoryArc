@@ -37,6 +37,7 @@ extension StoryArcApp {
             onAddShare: { settingsAddingSource = .share },
             onReorderSource: { library.move($0, to: $1) },
             onSourceAction: { await perform($1, on: $0) },
+            onSourceBrowse: { browse($0) },
             // Read from the store rather than from a browser's acquisition: the
             // store is the record, and Settings can be reached without ever having
             // opened a catalogue.
