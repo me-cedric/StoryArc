@@ -1478,6 +1478,12 @@ msgstr "Password"
 msgid "kosync.remove"
 msgstr "Turn off"
 
+msgid "kosync.remove.body"
+msgstr "The saved key is deleted. To sync again, type the password again."
+
+msgid "kosync.remove.confirm"
+msgstr "Turn off KOReader sync?"
+
 msgid "kosync.save"
 msgstr "Save and test"
 
@@ -3384,6 +3390,9 @@ msgstr "%s refused the sign-in StoryArc had. Open it in Settings and sign in aga
 
 msgid "source.unauthorized.title"
 msgstr "The sign-in is no longer stored"
+
+msgid "sources.action.browse"
+msgstr "Browse"
 
 msgid "sources.action.clearCache"
 msgstr "Free up space"

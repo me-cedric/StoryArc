@@ -1478,6 +1478,12 @@ msgstr "Contraseña"
 msgid "kosync.remove"
 msgstr "Desactivar"
 
+msgid "kosync.remove.body"
+msgstr "Se elimina la clave guardada. Para volver a sincronizar, escribe la contraseña de nuevo."
+
+msgid "kosync.remove.confirm"
+msgstr "¿Desactivar la sincronización con KOReader?"
+
 msgid "kosync.save"
 msgstr "Guardar y probar"
 
@@ -3384,6 +3390,9 @@ msgstr "%s rechazó el inicio de sesión guardado. Ábrela en Ajustes e inicia s
 
 msgid "source.unauthorized.title"
 msgstr "El acceso ya no está guardado"
+
+msgid "sources.action.browse"
+msgstr "Explorar"
 
 msgid "sources.action.clearCache"
 msgstr "Liberar espacio"

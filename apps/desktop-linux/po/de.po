@@ -1478,6 +1478,12 @@ msgstr "Passwort"
 msgid "kosync.remove"
 msgstr "Ausschalten"
 
+msgid "kosync.remove.body"
+msgstr "Der gespeicherte Schlüssel wird gelöscht. Um wieder zu synchronisieren, gib das Passwort erneut ein."
+
+msgid "kosync.remove.confirm"
+msgstr "KOReader-Sync ausschalten?"
+
 msgid "kosync.save"
 msgstr "Speichern und testen"
 
@@ -3384,6 +3390,9 @@ msgstr "%s hat die gespeicherte Anmeldung abgelehnt. Öffnen Sie sie in den Eins
 
 msgid "source.unauthorized.title"
 msgstr "Zugang nicht mehr gespeichert"
+
+msgid "sources.action.browse"
+msgstr "Durchsuchen"
 
 msgid "sources.action.clearCache"
 msgstr "Speicher freigeben"

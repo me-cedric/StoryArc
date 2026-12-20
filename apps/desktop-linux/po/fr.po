@@ -1478,6 +1478,12 @@ msgstr "Mot de passe"
 msgid "kosync.remove"
 msgstr "Désactiver"
 
+msgid "kosync.remove.body"
+msgstr "La clé enregistrée est supprimée. Pour synchroniser à nouveau, saisissez le mot de passe."
+
+msgid "kosync.remove.confirm"
+msgstr "Désactiver la synchronisation KOReader ?"
+
 msgid "kosync.save"
 msgstr "Enregistrer et tester"
 
@@ -3384,6 +3390,9 @@ msgstr "%s a refusé la connexion enregistrée par StoryArc. Ouvrez-la dans Rég
 
 msgid "source.unauthorized.title"
 msgstr "L’identifiant n’est plus enregistré"
+
+msgid "sources.action.browse"
+msgstr "Parcourir"
 
 msgid "sources.action.clearCache"
 msgstr "Libérer de l’espace"

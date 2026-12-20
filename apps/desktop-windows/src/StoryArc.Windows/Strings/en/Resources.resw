@@ -1854,6 +1854,14 @@
     <value>Turn off</value>
     <comment>kosync.remove</comment>
   </data>
+  <data name="kosync_remove_body" xml:space="preserve">
+    <value>The saved key is deleted. To sync again, type the password again.</value>
+    <comment>kosync.remove.body</comment>
+  </data>
+  <data name="kosync_remove_confirm" xml:space="preserve">
+    <value>Turn off KOReader sync?</value>
+    <comment>kosync.remove.confirm</comment>
+  </data>
   <data name="kosync_save" xml:space="preserve">
     <value>Save and test</value>
     <comment>kosync.save</comment>
@@ -4281,6 +4289,10 @@
   <data name="source_unauthorized_title" xml:space="preserve">
     <value>The sign-in is no longer stored</value>
     <comment>source.unauthorized.title</comment>
+  </data>
+  <data name="sources_action_browse" xml:space="preserve">
+    <value>Browse</value>
+    <comment>sources.action.browse</comment>
   </data>
   <data name="sources_action_clearCache" xml:space="preserve">
     <value>Free up space</value>
