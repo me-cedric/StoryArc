@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -85,6 +86,9 @@ internal fun PdfSelectionBar(
                 overflow = TextOverflow.Ellipsis,
             )
 
+            // Two rows, like the reflowable reader's menu and iOS's `PdfSelectionMenu`: the
+            // five colours and dismissal, then the five verbs. One row carried all eleven
+            // controls and clipped Search, Look up, Translate and Deselect off-screen.
             Row(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(StoryArcSpace.sm),
@@ -106,21 +110,22 @@ internal fun PdfSelectionBar(
                         )
                     }
                 }
+                Spacer(Modifier.weight(1f))
+                Action(Icons.Filled.Close, R.string.reader_pdf_deselect, onDismiss)
+            }
 
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.End,
-                ) {
-                    Action(Icons.Filled.EditNote, R.string.reader_pdf_note, onNote)
-                    Action(Icons.Filled.ContentCopy, R.string.reader_pdf_copy, onCopy)
-                    Action(Icons.Filled.Search, R.string.reader_pdf_search_selection, onSearch)
-                    Action(Icons.AutoMirrored.Filled.MenuBook, R.string.reader_pdf_look_up) {
-                        onSystemAction(SystemTextAction.LOOK_UP)
-                    }
-                    Action(Icons.Filled.Translate, R.string.reader_pdf_translate) {
-                        onSystemAction(SystemTextAction.TRANSLATE)
-                    }
-                    Action(Icons.Filled.Close, R.string.reader_pdf_deselect, onDismiss)
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(StoryArcSpace.lg),
+            ) {
+                Action(Icons.Filled.EditNote, R.string.reader_pdf_note, onNote)
+                Action(Icons.Filled.ContentCopy, R.string.reader_pdf_copy, onCopy)
+                Action(Icons.Filled.Search, R.string.reader_pdf_search_selection, onSearch)
+                Action(Icons.AutoMirrored.Filled.MenuBook, R.string.reader_pdf_look_up) {
+                    onSystemAction(SystemTextAction.LOOK_UP)
+                }
+                Action(Icons.Filled.Translate, R.string.reader_pdf_translate) {
+                    onSystemAction(SystemTextAction.TRANSLATE)
                 }
             }
         }
