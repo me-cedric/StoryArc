@@ -25,6 +25,7 @@ import java.io.IOException
 import java.nio.file.Files
 import java.nio.file.StandardCopyOption
 import java.util.UUID
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
@@ -648,14 +649,10 @@ class DownloadQueue(
         // different answers.
         //
         // **An unsupported format is not a failed verification.** The bytes are exactly
-        // what the server holds; the app simply has no decoder for them. Fetching them
-        // again produces the same format, so this is terminal and always was.
-        //
-        // **Unreadable bytes are a failed verification.** A truncated archive, a central
-        // directory that is not there, a file that stops mid-entry -- the likeliest cause is
-        // the transfer rather than the publication, and one more fetch is the cheapest way
-        // to find out. Exactly one: a second identical result is the server's answer, and
-        // asking a third time is asking a question already answered twice.
+        // what the server holds; the app simply has no decoder for them, and a second fetch
+        // yields the same format. **Unreadable bytes are a failed verification**: the
+        // likeliest cause is the transfer, so one more fetch is cheapest, and exactly one --
+        // a second identical result is the server's answer.
         //
         // Its own branch because `IndexException` extends `Exception` rather than
         // `IOException`: without it a truncated archive threw straight out of this
@@ -688,8 +685,11 @@ class DownloadQueue(
     } catch (error: OpdsError) {
         fail(download.id, CatalogueMessages.reason(error), error.isTransient)
         null
-    } catch (error: IOException) {
-        fail(download.id, CatalogueMessages.reaching(error))
+    } catch (error: Throwable) {
+        // An unexpected one -- an `Error` from the platform's TLS stack -- ends the row, not the app.
+        if (error is CancellationException) throw error
+        val reason = (error as? IOException)?.let(CatalogueMessages::reaching) ?: DownloadFailure.Unreachable
+        fail(download.id, reason)
         null
     }
 
