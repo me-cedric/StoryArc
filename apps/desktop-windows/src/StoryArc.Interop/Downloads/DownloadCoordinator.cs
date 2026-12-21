@@ -368,7 +368,12 @@ public sealed class DownloadCoordinator : IDisposable
         {
             lock (_gate)
             {
-                _ = _flights.Remove(row.Id);
+                // Only this flight's own entry: a row that failed verification is queued
+                // again at once, and another pump may already have started its next flight.
+                if (_flights.TryGetValue(row.Id, out var current) && ReferenceEquals(current, flight))
+                {
+                    _ = _flights.Remove(row.Id);
+                }
             }
 
             flight.Token.Dispose();
