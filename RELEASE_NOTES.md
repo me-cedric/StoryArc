@@ -12,6 +12,16 @@ only. Play shows the first two groups; the GitHub release shows all three.
 
 ### en-US
 
+### de-DE
+
+### es-ES
+
+### fr-FR
+
+## 0.2.5
+
+### en-US
+
 #### Phones and tablets
 
 - New sources: Komga, Audiobookshelf, WebDAV, OPDS page streaming, and Kavita with a private certificate.
