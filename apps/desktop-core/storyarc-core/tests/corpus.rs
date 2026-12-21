@@ -99,6 +99,8 @@ ebook_fixtures! {
     ebook_epub2 => "ebooks/epub2.epub",
     ebook_series => "ebooks/series.epub",
     ebook_one_sentence => "ebooks/one-sentence.epub",
+    ebook_narrated => "ebooks/narrated.epub",
+    ebook_overlay_hostile => "ebooks/overlay-hostile.epub",
     ebook_fixed_layout => "ebooks/fixed-layout.epub",
     ebook_spine_cover => "ebooks/spine-cover.epub",
     ebook_declared_rtl => "ebooks/declared-rtl.epub",
