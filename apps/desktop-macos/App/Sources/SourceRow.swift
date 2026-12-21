@@ -11,13 +11,14 @@ import SwiftUI
 /// this run claims nothing either way.
 struct SourceRow: Identifiable, Equatable {
     enum Kind: Equatable {
-        case share, catalogue, kavita
+        case share, catalogue, kavita, komga, audiobookshelf
 
         var symbolName: String {
             switch self {
             case .share: "externaldrive.connected.to.line.below"
             case .catalogue: "books.vertical"
-            case .kavita: "server.rack"
+            case .kavita, .komga: "server.rack"
+            case .audiobookshelf: "headphones"
             }
         }
     }
@@ -57,6 +58,8 @@ struct SourceRow: Identifiable, Equatable {
         case .networkShare, .localFolder: .share
         case .opdsCatalog: .catalogue
         case .kavitaServer: .kavita
+        case .komgaServer: .komga
+        case .audiobookshelfServer: .audiobookshelf
         }
         address = Self.address(of: server.locator)
         var lines: [Line] = []

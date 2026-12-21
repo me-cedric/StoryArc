@@ -139,6 +139,18 @@ struct KavitaSheet: View {
                 switch connection.step {
                 case let .confirmed(identity):
                     Section { Text("desktop.kavita.confirmed \(identity.username)") }
+                case let .untrusted(certificate):
+                    Section {
+                        Text("desktop.catalogue.untrusted \(certificate.host)")
+                        LabeledContent { Text(certificate.subject) } label: { Text("desktop.catalogue.subject") }
+                        LabeledContent {
+                            Text(certificate.fingerprint).font(.caption.monospaced()).textSelection(.enabled)
+                        } label: {
+                            Text("desktop.catalogue.fingerprint")
+                        }
+                    } footer: {
+                        Text("desktop.catalogue.untrusted.footer").foregroundStyle(.secondary)
+                    }
                 case .connecting:
                     Section { ProgressView().controlSize(.small) }
                 case let .failed(sentence):
@@ -152,28 +164,40 @@ struct KavitaSheet: View {
             // 20-point floor the audit holds a control to, and a box says where to type.
             .textFieldStyle(.roundedBorder)
             SheetButtons(
-                primary: isConfirmed ? "desktop.kavita.add" : "desktop.share.connect",
-                isPrimaryEnabled: isConfirmed || connection.canConnect,
+                primary: primaryTitle, isPrimaryEnabled: isPrimaryEnabled,
                 onCancel: close, onPrimary: primary
             )
         }
         .frame(width: SourceSheet.width, height: SourceSheet.height)
     }
 
-    private var isConfirmed: Bool {
-        if case .confirmed = connection.step { return true }
-        return false
+    private var primaryTitle: LocalizedStringKey {
+        switch connection.step {
+        case .confirmed: "desktop.kavita.add"
+        case .untrusted: "desktop.catalogue.trust"
+        default: "desktop.share.connect"
+        }
+    }
+
+    private var isPrimaryEnabled: Bool {
+        switch connection.step {
+        case .confirmed, .untrusted: true
+        default: connection.canConnect
+        }
     }
 
     private func primary() {
-        guard isConfirmed else {
+        switch connection.step {
+        case .confirmed:
+            guard let source = connection.source() else { return }
+            if connection.replacing != nil { sources.replace(source) } else { sources.add(source) }
+            connection.reset()
+            dismiss()
+        case .untrusted:
+            Task { await connection.trustCertificate() }
+        default:
             Task { await connection.connect() }
-            return
         }
-        guard let source = connection.source() else { return }
-        if connection.replacing != nil { sources.replace(source) } else { sources.add(source) }
-        connection.reset()
-        dismiss()
     }
 
     private func close() {
@@ -192,6 +216,9 @@ extension View {
                 case .share: ShareSheet(sources: sources)
                 case .catalogue: CatalogueSheet(sources: sources)
                 case .kavita: KavitaSheet(sources: sources)
+                // The Mac has no sheet yet for these kinds; its add menu offers only the
+                // three above.
+                case .komga, .audiobookshelf, .webdav: EmptyView()
                 }
             }
             .macChrome()

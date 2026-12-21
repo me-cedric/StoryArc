@@ -95,7 +95,9 @@ final class MacSources {
         case .kavitaServer:
             kavita.prefill(from: source)
             adding = .kavita
-        case .localFolder:
+        case .localFolder, .komgaServer, .audiobookshelfServer:
+            // A folder has no credential to refuse. The Mac has no Komga or Audiobookshelf
+            // sheet yet, so neither kind has a screen to reconnect through.
             break
         }
     }
