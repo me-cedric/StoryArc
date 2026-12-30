@@ -12,6 +12,16 @@ only. Play shows the first two groups; the GitHub release shows all three.
 
 ### en-US
 
+### de-DE
+
+### es-ES
+
+### fr-FR
+
+## 0.2.6
+
+### en-US
+
 #### Phones and tablets
 
 - See what the app is doing: an activity button shows the library loading, comics being fetched and downloads.
