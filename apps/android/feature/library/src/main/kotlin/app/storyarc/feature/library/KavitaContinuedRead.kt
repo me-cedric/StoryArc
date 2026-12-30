@@ -65,7 +65,9 @@ internal fun LibraryViewModel.adoptPartialSources(
     opdsCursors: Map<UUID, String> = emptyMap(),
     smbFrontiers: Map<UUID, List<String>> = emptyMap(),
     pins: CertificatePins = CertificatePins(),
+    skipped: Map<UUID, List<Int>> = emptyMap(),
 ) {
+    noteSkippedSeries(skipped)
     val store = SourceReadProgressStore.open(getApplication())
     for (sourceId in partial) {
         if (partialSources[sourceId] == null) {
@@ -157,6 +159,7 @@ internal fun LibraryViewModel.retryFailedKavitaSeries() {
             }
             val stillFailed = result.stillFailed.toSet()
             if (stillFailed != pending) failedStore.record(source.id, stillFailed)
+            reportSkippedSeries(source.id, stillFailed.size)
         }
     }
 }

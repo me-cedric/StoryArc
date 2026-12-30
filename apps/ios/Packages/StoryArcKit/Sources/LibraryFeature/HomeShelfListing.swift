@@ -185,6 +185,28 @@ enum HomeShelfIndex {
             return cached[found.id].map { found.counted($0.count, finished: $0.finished) } ?? found
         }
     }
+
+    /// One source's answer, folded into the record: the rule a Kavita read follows.
+    ///
+    /// Per source and per kind, because a read covers one server and each request can fail on
+    /// its own. A kind that `collections` or `lists` answered replaces this source's shelves of
+    /// that kind, answering with nothing included. A `nil` kind did not answer and leaves what
+    /// was remembered, which keeps the Home shelves of a reader who is offline. Every other
+    /// source's shelves pass through unchanged. Android's `HomeShelfIndex.remembering` is the twin.
+    static func remembering(
+        source: UUID,
+        collections: [ServerShelf]?,
+        lists: [ServerShelf]?,
+        previous: [RememberedShelf]
+    ) -> [RememberedShelf] {
+        var result = previous
+        for (kind, answer) in [(RememberedShelfKind.collection, collections), (.readingList, lists)] {
+            guard let answer else { continue }
+            let mine = { (shelf: RememberedShelf) in shelf.sourceID == source && shelf.kind == kind }
+            result = result.filter { !mine($0) } + remembering(answer, previous: result.filter(mine))
+        }
+        return result
+    }
 }
 
 extension ServerShelves {

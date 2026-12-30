@@ -6,6 +6,11 @@ public import Foundation
 /// that streams from one that must be downloaded first *and* from one that cannot
 /// be read at all — collapsing the last two would either promise a download that
 /// changes nothing, or refuse a book that would open fine once local.
+/// Where a provider holds a file that the device has no copy of.
+public enum ProviderState: String, Sendable, Codable {
+    case notDownloaded
+}
+
 public enum StreamingCapability: String, Sendable, Codable, CaseIterable {
     /// Pages can be fetched individually from a remote source.
     case streams
@@ -221,6 +226,13 @@ public struct Publication: Sendable, Equatable, Identifiable, Codable {
     /// book. Threading them through every constructor would say they were the same
     /// kind of answer.
     public var addedAt: Date?
+
+    /// Set when a storage provider lists this file and has not put it on the device.
+    ///
+    /// Optional so a snapshot written before the field existed still decodes. `local-library`,
+    /// *Items that a provider has not downloaded*: such a row stays in the library, is marked, and
+    /// is fetched when the reader opens it.
+    public var providerState: ProviderState?
 
     public init(
         identity: PublicationIdentity,

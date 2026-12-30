@@ -127,4 +127,51 @@ class KavitaContributorRetryTest {
         assertEquals(2, calls)
         assertEquals(null, failedTwice)
     }
+
+    /** Three series whose volumes call fails the first two times each is asked, then answers. */
+    private fun threeFailingTwice(): HttpServer {
+        val asked = java.util.concurrent.ConcurrentHashMap<String, AtomicInteger>()
+        val server = HttpServer.create(InetSocketAddress("localhost", 0), 0)
+        server.createContext("/") { exchange ->
+            val path = exchange.requestURI.path
+            val (code, body) = when {
+                path.endsWith("/Plugin/authenticate") -> 200 to """{"username":"ada","token":"t"}"""
+                path.endsWith("/Series/recently-added-v2") -> 200 to
+                    """[{"id":1,"name":"One","libraryId":7},{"id":2,"name":"Two","libraryId":7},{"id":3,"name":"Three","libraryId":7}]"""
+                Regex("/api/Series/(\\d)").matches(path) ->
+                    200 to """{"id":${path.last()},"name":"S${path.last()}","libraryId":7}"""
+                path.endsWith("/Series/volumes") -> {
+                    val id = exchange.requestURI.query.orEmpty()
+                    if (asked.getOrPut(id) { AtomicInteger() }.getAndIncrement() < 2) 500 to "" else
+                        200 to """[{"id":55,"number":1,"chapters":[{"id":${id.last()}03,"number":"1","pages":22}]}]"""
+                }
+                else -> 404 to ""
+            }
+            val bytes = body.toByteArray()
+            exchange.responseHeaders.add("Content-Type", "application/json")
+            exchange.sendResponseHeaders(code, if (bytes.isEmpty()) -1 else bytes.size.toLong())
+            exchange.responseBody.use { it.write(bytes) }
+        }
+        server.start()
+        return server
+    }
+
+    @Test
+    fun `three series that fail twice are all reported, and one retry reads exactly those`() {
+        val server = threeFailingTwice()
+        try {
+            val source = UUID.randomUUID()
+            val page = runBlocking { KavitaContributor.page(source, client(server), 1) }
+
+            assertTrue(page.slice.publications.isEmpty())
+            assertEquals(setOf(1, 2, 3), page.failedSeriesIds.toSet())
+
+            val result = runBlocking { KavitaContributor.retry(source, client(server), page.failedSeriesIds.toSet()) }
+
+            assertEquals(3, result.publications.size)
+            assertTrue(result.stillFailed.isEmpty())
+        } finally {
+            server.stop(0)
+        }
+    }
 }

@@ -13,6 +13,7 @@ import androidx.compose.material.icons.filled.Inventory2
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.getValue
@@ -49,10 +50,12 @@ import app.storyarc.feature.library.AudiobookshelfLevel
 import app.storyarc.feature.library.AudiobookshelfSourcePage
 import app.storyarc.feature.library.KavitaLevel
 import app.storyarc.feature.library.KavitaMarkRefusedDialog
+import app.storyarc.feature.library.LocalActivity
 import app.storyarc.feature.library.KavitaPage
 import app.storyarc.feature.library.KomgaLevel
 import app.storyarc.feature.library.KomgaSourcePage
 import app.storyarc.feature.library.LibraryViewModel
+import app.storyarc.feature.library.LocalActivity
 import app.storyarc.feature.library.SmbPage
 import app.storyarc.feature.library.WebDavPage
 import app.storyarc.feature.library.offeredNext
@@ -356,124 +359,126 @@ internal fun AppShell(
         )
     }
 
-    AdaptiveNavigationShell(
-        entries = AppDestination.entries.map { destination ->
-            NavigationEntry(
-                label = stringResource(destination.label),
-                icon = destination.icon,
-                selected = navigation.destination == destination,
-                onSelect = { navigation = navigation.select(destination) },
-            )
-        },
-        menu = RailMenuLabels(
-            expand = stringResource(R.string.rail_expand),
-            collapse = stringResource(R.string.rail_collapse),
-        ),
-        // Only the opened rail draws these. The library's own top bar carries Shelves and
-        // Settings on a narrow window and deliberately drops both once the window is wide
-        // enough for side navigation — so without them here, a tablet reader could reach
-        // neither.
-        secondaryEntries = listOf(
-            NavigationEntry(
-                label = stringResource(R.string.destination_shelves),
-                icon = Icons.Filled.Inventory2,
-                // Library too, not only the shelf on top of it: `navigation-shell` asks
-                // that opening it "marks Library", and a reader on Home who opened Shelves
-                // used to see Home stay marked here while Shelves showed selected below it.
-                selected = navigation.destination == AppDestination.LIBRARY &&
-                    navigation.current is Screen.Shelves,
-                onSelect = { navigation = navigation.openLibrarySection(Screen.Shelves) },
+    CompositionLocalProvider(LocalActivity provides activityHost(host)) {
+        AdaptiveNavigationShell(
+            entries = AppDestination.entries.map { destination ->
+                NavigationEntry(
+                    label = stringResource(destination.label),
+                    icon = destination.icon,
+                    selected = navigation.destination == destination,
+                    onSelect = { navigation = navigation.select(destination) },
+                )
+            },
+            menu = RailMenuLabels(
+                expand = stringResource(R.string.rail_expand),
+                collapse = stringResource(R.string.rail_collapse),
             ),
-            NavigationEntry(
-                label = stringResource(R.string.destination_settings),
-                icon = Icons.Filled.Settings,
-                // Never selected: Settings is a screen the reader comes back from rather
-                // than a place they stay in, and an indicator left on it would be claiming
-                // the library was somewhere else.
-                selected = false,
-                onSelect = {
-                    downloads.value = dependencies.downloads.library()
-                    navigation = navigation.push(Screen.Settings())
-                },
-            ),
-        ),
-        showsNavigation = navigation.showsNavigation,
-        // The compact bar, above the navigation control and never in it.
-        //
-        // `audio-playback`: it "rests above the navigation control, naming the publication
-        // and the chapter being spoken", it is "absent rather than present and empty" when
-        // nothing plays, and it "does not steal focus when it appears, because a listener
-        // who started a book and moved on did not ask to be taken back". The first two are
-        // the null check below; the third is what *not* asking for focus is.
-        //
-        // Absent on the player itself: the bar's one action is to open the player, and a
-        // way back to where you already are is a control that does nothing.
-        aboveNavigation = {
-            val playing = PlaybackHost.nowPlaying.collectAsStateWithLifecycle().value
-            if (playing != null && navigation.current !is Screen.Player) {
-                CompactPlayerBar(
-                    title = playing.title,
-                    // Named the way the player's own list names it, so the bar and the
-                    // screen it opens onto agree about which chapter this is — see
-                    // [partName] for the resource an EPUB's contents did not name.
-                    chapter = playing.chapter?.let { partName(it, playing.partIndex) },
-                    isPlaying = playing.isPlaying,
-                    // Through the current part, and null where nothing knows how long it
-                    // is — `audio-playback` allows a position with no total and forbids
-                    // inventing one, and a line drawn against a guess is inventing one.
-                    // `offsetInPartMillis` names the unit the line divides by, which is the
-                    // part's. A chaptered single file reported a whole-file time until the
-                    // source converted, and the line sat full from the second chapter on.
-                    progress = playing.statedPartDurationMillis
-                        ?.takeIf { it > 0 }
-                        ?.let { (playing.offsetInPartMillis.toFloat() / it).coerceIn(0f, 1f) },
-                    labels = CompactPlayerLabels(
-                        play = stringResource(R.string.player_play),
-                        pause = stringResource(R.string.player_pause),
-                        open = stringResource(R.string.player_open),
-                    ),
-                    onToggle = PlaybackHost::toggle,
-                    onOpen = {
-                        // One action back to the audio, and never a second copy of the
-                        // screen: a listener who opens the player twice gets one.
-                        if (navigation.current !is Screen.Player) {
-                            navigation = navigation.push(Screen.Player)
-                        }
+            // Only the opened rail draws these. The library's own top bar carries Shelves and
+            // Settings on a narrow window and deliberately drops both once the window is wide
+            // enough for side navigation — so without them here, a tablet reader could reach
+            // neither.
+            secondaryEntries = listOf(
+                NavigationEntry(
+                    label = stringResource(R.string.destination_shelves),
+                    icon = Icons.Filled.Inventory2,
+                    // Library too, not only the shelf on top of it: `navigation-shell` asks
+                    // that opening it "marks Library", and a reader on Home who opened Shelves
+                    // used to see Home stay marked here while Shelves showed selected below it.
+                    selected = navigation.destination == AppDestination.LIBRARY &&
+                        navigation.current is Screen.Shelves,
+                    onSelect = { navigation = navigation.openLibrarySection(Screen.Shelves) },
+                ),
+                NavigationEntry(
+                    label = stringResource(R.string.destination_settings),
+                    icon = Icons.Filled.Settings,
+                    // Never selected: Settings is a screen the reader comes back from rather
+                    // than a place they stay in, and an indicator left on it would be claiming
+                    // the library was somewhere else.
+                    selected = false,
+                    onSelect = {
+                        downloads.value = dependencies.downloads.library()
+                        navigation = navigation.push(Screen.Settings())
                     },
+                ),
+            ),
+            showsNavigation = navigation.showsNavigation,
+            // The compact bar, above the navigation control and never in it.
+            //
+            // `audio-playback`: it "rests above the navigation control, naming the publication
+            // and the chapter being spoken", it is "absent rather than present and empty" when
+            // nothing plays, and it "does not steal focus when it appears, because a listener
+            // who started a book and moved on did not ask to be taken back". The first two are
+            // the null check below; the third is what *not* asking for focus is.
+            //
+            // Absent on the player itself: the bar's one action is to open the player, and a
+            // way back to where you already are is a control that does nothing.
+            aboveNavigation = {
+                val playing = PlaybackHost.nowPlaying.collectAsStateWithLifecycle().value
+                if (playing != null && navigation.current !is Screen.Player) {
+                    CompactPlayerBar(
+                        title = playing.title,
+                        // Named the way the player's own list names it, so the bar and the
+                        // screen it opens onto agree about which chapter this is — see
+                        // [partName] for the resource an EPUB's contents did not name.
+                        chapter = playing.chapter?.let { partName(it, playing.partIndex) },
+                        isPlaying = playing.isPlaying,
+                        // Through the current part, and null where nothing knows how long it
+                        // is — `audio-playback` allows a position with no total and forbids
+                        // inventing one, and a line drawn against a guess is inventing one.
+                        // `offsetInPartMillis` names the unit the line divides by, which is the
+                        // part's. A chaptered single file reported a whole-file time until the
+                        // source converted, and the line sat full from the second chapter on.
+                        progress = playing.statedPartDurationMillis
+                            ?.takeIf { it > 0 }
+                            ?.let { (playing.offsetInPartMillis.toFloat() / it).coerceIn(0f, 1f) },
+                        labels = CompactPlayerLabels(
+                            play = stringResource(R.string.player_play),
+                            pause = stringResource(R.string.player_pause),
+                            open = stringResource(R.string.player_open),
+                        ),
+                        onToggle = PlaybackHost::toggle,
+                        onOpen = {
+                            // One action back to the audio, and never a second copy of the
+                            // screen: a listener who opens the player twice gets one.
+                            if (navigation.current !is Screen.Player) {
+                                navigation = navigation.push(Screen.Player)
+                            }
+                        },
+                    )
+                }
+            },
+        ) {
+            // `native-experience` asks for predictive back, and the manifest opt-in is only the
+            // half the system can do for itself: it draws the way out of the *app*. Everything
+            // inside the app is this navigation value, so the preview of one of its screens
+            // leaving is the app's own to draw — and until this host existed the handler below
+            // was a plain `BackHandler` that reported only that the gesture had finished.
+            //
+            // Around the navigation area rather than around the whole shell, because back never
+            // takes the navigation control away: it pops a screen off the current destination's
+            // path, or returns to the destination the app opens on. The screen is what leaves;
+            // the bar or the rail is what stays, and shrinking it with the screen would preview
+            // an exit that is not going to happen.
+            //
+            // Settings keeps its own host inside this one. The composition local is static, so
+            // the innermost host owns the handlers below it and each transform is applied
+            // exactly once — nesting is the arrangement, not a conflict.
+            PredictiveBackHost {
+                // The one back rule. Registered before the content so that a modal or a screen
+                // with its own handler wins over it, which is what those handlers are for;
+                // everything else falls through to here.
+                PredictiveBack(enabled = navigation.canGoBack) { navigation = navigation.back() }
+
+                // One column, or a shelf and a page side by side where the window has room for
+                // both. Which of the two is derived from this same navigation — see `AppPanes`.
+                AppContent(
+                    host = host,
+                    navigation = navigation,
+                    settings = settings,
+                    onSettingsChange = onSettingsChange,
+                    onResetSettings = onResetSettings,
                 )
             }
-        },
-    ) {
-        // `native-experience` asks for predictive back, and the manifest opt-in is only the
-        // half the system can do for itself: it draws the way out of the *app*. Everything
-        // inside the app is this navigation value, so the preview of one of its screens
-        // leaving is the app's own to draw — and until this host existed the handler below
-        // was a plain `BackHandler` that reported only that the gesture had finished.
-        //
-        // Around the navigation area rather than around the whole shell, because back never
-        // takes the navigation control away: it pops a screen off the current destination's
-        // path, or returns to the destination the app opens on. The screen is what leaves;
-        // the bar or the rail is what stays, and shrinking it with the screen would preview
-        // an exit that is not going to happen.
-        //
-        // Settings keeps its own host inside this one. The composition local is static, so
-        // the innermost host owns the handlers below it and each transform is applied
-        // exactly once — nesting is the arrangement, not a conflict.
-        PredictiveBackHost {
-            // The one back rule. Registered before the content so that a modal or a screen
-            // with its own handler wins over it, which is what those handlers are for;
-            // everything else falls through to here.
-            PredictiveBack(enabled = navigation.canGoBack) { navigation = navigation.back() }
-
-            // One column, or a shelf and a page side by side where the window has room for
-            // both. Which of the two is derived from this same navigation — see `AppPanes`.
-            AppContent(
-                host = host,
-                navigation = navigation,
-                settings = settings,
-                onSettingsChange = onSettingsChange,
-                onResetSettings = onResetSettings,
-            )
         }
     }
 

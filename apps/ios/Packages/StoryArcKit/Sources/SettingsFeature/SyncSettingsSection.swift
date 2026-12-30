@@ -66,6 +66,13 @@ struct SyncSettingsSection: View {
                 }
                 .settingsHighlight(.sync, when: highlight)
             }
+            // KOReader's server only keeps reading positions, so it is a sync place and not a
+            // library. One row high, so the optional server cannot push the libraries down.
+            NavigationLink {
+                List { KosyncSettingsSection() }
+            } label: {
+                Text("kosync.title", bundle: .module)
+            }
         } header: {
             Text("sync.title", bundle: .module)
         } footer: {

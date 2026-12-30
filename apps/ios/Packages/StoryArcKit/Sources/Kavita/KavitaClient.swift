@@ -192,6 +192,90 @@ public actor KavitaClient {
         }
     }
 
+    /// One chapter, streamed to `destination` and never held in memory, and its media type.
+    ///
+    /// ``chapter(_:)`` keeps the whole body in a `Data`, which for a large issue is the
+    /// archive twice over. The system writes the body to a temporary file as it arrives and
+    /// this moves that file into place, so `destination` is either absent or whole. Signs in,
+    /// and signs in once more on a 401, the way ``send(_:authenticated:onType:)`` does.
+    public func chapterToFile(
+        _ id: Int,
+        to destination: URL,
+        onProgress: (@Sendable (_ received: Int64, _ total: Int64) -> Void)? = nil
+    ) async throws -> String? {
+        guard let url = address.endpoint(
+            "Download/chapter",
+            query: [URLQueryItem(name: "chapterId", value: String(id))]
+        ) else { throw KavitaError.badAddress }
+
+        for attempt in 0..<2 {
+            if token == nil { _ = try await authenticate() }
+            var request = URLRequest(url: url)
+            request.setValue("Bearer \(token ?? "")", forHTTPHeaderField: "Authorization")
+            let (temporary, response) = try await download(request, onProgress: onProgress)
+            defer { try? FileManager.default.removeItem(at: temporary) }
+            guard let http = response as? HTTPURLResponse else { throw KavitaError.unexpectedResponse }
+            if http.statusCode == 401 {
+                token = nil
+                if attempt == 0 { continue }
+                throw KavitaError.keyRejected
+            }
+            guard (200...299).contains(http.statusCode) else {
+                throw KavitaError.http(status: http.statusCode)
+            }
+            try? FileManager.default.removeItem(at: destination)
+            try FileManager.default.moveItem(at: temporary, to: destination)
+            return http.value(forHTTPHeaderField: "Content-Type")?
+                .components(separatedBy: ";").first?
+                .trimmingCharacters(in: .whitespaces)
+        }
+        throw KavitaError.keyRejected
+    }
+
+    private func download(
+        _ request: URLRequest,
+        onProgress: (@Sendable (Int64, Int64) -> Void)? = nil
+    ) async throws -> (URL, URLResponse) {
+        do {
+            guard let onProgress else { return try await session.download(for: request) }
+            return try await observedDownload(request, onProgress)
+        } catch {
+            if let refused = trust.takeRefusal() { throw KavitaError.untrusted(refused) }
+            throw error
+        }
+    }
+
+    /// A download that says how many bytes have arrived. The `async` download has no progress hook
+    /// that fires, so this runs the task itself and watches its byte count. The system deletes the
+    /// temporary file when the completion handler returns, so the handler moves it first.
+    private func observedDownload(
+        _ request: URLRequest,
+        _ onProgress: @escaping @Sendable (Int64, Int64) -> Void
+    ) async throws -> (URL, URLResponse) {
+        let watch = DownloadWatch()
+        return try await withTaskCancellationHandler {
+            try await withCheckedThrowingContinuation { continuation in
+                let task = session.downloadTask(with: request) { temporary, response, error in
+                    if let error { continuation.resume(throwing: error); return }
+                    guard let temporary, let response else {
+                        continuation.resume(throwing: KavitaError.unexpectedResponse)
+                        return
+                    }
+                    let kept = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+                    do {
+                        try FileManager.default.moveItem(at: temporary, to: kept)
+                        continuation.resume(returning: (kept, response))
+                    } catch {
+                        continuation.resume(throwing: error)
+                    }
+                }
+                watch.start(task, onProgress)
+            }
+        } onCancel: {
+            watch.cancel()
+        }
+    }
+
     /// One request, re-authenticating once if the token has expired.
     ///
     /// `kavita-server`: when a token expires "the app re-authenticates with the stored API

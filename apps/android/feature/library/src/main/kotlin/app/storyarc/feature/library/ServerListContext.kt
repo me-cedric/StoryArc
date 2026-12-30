@@ -101,20 +101,28 @@ object ServerListContext {
      * Fetches [item] the way [KavitaListScreen]'s own row does, and advances [current] to it
      * on success — so asking again walks forward rather than refetching the same chapter.
      */
-    suspend fun fetch(context: Context, place: Place, item: KavitaReadingListItem): Fetch {
+    suspend fun fetch(
+        context: Context,
+        place: Place,
+        item: KavitaReadingListItem,
+        activity: ActivityJobs? = null,
+    ): Fetch {
         val opening = fetchEntry(
             context,
             KavitaClient(place.serverAddress),
             item,
             place.serverId,
             KavitaProgressStore.open(context),
+            activity,
         )
         return when (opening) {
             is EntryOpening.Opened -> {
                 _current.value = place.copy(position = place.entries.indexOf(item))
                 Fetch.Opened(opening.publication, opening.path)
             }
-            else -> Fetch.Failed(context.getString(R.string.kavita_open_failed, item.displayName))
+            is EntryOpening.Failed -> Fetch.Failed(
+                requireNotNull(opening.failure(context, item.displayName, place.serverAddress.base)),
+            )
         }
     }
 
@@ -126,12 +134,17 @@ object ServerListContext {
      * Tasks 7.3 and 7.14: the offer names a server list's entry before this device has a file
      * for it, so taking the offer fetches one rather than looking for a file that is not there.
      */
-    suspend fun open(context: Context, offered: Publication, progress: ProgressStore?): Fetch? {
+    suspend fun open(
+        context: Context,
+        offered: Publication,
+        progress: ProgressStore?,
+        activity: ActivityJobs? = null,
+    ): Fetch? {
         val place = current.value ?: return null
         val remote = offered.identity.serverIdentifier ?: return null
         if (remote.sourceId.toString() != place.serverId) return null
         val item = place.entries.firstOrNull { remote.remoteId == "chapter:${it.chapterId}" } ?: return null
-        val fetched = fetch(context, place, item)
+        val fetched = fetch(context, place, item, activity)
         if (fetched is Fetch.Opened) seedKavitaOpen(fetched.publication, item.pagesRead, item.pagesTotal, progress)
         return fetched
     }

@@ -30,6 +30,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarDuration
+import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
@@ -167,6 +168,7 @@ fun KavitaListScreen(
 ) {
     val palette = LocalStoryArcPalette.current
     val context = LocalContext.current
+    val ledger = LocalActivity.current?.ledger
     val scope = rememberCoroutineScope()
     val client = remember(server.address) { KavitaClient(server.address) }
     val overrides = remember(context) {
@@ -192,6 +194,11 @@ fun KavitaListScreen(
     LaunchedEffect(listId) {
         wanted = KavitaSync.wantedOrder(KavitaProgressStore.open(context), server.id, listId)
         items = runCatching { client.readingListItems(listId) }
+            .onFailure { why ->
+                if (why is kotlin.coroutines.cancellation.CancellationException) throw why
+                // An empty list with no sentence reads as "this list has nothing in it".
+                scope.launch { snackbar.showSnackbar(listFailure(context, title, server.title, why)) }
+            }
             .getOrDefault(emptyList())
             .sortedBy { it.order }
     }
@@ -358,32 +365,44 @@ fun KavitaListScreen(
                 ) {
                     if (entry == null) return@EntryRow
                     scope.launch {
-                        fetching = entry.chapterId
-                        val opening = fetchEntry(
-                            context,
-                            client,
-                            entry,
-                            server.id,
-                            KavitaProgressStore.open(context),
-                        )
-                        fetching = null
-                        if (opening is EntryOpening.Opened) {
-                            seedKavitaOpen(opening.publication, entry.pagesRead, entry.pagesTotal, progress)
-                            // Task 7.3: remembered before the reader opens, so its own
-                            // next-entry offer can ask this list rather than the local one.
-                            ServerListContext.opened(
-                                ServerListContext.Place(
-                                    serverId = server.id,
-                                    serverAddress = server.address,
-                                    listId = listId,
-                                    entries = items,
-                                    position = items.indexOf(entry),
-                                ),
+                        // Asking again from the failure sentence runs the same open once more.
+                        var again = true
+                        while (again) {
+                            again = false
+                            fetching = entry.chapterId
+                            val opening = fetchEntry(
+                                context,
+                                client,
+                                entry,
+                                server.id,
+                                KavitaProgressStore.open(context),
+                                ledger,
                             )
-                            onOpen(opening.publication, opening.path)
-                        }
-                        opening.failure(context, entry.displayName, server.title)?.let {
-                            snackbar.showSnackbar(it, withDismissAction = true, duration = SnackbarDuration.Long)
+                            fetching = null
+                            if (opening is EntryOpening.Opened) {
+                                seedKavitaOpen(opening.publication, entry.pagesRead, entry.pagesTotal, progress)
+                                // Task 7.3: remembered before the reader opens, so its own
+                                // next-entry offer can ask this list rather than the local one.
+                                ServerListContext.opened(
+                                    ServerListContext.Place(
+                                        serverId = server.id,
+                                        serverAddress = server.address,
+                                        listId = listId,
+                                        entries = items,
+                                        position = items.indexOf(entry),
+                                    ),
+                                )
+                                onOpen(opening.publication, opening.path)
+                            }
+                            opening.failure(context, entry.displayName, server.title)?.let {
+                                val answer = snackbar.showSnackbar(
+                                    it,
+                                    actionLabel = context.getString(R.string.catalogue_retry),
+                                    withDismissAction = true,
+                                    duration = SnackbarDuration.Long,
+                                )
+                                again = answer == SnackbarResult.ActionPerformed
+                            }
                         }
                     }
                 }
@@ -554,11 +573,8 @@ internal fun EntryRow(
 internal sealed interface EntryOpening {
     data class Opened(val publication: Publication, val path: String) : EntryOpening
 
-    /** The server did not hand the file over: unreachable, refused or unwell. */
-    data object NotSent : EntryOpening
-
-    /** The file arrived, and it is not one StoryArc can read. */
-    data object Unreadable : EntryOpening
+    /** The chapter did not open, and [reason] says why. */
+    data class Failed(val reason: EntryFailure) : EntryOpening
 }
 
 /**
@@ -578,20 +594,37 @@ internal suspend fun fetchEntry(
     entry: KavitaReadingListItem,
     sourceId: String,
     store: KavitaProgressStore,
+    activity: ActivityJobs? = null,
 ): EntryOpening {
-    val fetched = runCatching { client.chapter(entry.chapterId) }.getOrNull()
-        ?: return EntryOpening.NotSent
+    // A chapter kept offline opens from where the queue put it, and is never deleted here.
+    val kept = keptChapterFile(context, store, entry.chapterId)
+    // The row leaves when the reader opens the chapter or the fetch fails, so it ends on every path.
+    val file = kept ?: try {
+        OpenFetchJob.start(activity, entry.chapterId, entry.displayName, context.getString(R.string.activity_opening))
+        failing {
+            streamChapter(context, client, entry.chapterId) { received, total ->
+                OpenFetchJob.progress(activity, entry.chapterId, received, total)
+            }
+        }.getOrElse { return EntryOpening.Failed(EntryFailure.of(it)) }
+    } finally {
+        OpenFetchJob.end(activity, entry.chapterId)
+    }
+    // A list item can answer 0 for its library or volume, and a progress report names both.
+    val place = EntryPlace.resolve(
+        libraryId = entry.libraryId,
+        volumeId = entry.volumeId,
+        chapterId = entry.chapterId,
+        seriesId = entry.seriesId,
+        volumes = { client.volumes(it) },
+        libraryOf = { client.seriesDetail(it).libraryId },
+    )
     return runCatching {
-        val file = withContext(Dispatchers.IO) {
-            kavitaCacheFile(context, entry.chapterId, fetched.mediaType)
-                .apply { writeBytes(fetched.bytes) }
-        }
         val indexed = PublicationIndexer.index(file, catalogueSeries = entry.seriesName)
         val origin = KavitaOrigin(
             sourceId = sourceId,
-            libraryId = entry.libraryId,
+            libraryId = place.libraryId,
             seriesId = entry.seriesId,
-            volumeId = entry.volumeId,
+            volumeId = place.volumeId,
             chapterId = entry.chapterId,
             pages = entry.pagesTotal,
         )
@@ -600,18 +633,27 @@ internal suspend fun fetchEntry(
         )
         store.remember(publication.id, origin)
         EntryOpening.Opened(publication, file.absolutePath)
-    }.getOrDefault(EntryOpening.Unreadable)
+    }.getOrElse {
+        // Dropped, so the next try fetches again: a cached file is reused as it is, and a body
+        // that was not a comic must not become the chapter for ever.
+        if (kept == null) file.delete()
+        EntryOpening.Failed(EntryFailure.Unreadable)
+    }
 }
 
 /** The sentence a failed open owes the reader, which entry and why, or null when it opened. */
-private fun EntryOpening.failure(context: Context, title: String, server: String): String? {
+internal fun EntryOpening.failure(context: Context, title: String, server: String): String? {
     val reason = when (this) {
         is EntryOpening.Opened -> return null
-        EntryOpening.NotSent -> R.string.kavita_open_not_sent
-        EntryOpening.Unreadable -> R.string.kavita_open_unreadable
+        is EntryOpening.Failed -> reason
     }
-    return context.getString(R.string.kavita_open_failed, title) + " " + context.getString(reason, server)
+    return context.getString(R.string.kavita_open_failed, title) + " " + context.getString(reason.message, server)
 }
+
+/** The sentence a list that did not load owes the reader: which list, and why. */
+internal fun listFailure(context: Context, title: String, server: String, error: Throwable): String =
+    context.getString(R.string.kavita_list_failed, title) + " " +
+        context.getString(EntryFailure.of(error).message, server)
 
 /** How tall an entry's poster is. A row, not a cell: the list is a run of titles. */
 private val POSTER_HEIGHT = 56.dp

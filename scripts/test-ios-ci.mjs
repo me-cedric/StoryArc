@@ -111,6 +111,8 @@ const EXCLUDED = {
   'ScreenshotTests/testLibrarySelectingAtLargestText': LARGEST_TEXT,
   'ScreenshotTests/testWhatsNewKeepsItsActionReachableAtLargestText': LARGEST_TEXT,
   'SweepSourcesTests/testNeverReachedNoticeAtLargestText': LARGEST_TEXT,
+  'FolderPickTests/testPickingAFolderAddsItAsAFolder':
+    'Picks the `Corpus` folder that `scripts/corpus.mjs` writes into the app\'s Documents, from the system picker, which a runner does not have. Run it on a local simulator with the corpus: `-only-testing:StoryArcUITests/FolderPickTests`.',
   'PlayerDamageTests/testACutShortBookStatesTheLossWhereItEnds':
     'Plays a six-second truncated file to its end with the full player open, so it has to open the player inside that window. Measured at 25 seconds a run on a local simulator; a loaded runner can miss the window and fail for the clock rather than for a defect. The rule it walks is held on the host by `PlayerLastFinishedTests`, `PlaybackTimelineTests` and `PlayerFinishedDamageTests`.',
   'ReadAloudPlayerTests/testTheVoiceBarIsReadInOrderAndTakesNoFocus':

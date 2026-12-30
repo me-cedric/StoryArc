@@ -17,14 +17,25 @@ enum AudiobookshelfContributor {
     ) async throws -> SourceSlice {
         var found: [Publication] = []
         var holdsMore = false
+        var failure: Error?
+        var asked = 0
+        var failed = 0
         for library in try await client.libraries(account) {
             let room = firstSlice - found.count
             guard room > 0 else { holdsMore = true; break }
             // A library that cannot be read is skipped rather than failing the round.
-            guard let page = try? await client.items(account, library: library.id, size: room) else { continue }
+            asked += 1
+            let page: AbsPage
+            do { page = try await client.items(account, library: library.id, size: room) } catch {
+                failed += 1
+                failure = failure ?? error
+                continue
+            }
             found += page.results.map { publication(source: source, item: $0) }
             holdsMore = holdsMore || page.total > page.results.count
         }
+        // Every library refusing is the server failing, not an empty shelf.
+        if let failure, failed == asked { throw failure }
         return SourceSlice(publications: found, holdsMore: holdsMore)
     }
 

@@ -85,7 +85,7 @@ struct ShareProbeRecordTests {
     func scanRecords(port: Int) async throws {
         let target = Self.address(port: port, share: "Comics")
         ShareSessions.shared.forget(Self.key(target))
-        let page = await SmbContributor.page(
+        let page = try await SmbContributor.page(
             source: UUID(), client: SmbClient(address: target), address: target, queue: [""]
         )
         #expect(!page.slice.publications.isEmpty, "The scan read nothing, so it never connected.")

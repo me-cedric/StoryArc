@@ -150,19 +150,19 @@ struct SmbContributorTests {
     }
 
     @Test("A continuation resumes the frontier it was handed, not the share's root")
-    func continuationResumesItsOwnFrontier() async {
+    func continuationResumesItsOwnFrontier() async throws {
         // One more folder than `maxFolders` can list in a single page, so the first page is
         // proven to stop with folders still unlisted rather than finishing the share.
         let tree = wideTree(SmbContributor.maxFolders + 6)
         var listed: [String] = []
         func list(_ path: String) async throws -> [SmbEntry] { listed.append(path); return tree[path] ?? [] }
 
-        let first = await SmbContributor.page(source: source, address: address, queue: [address.path], list: list)
+        let first = try await SmbContributor.page(source: source, address: address, queue: [address.path], list: list)
         #expect(first.slice.holdsMore)
         #expect(!first.queue.isEmpty)
 
         listed = []
-        let second = await SmbContributor.page(source: source, address: address, queue: first.queue, list: list)
+        let second = try await SmbContributor.page(source: source, address: address, queue: first.queue, list: list)
 
         // The bug this fixes: a continuation that restarted at the root would relist "" and
         // every folder the first page already covered. Mutate the recursive call back to
@@ -176,17 +176,34 @@ struct SmbContributorTests {
         #expect(!second.slice.holdsMore)
     }
 
+    @Test("A share whose first listing refuses fails the read; a later folder refusing does not")
+    func firstListingRefusingIsAFailure() async throws {
+        struct Refused: Error {}
+        func nothing(_ path: String) async throws -> [SmbEntry] { throw Refused() }
+        await #expect(throws: Refused.self) {
+            _ = try await SmbContributor.page(source: source, address: address, queue: [address.path], list: nothing)
+        }
+
+        let tree = wideTree(2)
+        func oneRefuses(_ path: String) async throws -> [SmbEntry] {
+            if path == "d1" { throw Refused() }
+            return tree[path] ?? []
+        }
+        let page = try await SmbContributor.page(source: source, address: address, queue: [address.path], list: oneRefuses)
+        #expect(page.slice.publications.count == 1)
+    }
+
     @Test("A page's own folder budget is independent of a previous page's")
-    func eachPageGetsItsOwnBudget() async {
+    func eachPageGetsItsOwnBudget() async throws {
         let tree = wideTree(SmbContributor.maxFolders * 2)
         var listings = 0
         func list(_ path: String) async throws -> [SmbEntry] { listings += 1; return tree[path] ?? [] }
 
-        let first = await SmbContributor.page(source: source, address: address, queue: [address.path], list: list)
+        let first = try await SmbContributor.page(source: source, address: address, queue: [address.path], list: list)
         #expect(listings == SmbContributor.maxFolders)
 
         listings = 0
-        _ = await SmbContributor.page(source: source, address: address, queue: first.queue, list: list)
+        _ = try await SmbContributor.page(source: source, address: address, queue: first.queue, list: list)
         #expect(listings == SmbContributor.maxFolders)
     }
 

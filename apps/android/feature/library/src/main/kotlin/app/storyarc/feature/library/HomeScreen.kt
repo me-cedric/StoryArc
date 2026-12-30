@@ -49,6 +49,7 @@ import app.storyarc.core.designsystem.grid.steppedForFontScale
 import app.storyarc.core.designsystem.theme.LocalStoryArcPalette
 import app.storyarc.core.designsystem.tokens.StoryArcRadius
 import app.storyarc.core.designsystem.tokens.StoryArcSpace
+import app.storyarc.core.model.RememberedShelfKind
 import app.storyarc.core.model.Publication
 import app.storyarc.core.model.RememberedShelf
 
@@ -194,7 +195,7 @@ fun HomeScreen(
     /** A shelf's card was chosen: that shelf's own screen, local or on its server. */
     onOpenShelf: (HomeShelfSummary) -> Unit = {},
     /** Either shelves heading was chosen: the screen that lists every collection and list. */
-    onShowAllShelves: () -> Unit = {},
+    onShowAllShelves: (RememberedShelfKind) -> Unit = {},
     /**
      * A cover in one of the plain shelves (up next, a pin, finished) was held.
      *
@@ -232,6 +233,7 @@ fun HomeScreen(
                     titleContentColor = palette.textPrimary,
                 ),
                 scrollBehavior = scrollBehavior,
+                actions = { ActivityAction() },
             )
         },
     ) { padding ->
@@ -311,7 +313,7 @@ fun HomeScreen(
                 cover = cover,
                 serverArtwork = serverArtwork,
                 onOpenShelf = onOpenShelf,
-                onShowAll = onShowAllShelves,
+                onShowAll = { onShowAllShelves(RememberedShelfKind.COLLECTION) },
             )
 
             homeShelvesShelf(
@@ -320,7 +322,7 @@ fun HomeScreen(
                 cover = cover,
                 serverArtwork = serverArtwork,
                 onOpenShelf = onOpenShelf,
-                onShowAll = onShowAllShelves,
+                onShowAll = { onShowAllShelves(RememberedShelfKind.READING_LIST) },
             )
 
             pinnedShelves(surface, cover, onOpen, actions, facts)

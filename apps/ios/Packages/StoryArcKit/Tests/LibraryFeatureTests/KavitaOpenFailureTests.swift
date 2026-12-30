@@ -40,7 +40,7 @@ struct KavitaOpenFailureTests {
     private let entry = try? JSONDecoder().decode(
         KavitaReadingListItem.self,
         from: Data(#"""
-        {"id": 1, "order": 0, "chapterId": 3103, "seriesId": 312, "seriesName": "Lantern Green",
+        {"id": 1, "order": 0, "chapterId": 3105, "seriesId": 312, "seriesName": "Lantern Green",
          "pagesRead": 0, "pagesTotal": 22, "title": "Issue #43", "volumeId": 55, "libraryId": 7}
         """#.utf8)
     )
@@ -60,8 +60,8 @@ struct KavitaOpenFailureTests {
         KavitaProgressStore(defaults: try #require(UserDefaults(suiteName: UUID().uuidString)))
     }
 
-    @Test("A download the server refuses is the server's failure")
-    func refusedDownloadIsNotSent() async throws {
+    @Test("A download the server fails is unreachable")
+    func failedDownloadIsUnreachable() async throws {
         let entry = try #require(entry)
         let opening = await KavitaEntryOpening.attempt(
             entry,
@@ -69,19 +69,26 @@ struct KavitaOpenFailureTests {
             store: try store(),
             from: try client(host: "refused.test", status: 500, body: Data())
         )
-        #expect(opening.reason(server: "Attic") == KavitaEntryOpening.notSent.reason(server: "Attic"))
+        #expect(opening.reason(server: "Attic") == KavitaEntryOpening.failed(.unreachable).reason(server: "Attic"))
     }
 
     @Test("A file StoryArc cannot read is not blamed on the server")
     func unreadableFileIsUnreadable() async throws {
-        let entry = try #require(entry)
+        // Its own chapter id: a cached file is reused, so tests sharing one would see each other's.
+        let entry = try #require(try? JSONDecoder().decode(
+            KavitaReadingListItem.self,
+            from: Data(#"""
+            {"id": 1, "order": 0, "chapterId": 3104, "seriesId": 312, "seriesName": "Lantern Green",
+             "pagesRead": 0, "pagesTotal": 22, "title": "Issue #44", "volumeId": 55, "libraryId": 7}
+            """#.utf8)
+        ))
         let opening = await KavitaEntryOpening.attempt(
             entry,
             sourceId: UUID().uuidString,
             store: try store(),
             from: try client(host: "garbled.test", status: 200, body: Data("not a comic".utf8))
         )
-        #expect(opening.reason(server: "Attic") == KavitaEntryOpening.unreadable.reason(server: "Attic"))
+        #expect(opening.reason(server: "Attic") == KavitaEntryOpening.failed(.unreadable).reason(server: "Attic"))
     }
 
     @Test("An opened entry remembers its origin and its server identity")
@@ -118,10 +125,64 @@ struct KavitaOpenFailureTests {
         #expect(origin?.chapterId == 9001)
     }
 
+    @Test("A body that was not a comic is not kept as the chapter")
+    func unreadableBodyIsDropped() async throws {
+        let entry = try #require(try? JSONDecoder().decode(
+            KavitaReadingListItem.self,
+            from: Data(#"""
+            {"id": 1, "order": 0, "chapterId": 3107, "seriesId": 312, "seriesName": "Lantern Green",
+             "pagesRead": 0, "pagesTotal": 22, "title": "Issue #46", "volumeId": 55, "libraryId": 7}
+            """#.utf8)
+        ))
+        _ = await KavitaEntryOpening.attempt(
+            entry,
+            sourceId: UUID().uuidString,
+            store: try store(),
+            from: try client(host: "dropped.test", status: 200, body: Data("not a comic".utf8))
+        )
+        #expect(kavitaCachedChapter(chapterId: 3107) == nil)
+    }
+
+    @Test("A chapter already on this device opens without asking the server again")
+    func cachedChapterOpensWithoutARequest() async throws {
+        let entry = try #require(try? JSONDecoder().decode(
+            KavitaReadingListItem.self,
+            from: Data(#"""
+            {"id": 1, "order": 0, "chapterId": 3106, "seriesId": 312, "seriesName": "Marsh Auburn",
+             "pagesRead": 0, "pagesTotal": 1, "title": "Issue #45", "volumeId": 55, "libraryId": 7}
+            """#.utf8)
+        ))
+        let file = try #require(kavitaCacheFile(chapterId: 3106, mediaType: nil, named: "Marsh Auburn 3106"))
+        try Self.comic.write(to: file)
+        defer { try? FileManager.default.removeItem(at: file) }
+
+        // A server that fails every download: only a cache hit can open this.
+        let opening = await KavitaEntryOpening.attempt(
+            entry,
+            sourceId: UUID().uuidString,
+            store: try store(),
+            from: try client(host: "cached.test", status: 500, body: Data())
+        )
+        guard case .opened = opening else {
+            Issue.record("expected the cached chapter to open")
+            return
+        }
+    }
+
+    @Test("One chapter reached from a list and from its series is one file")
+    func twoRoutesShareOneFile() async throws {
+        let client = try client(host: "twice.test", status: 200, body: Self.comic)
+        let fromList = try await fetchKavitaChapter(3108, from: client, named: "Marsh Auburn")
+        defer { try? FileManager.default.removeItem(at: fromList) }
+        // The series route names the file differently and still opens the first one.
+        let fromSeries = try await fetchKavitaChapter(3108, from: client, named: "Marsh Auburn 12")
+        #expect(fromList == fromSeries)
+    }
+
     @Test("Each reason names the server, and the two reasons differ")
     func reasonsNameTheServer() throws {
-        let sent = try #require(KavitaEntryOpening.notSent.reason(server: "Attic"))
-        let read = try #require(KavitaEntryOpening.unreadable.reason(server: "Attic"))
+        let sent = try #require(KavitaEntryOpening.failed(.unreachable).reason(server: "Attic"))
+        let read = try #require(KavitaEntryOpening.failed(.unreadable).reason(server: "Attic"))
         #expect(sent.contains("Attic"))
         #expect(read.contains("Attic"))
         #expect(sent != read)

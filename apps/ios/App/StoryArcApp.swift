@@ -164,7 +164,6 @@ struct StoryArcApp: App {
         _ = DownloadQueue.shared()
         // `offline-downloads`, *Progress outside the app*: the queue on the lock screen.
         DownloadActivityController.shared.follow(DownloadQueue.shared())
-
         // How the reader reaches a share. Registered here because this is where the source
         // registry and the credential store both are; `Formats` stays unaware that SMB
         // exists, which is the only way that dependency can point.
@@ -262,6 +261,7 @@ struct StoryArcApp: App {
                 settingsSheet
             }
             .environment(\.reconnectSource) { libraryReconnecting = $0 }
+            .activityFeeds(sync: syncRunner, downloads: DownloadQueue.shared())
             .sheet(item: $libraryReconnecting) { source in
                 SourceReconnectSheet(source: source) { reconnected in
                     library.reconnect(reconnected)

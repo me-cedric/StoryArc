@@ -39,7 +39,7 @@ struct SmbFirstReadCarriesItsFrontierTests {
     }
 
     @Test("The first continuation page resumes the frontier the share read stopped at, not the root")
-    func continuationStartsAtTheFrontier() async {
+    func continuationStartsAtTheFrontier() async throws {
         // Wider than the folder budget, so the first page is proven to stop with folders
         // still unlisted rather than finishing the share.
         let tree = wideTree(SmbContributor.maxFolders + 6)
@@ -48,7 +48,7 @@ struct SmbFirstReadCarriesItsFrontierTests {
 
         // What `ServerLibrary.read` now does for a share: one page from the share's root, and
         // the frontier it stopped at carried out of the read with the slice.
-        let first = await SmbContributor.page(source: sourceID, address: address, queue: [address.path], list: list)
+        let first = try await SmbContributor.page(source: sourceID, address: address, queue: [address.path], list: list)
         #expect(first.slice.holdsMore)
 
         let model = model()
@@ -58,7 +58,7 @@ struct SmbFirstReadCarriesItsFrontierTests {
         // What `continueReadingShares` then asks its first page for, fallback included.
         listed = []
         let queue = model.smbQueues[sourceID] ?? [address.path]
-        let second = await SmbContributor.page(source: sourceID, address: address, queue: queue, list: list)
+        let second = try await SmbContributor.page(source: sourceID, address: address, queue: queue, list: list)
 
         // Delete the `smbQueues` seeding in `adoptPartialSources` and both of these fail: the
         // cursor falls back to the share's root, so "" is listed a second time and every row

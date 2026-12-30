@@ -6,6 +6,7 @@ import app.storyarc.core.catalogue.OpdsTrust
 import app.storyarc.core.catalogue.UntrustedCertificate
 import app.storyarc.core.catalogue.readAtMost
 import app.storyarc.core.model.KavitaHit
+import java.io.File
 import java.io.IOException
 import java.net.HttpURLConnection
 import java.net.URL
@@ -83,6 +84,7 @@ class KavitaClient(
         const val COVER_UPLOAD_CEILING = 8 * 1024 * 1024
 
         private const val TIMEOUT_MILLIS = 20_000
+        private const val COPY_BUFFER = 8 * 1024
 
         /** The filter that asks a listing route for everything it holds. */
         private const val EMPTY_FILTER = "{}"
@@ -180,6 +182,80 @@ class KavitaClient(
         val answer = fetch(address.endpoint("Download/chapter", mapOf("chapterId" to id.toString())))
         return KavitaFile(answer.first, answer.second)
     }
+
+    /**
+     * One chapter's bytes, written straight to [part] as they arrive, and what the server says
+     * they are.
+     *
+     * [chapter] holds the whole file in memory, which a collected edition of several hundred
+     * megabytes cannot survive on a phone: the failure was an out-of-memory error that the
+     * reading-list route reported as "Kavita did not send it". This goes to disk through a
+     * fixed buffer, so the size of the file is limited by space and not by the heap. The caller
+     * renames [part] once the media type says what extension it deserves.
+     *
+     * Re-authenticates once on a 401, as every other request does, and removes [part] when the
+     * transfer does not complete, so a half file is never mistaken for a chapter.
+     */
+    suspend fun chapterToFile(id: Int, part: File, onProgress: (received: Long, total: Long) -> Unit = { _, _ -> }): String? {
+        val url = address.endpoint("Download/chapter", mapOf("chapterId" to id.toString()))
+        if (token == null) authenticate()
+        try {
+            var answer = streamTo(url, token, part, onProgress)
+            if (answer.first == 401) {
+                token = null
+                authenticate()
+                answer = streamTo(url, token, part, onProgress)
+                if (answer.first == 401) throw KavitaError.KeyRejected
+            }
+            if (answer.first !in 200..299) throw KavitaError.Http(answer.first)
+            return answer.second
+        } catch (error: Throwable) {
+            part.delete()
+            throw error
+        }
+    }
+
+    private suspend fun streamTo(
+        url: String,
+        bearer: String?,
+        part: File,
+        onProgress: (Long, Long) -> Unit = { _, _ -> },
+    ): Pair<Int, String?> =
+        withContext(Dispatchers.IO) {
+            val connection = URL(url).openConnection() as HttpURLConnection
+            connection.connectTimeout = TIMEOUT_MILLIS
+            connection.readTimeout = TIMEOUT_MILLIS
+            connection.useCaches = false
+            bearer?.let { connection.setRequestProperty("Authorization", "Bearer $it") }
+            val untrusted = (connection as? HttpsURLConnection)?.let { OpdsTrust.install(it, pins) }
+            try {
+                val status = try {
+                    connection.responseCode
+                } catch (error: SSLHandshakeException) {
+                    untrusted?.get()?.let { throw KavitaError.Untrusted(it) }
+                    throw error
+                }
+                if (status in 200..299) {
+                    val total = connection.contentLengthLong
+                    connection.inputStream.use { input ->
+                        part.outputStream().use { out ->
+                            val buffer = ByteArray(COPY_BUFFER)
+                            var received = 0L
+                            while (true) {
+                                val read = input.read(buffer)
+                                if (read < 0) break
+                                out.write(buffer, 0, read)
+                                received += read
+                                onProgress(received, total)
+                            }
+                        }
+                    }
+                }
+                status to connection.contentType?.substringBefore(';')?.trim()
+            } finally {
+                connection.disconnect()
+            }
+        }
 
     /**
      * A series cover, as image bytes.

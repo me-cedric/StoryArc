@@ -171,6 +171,11 @@ model.
 | 36b | Recap sheet, *A recap could not be made here.* | `testCatalogue36bRecapFailed` | `36b-recap-failed` |
 | 37a | EPUB selection menu: five colours and five verbs (`look-up-and-translate` 2.4) | `testCatalogue37aEpubSelectionMenu` | `37a-epub-selection-menu` |
 | 37b | PDF selection menu over a white page | `testCatalogue37bPdfSelectionMenu` | `37b-pdf-selection-menu` |
+| 38 | Shelves, empty, with the *Library / Shelves* picker (`device-walk-fixes-and-activity` 5.3) | `testCatalogue38ShelvesEmpty` (iOS), `Catalogue38ShelvesEmptyTest` (Android) | `38-shelves-empty` |
+| 39 | Activity list, one job running (`device-walk-fixes-and-activity` 1.5) | `testCatalogue39ActivityRunning` and its three siblings (iOS), `CatalogueActivityTest` (Android) | `39-activity-running` |
+| 40 | Activity list, several jobs (`device-walk-fixes-and-activity` 1.5) | `testCatalogue39ActivityRunning` and its three siblings (iOS), `CatalogueActivityTest` (Android) | `40-activity-several` |
+| 41 | Activity list, a failed job with Try again (`device-walk-fixes-and-activity` 1.5) | `testCatalogue39ActivityRunning` and its three siblings (iOS), `CatalogueActivityTest` (Android) | `41-activity-failed` |
+| 42 | Activity list, a job waiting offline (`device-walk-fixes-and-activity` 1.5) | `testCatalogue39ActivityRunning` and its three siblings (iOS), `CatalogueActivityTest` (Android) | `42-activity-waiting` |
 
 ### Foldable postures (2026-10-24)
 

@@ -20,7 +20,7 @@ extension LibraryModel {
             if let dav = WebDavPage(source: source, credentials: credentials) {
                 Task {
                     await continueReadingShare(source: source, root: dav.address.rootPath) { queue in
-                        await dav.walk(source: source.id, pins: .app, queue: queue)
+                        try await dav.walk(source: source.id, pins: .app, queue: queue)
                     }
                 }
                 continue
@@ -29,7 +29,9 @@ extension LibraryModel {
             let client = SmbClient(address: page.address)
             Task {
                 await continueReadingShare(source: source, root: page.address.path) { queue in
-                    await SmbContributor.page(source: source.id, client: client, address: page.address, queue: queue)
+                    try await SmbContributor.page(
+                        source: source.id, client: client, address: page.address, queue: queue
+                    )
                 }
             }
         }
@@ -44,13 +46,13 @@ extension LibraryModel {
     private func continueReadingShare(
         source: Source,
         root: String,
-        page: @escaping ([String]) async -> SmbContributor.Page
+        page: @escaping ([String]) async throws -> SmbContributor.Page
     ) async {
         await readSourceOnward(
             progress: { partialSources[source.id] },
             cursor: { smbQueues[source.id] ?? [root] },
             fetch: { queue in
-                let fetched = await page(queue)
+                guard let fetched = try? await page(queue) else { return nil }
                 return (fetched.slice, fetched.queue)
             },
             advance: { smbQueues[source.id] = $0 },

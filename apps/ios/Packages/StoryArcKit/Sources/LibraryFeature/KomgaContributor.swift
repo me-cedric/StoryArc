@@ -21,13 +21,23 @@ enum KomgaContributor {
         let listed = try await client.series()
         let series = listed.content.filter { !$0.deleted }
         var found: [Publication] = []
-        for each in series.prefix(firstSlice) {
+        var failure: Error?
+        let asked = series.prefix(firstSlice)
+        var failed = 0
+        for each in asked {
             // A series whose books cannot be read is skipped rather than failing the round.
-            guard let books = try? await client.books(seriesId: each.id) else { continue }
+            let books: KomgaPage<KomgaBook>
+            do { books = try await client.books(seriesId: each.id) } catch {
+                failed += 1
+                failure = failure ?? error
+                continue
+            }
             found += books.content
                 .filter { !$0.deleted && $0.isServable }
                 .map { publication(source: source, series: each, book: $0) }
         }
+        // Every series refusing is the server failing, not an empty library.
+        if let failure, failed == asked.count { throw failure }
         return SourceSlice(publications: found, holdsMore: listed.hasMore || series.count > firstSlice)
     }
 

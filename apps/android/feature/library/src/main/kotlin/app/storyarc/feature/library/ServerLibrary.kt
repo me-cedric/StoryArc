@@ -1,5 +1,6 @@
 package app.storyarc.feature.library
 
+import kotlin.coroutines.cancellation.CancellationException
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import app.storyarc.core.audiobookshelf.AudiobookshelfClient
@@ -8,12 +9,14 @@ import app.storyarc.core.kavita.KavitaClient
 import app.storyarc.core.komga.KomgaClient
 import app.storyarc.core.smb.SmbClient
 import app.storyarc.core.model.Publication
+import app.storyarc.core.model.RememberedShelf
 import app.storyarc.core.model.Source
 import app.storyarc.core.model.SourceConnectionState
 import app.storyarc.core.model.SourceKind
 import app.storyarc.core.model.SourceRegistry
 import app.storyarc.core.persistence.CredentialStore
 import app.storyarc.core.persistence.KavitaProgressStore
+import app.storyarc.core.persistence.LibraryPreferences
 import app.storyarc.core.persistence.ProgressStore
 import java.util.UUID
 import kotlinx.coroutines.Dispatchers
@@ -66,6 +69,12 @@ internal object ServerLibrary {
         val conflicts: List<KavitaConflict> = emptyList(),
         val opdsNext: Map<UUID, String> = emptyMap(),
         val smbQueues: Map<UUID, List<String>> = emptyMap(),
+        /** Sources that threw, with why. An empty slice and a failed read are not the same. */
+        val failed: Map<UUID, SourceReadFailure> = emptyMap(),
+        /** Sources that answered with nothing. Not a failure: the job ends quietly (design D4). */
+        val empty: Set<UUID> = emptySet(),
+        /** The series a Kavita source's first page could not read, for [SkippedSeries]. */
+        val skipped: Map<UUID, List<Int>> = emptyMap(),
     )
 
     /**
@@ -75,20 +84,59 @@ internal object ServerLibrary {
      * the walk running beside it. A server that throws contributes nothing and costs
      * nothing.
      */
+    /** A source that answered, and had nothing to give. A failure, or no answer at all, is not this. */
+    internal fun answeredEmpty(read: SourceSlice?): Boolean = read != null && read.publications.isEmpty()
+
     suspend fun read(
         registry: MutableStateFlow<SourceRegistry>,
         credentials: CredentialStore?,
         pins: CertificatePins,
         progress: ProgressStore? = null,
         kavita: KavitaProgressStore? = null,
+        preferences: LibraryPreferences? = null,
+        activity: ActivityJobs? = null,
+        words: (Int) -> String = { "" },
+        onSlice: suspend (List<Pair<Publication, UUID>>) -> Unit = {},
     ): Reading = withContext(Dispatchers.IO) {
+        val failed = mutableMapOf<UUID, SourceReadFailure>()
         val conflicts = mutableListOf<KavitaConflict>()
         val opdsCursors = mutableMapOf<UUID, String>()
         val smbFrontiers = mutableMapOf<UUID, List<String>>()
+        val skipped = mutableMapOf<UUID, List<Int>>()
+        val empty = mutableSetOf<UUID>()
         val slices = registry.value.sources.map { source ->
-            val read = runCatching {
-                slice(source, credentials, pins, progress, kavita, conflicts, opdsCursors, smbFrontiers)
-            }.getOrNull()
+            // Each server is a job the reader can see, from the first request to the answer.
+            val job = "source-read-${source.id}"
+            val tracked = source.kind != SourceKind.LOCAL_FOLDER
+            if (tracked) {
+                activity?.start(
+                    ActivityJob(
+                        job, ActivityKind.SourceRead, source.displayName, words(R.string.activity_reading),
+                        ActivityProgress.Indeterminate, ActivityState.Running,
+                    ),
+                )
+            }
+            val attempt = runCatching {
+                slice(
+                    source, credentials, pins, progress, kavita, preferences, conflicts, opdsCursors, smbFrontiers, skipped,
+                ) { rows, done, total ->
+                    activity?.update(job, progress = ActivityProgress.Count(done, total))
+                    onSlice(rows.map { it to source.id })
+                }
+            }
+            val thrown = attempt.exceptionOrNull()
+            if (thrown is CancellationException) {
+                activity?.finish(job)
+                throw thrown
+            }
+            val read = attempt.getOrNull()
+            if (thrown != null) {
+                val why = SourceReadFailure.of(thrown)
+                failed[source.id] = why
+                activity?.fail(job, words(why.message))
+            } else {
+                activity?.finish(job)
+            }
             // **A source that just answered is answering, and the registry says so.**
             //
             // The registry rather than a list, because this read is where the answer is
@@ -107,6 +155,7 @@ internal object ServerLibrary {
             if (read != null) {
                 registry.update { it.marking(source.id, SourceConnectionState.Connected) }
             }
+            if (answeredEmpty(read)) empty += source.id
             source.id to read.orEmpty()
         }
         Reading(
@@ -115,6 +164,9 @@ internal object ServerLibrary {
             conflicts = conflicts,
             opdsNext = opdsCursors,
             smbQueues = smbFrontiers,
+            failed = failed,
+            empty = empty,
+            skipped = skipped,
         )
     }
 
@@ -125,13 +177,19 @@ internal object ServerLibrary {
         pins: CertificatePins,
         progress: ProgressStore?,
         kavita: KavitaProgressStore?,
+        preferences: LibraryPreferences?,
         conflicts: MutableList<KavitaConflict>,
         opdsCursors: MutableMap<UUID, String>,
         smbFrontiers: MutableMap<UUID, List<String>>,
+        skipped: MutableMap<UUID, List<Int>>,
+        onSlice: suspend (List<Publication>, Int, Int) -> Unit,
     ): SourceSlice? =
         when (source.kind) {
             SourceKind.KAVITA_SERVER -> KavitaPage.of(source, credentials)?.address?.let { address ->
-                val fetched = KavitaContributor.page(source.id, KavitaClient(address), 1, kavita)
+                val client = KavitaClient(address)
+                val fetched = KavitaContributor.page(source.id, client, 1, kavita, onSlice)
+                if (fetched.failedSeriesIds.isNotEmpty()) skipped[source.id] = fetched.failedSeriesIds
+                rememberShelves(source, address, client, preferences)
                 // `reading-progress`: "when a synchronising source refreshes, progress
                 // recorded on other devices is merged into the local store". This refresh
                 // is that moment for every Kavita source, not only the one whose browser
@@ -184,6 +242,36 @@ internal object ServerLibrary {
                 AudiobookshelfContributor.slice(source.id, page.account, AudiobookshelfClient(pins))
             }
         }
+
+    /**
+     * Writes this server's collections and reading lists down, so Home can show them without
+     * the reader opening Shelves first.
+     *
+     * `home-screen` forbids Home from asking a server, so a server's shelf reaches it only as a
+     * [RememberedShelf]. This read is already talking to the server; the two extra requests
+     * cost one round trip each. A request that fails is a request that did not answer, and
+     * [HomeShelfIndex.remembering] keeps what was remembered for it.
+     */
+    private suspend fun rememberShelves(
+        source: Source,
+        address: app.storyarc.core.kavita.KavitaAddress,
+        client: KavitaClient,
+        preferences: LibraryPreferences?,
+    ) {
+        if (preferences == null) return
+        val page = KavitaPage(source.id.toString(), source.displayName, address)
+        val collections = runCatching { client.collections() }.getOrNull()?.map {
+            ServerShelf(page, it.id, it.title, isList = false, chosenCover = it.coverImageLocked)
+        }
+        val lists = runCatching { client.readingLists() }.getOrNull()?.map {
+            ServerShelf(page, it.id, it.title, isList = true, chosenCover = it.coverImageLocked)
+        }
+        if (collections == null && lists == null) return
+        val previous = RememberedShelf.of(preferences.rememberedShelves())
+        preferences.saveRememberedShelves(
+            RememberedShelf.tokens(HomeShelfIndex.remembering(source.id, collections, lists, previous)),
+        )
+    }
 
     /** A source that refused, or was never configured, gave nothing and held nothing back. */
     private fun SourceSlice?.orEmpty(): SourceSlice = this ?: SourceSlice.none

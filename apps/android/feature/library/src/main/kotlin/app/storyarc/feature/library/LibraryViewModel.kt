@@ -86,6 +86,18 @@ class LibraryViewModel(
      */
     private val pins: CertificatePins = CertificatePins(),
 ) : AndroidViewModel(application) {
+    /** Everything the library is doing in the background, for the indicator on the main pages. */
+    val activity = ActivityJobs()
+
+    private var serverPins: CertificatePins? = null
+
+    /** The waiting retries of a failed server read, replaced by the next read. */
+    private var readRetry: Job? = null
+
+    /** The reader asked the activity list to try the servers again. */
+    fun retryServers() {
+        serverPins?.let(::readServers)
+    }
 
     /**
      * The configured sources, in the reader's own order.
@@ -368,14 +380,28 @@ class LibraryViewModel(
 
     /** Every server's publications, adopted as a scanned file is. See [ServerLibrary]. */
     fun readServers(pins: CertificatePins) = viewModelScope.launch {
+        readRetry?.cancel()
+        // A read that failed for a reason a second try can cure is asked again on the
+        // backoff schedule, with no trigger from the network or the foreground. See [ReadRetry].
+        if (!readServersOnce(pins)) return@launch
+        readRetry = viewModelScope.launch { ReadRetry.whileFailing { readServersOnce(pins) } }
+    }
+
+    /** One read of every server. True when a source failed for a reason a retry can cure. */
+    private suspend fun readServersOnce(pins: CertificatePins): Boolean {
+        serverPins = pins
         val reading = ServerLibrary.read(
             _registry, credentials, pins, progressStore,
             progressStore?.let { KavitaProgressStore.open(getApplication()) },
+            preferences, activity,
+            words = { getApplication<Application>().getString(it) },
+            onSlice = { adoptSlice(it) },
         )
-        adoptPartialSources(reading.partial, reading.opdsNext, reading.smbQueues, pins)
+        adoptPartialSources(reading.partial, reading.opdsNext, reading.smbQueues, pins, reading.skipped)
         RefreshConflicts.report(reading.conflicts)
         reading.rows.forEach { (publication, sourceId) -> adopt(publication, sourceId) }
-        if (reading.rows.isEmpty()) return@launch
+        val retryable = reading.failed.values.any { it.retries }
+        if (reading.rows.isEmpty()) return retryable
         rebuild()
         // And written down, which nothing did: the snapshot was written when a *folder*
         // walk finished, so a reader whose library is one server and no folders had
@@ -385,6 +411,7 @@ class LibraryViewModel(
         // after it, so clearing the indicator here would answer for a walk that may still
         // be going -- and one that met an unreadable directory has refreshed nothing.
         shelfCache.write(_publications.value, locations.toMap(), partial = false, claimsFreshness = false)
+        return retryable
     }
 
     /**
@@ -425,6 +452,7 @@ class LibraryViewModel(
 
     /** Sources whose last read stopped at its own limit. [SourceSlice] explains what that is. */
     internal var partialSources: Map<UUID, SourceReadProgress> by mutableStateOf(emptyMap())
+    var shelvesFocus: app.storyarc.core.model.RememberedShelfKind? by mutableStateOf(null) // set by a Home heading, cleared once shown
 
     /** A partial share's remaining walk frontier. [SmbContributor.page] resumes from it. */
     internal var smbQueues: Map<UUID, List<String>> by mutableStateOf(emptyMap())

@@ -54,9 +54,15 @@ enum LibraryMarks {
         _ parts: [String?],
         isOnDevice: Bool,
         isReadableNow: Bool,
-        isFinished: Bool = false
+        isFinished: Bool = false,
+        isNotOnDevice: Bool = false
     ) -> String {
         var spoken = parts.compactMap { $0 }
+        if isNotOnDevice {
+            spoken.append(
+                String(localized: "library.not.on.device", bundle: .module.inChosenLanguage, locale: .storyArc)
+            )
+        }
         if isFinished {
             spoken.append(
                 String(localized: "library.cell.finished", bundle: .module.inChosenLanguage, locale: .storyArc)

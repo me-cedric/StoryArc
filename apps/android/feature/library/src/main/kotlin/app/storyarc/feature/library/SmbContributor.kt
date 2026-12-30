@@ -92,12 +92,15 @@ internal object SmbContributor {
         val found = mutableListOf<Publication>()
         val pending = ArrayDeque(queue)
         var listings = 0
+        var failure: Throwable? = null
 
         while (pending.isNotEmpty() && found.size < FIRST_SLICE && listings < MAX_FOLDERS) {
             val path = pending.removeFirst()
             // A folder that refuses is skipped, not fatal: one unreadable directory must
             // not cost a reader the rest of the share.
-            val entries = runCatching { list(path) }.getOrNull() ?: continue
+            val entries = runCatching { list(path) }
+                .onFailure { failure = failure ?: it }
+                .getOrNull() ?: continue
             listings += 1
             for (entry in entries) {
                 if (entry.isDirectory) {
@@ -108,6 +111,8 @@ internal object SmbContributor {
                 publication(sourceId, entry, locate(entry), folder = path)?.let(found::add)
             }
         }
+        // A share whose first listing refused is not answering, not an empty share.
+        failure?.takeIf { listings == 0 }?.let { throw it }
         // Either budget running out is the walk stopping before the share did, and so is a
         // queue with folders still in it. All three mean the same thing to a reader: there
         // is more on the share than the number on the screen.

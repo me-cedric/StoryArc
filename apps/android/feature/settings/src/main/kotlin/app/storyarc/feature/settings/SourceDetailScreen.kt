@@ -3,6 +3,7 @@ package app.storyarc.feature.settings
 import android.content.Context
 import android.text.format.DateFormat
 import android.text.format.Formatter
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
@@ -16,6 +17,9 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Card
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.ListItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -34,7 +38,9 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import app.storyarc.core.designsystem.theme.LocalStoryArcPalette
 import app.storyarc.core.designsystem.tokens.StoryArcSpace
@@ -230,37 +236,37 @@ internal fun SourceDetailScreen(
                 )
             }
 
-            if (source.kind.hasItsOwnBrowser) {
-                TextButton(
-                    onClick = onBrowse,
-                    modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
-                ) {
-                    Text(
-                        text = stringResource(R.string.sources_action_browse),
-                        color = palette.textPrimary,
+            // One grouped list, as iOS draws it: the actions that are safe to repeat in a card,
+            // and Remove alone in a card of its own, last, in the destructive style.
+            // `sources`, *A source's actions are one grouped list*.
+            val rows = buildList {
+                if (source.kind.hasItsOwnBrowser) {
+                    add(ActionRow(stringResource(R.string.sources_action_browse), "browse-row", onBrowse))
+                }
+                diagnosis.actions.filter { it != SourceAction.REMOVE }.forEach { action ->
+                    add(
+                        ActionRow(stringResource(label(action)), null, onClick = {
+                            // The one that deletes bytes asks first; the others are cheap and
+                            // undoable by doing them again, and a confirmation on "Refresh" is a
+                            // dialog between a reader and the thing they already asked for.
+                            if (action.isDestructive) confirming = action else onAction(action)
+                        }),
                     )
                 }
             }
-
-            diagnosis.actions.forEach { action ->
-                TextButton(
-                    onClick = {
-                        // The two that delete bytes ask first. The other three are cheap and
-                        // undoable by doing them again, and a confirmation on "Refresh" is a
-                        // dialog between a reader and the thing they already asked for.
-                        if (action.isDestructive) confirming = action else onAction(action)
-                    },
-                    modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
-                ) {
-                    Text(
-                        text = stringResource(label(action)),
-                        color = if (action == SourceAction.REMOVE) {
-                            MaterialTheme.colorScheme.error
-                        } else {
-                            palette.textPrimary
-                        },
-                    )
-                }
+            if (rows.isNotEmpty()) ActionGroup(rows, "source-actions")
+            if (SourceAction.REMOVE in diagnosis.actions) {
+                ActionGroup(
+                    listOf(
+                        ActionRow(
+                            label = stringResource(label(SourceAction.REMOVE)),
+                            tag = null,
+                            destructive = true,
+                            onClick = { confirming = SourceAction.REMOVE },
+                        ),
+                    ),
+                    "source-remove",
+                )
             }
 
             // The two standing facts about removal — the downloads go, the reading positions
@@ -276,6 +282,39 @@ internal fun SourceDetailScreen(
                     text = stringResource(R.string.sources_remove_footer),
                     style = MaterialTheme.typography.bodySmall,
                     color = palette.textSecondary,
+                )
+            }
+        }
+    }
+}
+
+/** One tappable row of an [ActionGroup]. */
+private class ActionRow(
+    val label: String,
+    val tag: String?,
+    val onClick: () -> Unit,
+    val destructive: Boolean = false,
+)
+
+/**
+ * Rows in one card, separated by hairlines, each at least 48 dp tall with the whole row as its
+ * tap target. Material 3's list pattern, in place of centred text buttons that all looked alike.
+ */
+@Composable
+private fun ActionGroup(rows: List<ActionRow>, tag: String) {
+    val palette = LocalStoryArcPalette.current
+    Card(modifier = Modifier.fillMaxWidth().testTag(tag)) {
+        rows.forEachIndexed { index, row ->
+            if (index > 0) HorizontalDivider()
+            ListItem(
+                modifier = Modifier
+                    .heightIn(min = 48.dp)
+                    .let { if (row.tag != null) it.testTag(row.tag) else it }
+                    .clickable(role = Role.Button, onClick = row.onClick),
+            ) {
+                Text(
+                    text = row.label,
+                    color = if (row.destructive) MaterialTheme.colorScheme.error else palette.textPrimary,
                 )
             }
         }

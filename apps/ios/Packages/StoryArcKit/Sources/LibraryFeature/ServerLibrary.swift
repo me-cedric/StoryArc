@@ -49,36 +49,62 @@ enum ServerLibrary {
         /// folders than ``SmbContributor/maxFolders`` listed its root twice and adopted the
         /// same rows again, which doubled the number the source detail screen shows a reader.
         var smbQueues: [UUID: [String]] = [:]
+        /// Sources that threw, and why. An empty slice and a failed read are not the same.
+        var failed: [UUID: SourceReadFailure] = [:]
+        /// Sources that answered with nothing. Not a failure: the job ends quietly (design D4).
+        var empty: Set<UUID> = []
+        var skipped: [UUID: [Int]] = [:]  // Kavita series the first page could not read
     }
 
     static func read(
         sources: [Source],
         credentials: CredentialStore?,
-        progress: ProgressStore? = nil
+        progress: ProgressStore? = nil,
+        activity: ActivityJobs? = nil,
+        sink: SliceSink? = nil
     ) async -> Reading {
         var reading = Reading()
         for source in sources {
+            await SourceReadJob.start(source, in: activity)
             let slice = await publications(
-                of: source, credentials: credentials, progress: progress, into: &reading
+                of: source, credentials: credentials, progress: progress, sink: sink, into: &reading
             )
+            await SourceReadJob.end(source, failure: reading.failed[source.id], in: activity)
             reading.rows.append(contentsOf: slice.publications.map { ($0, source.id) })
             if slice.holdsMore { reading.partial.insert(source.id) }
+            if answeredEmpty(slice, of: source, failed: reading.failed[source.id]) { reading.empty.insert(source.id) }
         }
         return reading
+    }
+
+    /// A server that answered and had nothing to give. A failure, a folder and a source with no
+    /// address to ask are not this.
+    static func answeredEmpty(_ slice: SourceSlice, of source: Source, failed: SourceReadFailure?) -> Bool {
+        failed == nil && source.kind != .localFolder && slice.publications.isEmpty
     }
 
     private static func publications(
         of source: Source,
         credentials: CredentialStore?,
         progress: ProgressStore?,
+        sink: SliceSink?,
         into reading: inout Reading
     ) async -> SourceSlice {
         switch source.kind {
         case .kavitaServer:
             guard let page = KavitaPage(source: source, credentials: credentials) else { return .none }
             let client = KavitaClient(address: page.address)
-            guard let fetched = try? await KavitaContributor.publications(source: source.id, client: client)
-            else { return .none }
+            let fetched: KavitaContributor.Page
+            do {
+                fetched = try await KavitaContributor.publications(
+                    source: source.id, client: client, onSlice: Slices.bound(to: source, sink)
+                )
+            } catch {
+                reading.failed[source.id] = SourceReadFailure(error)
+                return .none
+            }
+            await rememberShelves(of: source, page: page, client: client)
+            reading.noteSkipped(fetched.failedSeriesIDs, of: source.id)
             // `reading-progress`: "when a synchronising source refreshes, progress
             // recorded on other devices is merged into the local store". This refresh
             // is that moment for every Kavita source, not only the one whose browser
@@ -100,54 +126,75 @@ enum ServerLibrary {
             guard let page = CataloguePage(source: source, credentials: credentials) else {
                 return .none
             }
-            guard let fetched = try? await OpdsContributor.page(source: source.id, page: page, url: page.url)
-            else { return .none }
+            let fetched: OpdsContributor.Page
+            do {
+                fetched = try await OpdsContributor.page(source: source.id, page: page, url: page.url)
+            } catch {
+                reading.failed[source.id] = SourceReadFailure(error)
+                return .none
+            }
             // Learned here, where the first page is read, so a continuation started from
             // this read's own answer has a link to ask for rather than nothing.
             reading.opdsNext[source.id] = fetched.next
             return fetched.slice
 
         case .networkShare:
-            guard let fetched = await shareSlice(of: source, credentials: credentials) else { return .none }
-            // Learned here, where the walk's first page stops, for the same reason the
-            // catalogue branch above keeps its `next` link: the continuation resumes from the
-            // folders this page left unlisted. Thrown away before, so the first continuation
-            // page fell back to the share's root and walked it again —
-            // ``Reading/smbQueues`` says what that cost.
-            reading.smbQueues[source.id] = fetched.queue
-            return fetched.slice
+            return await shareSlice(of: source, credentials: credentials, into: &reading)
 
         // A local folder is already in the library: its files are what the scan walks.
         case .localFolder, .komgaServer, .audiobookshelfServer:
-            return await bookServerSlice(of: source, credentials: credentials)
+            return await bookServerSlice(of: source, credentials: credentials, into: &reading)
         }
     }
 
-    /// A Komga or an Audiobookshelf server's first slice. A server that refuses or answers
-    /// nothing contributes nothing, and neither does a folder.
-    private static func bookServerSlice(of source: Source, credentials: CredentialStore?) async -> SourceSlice {
-        if let page = KomgaSourcePage(source: source, credentials: credentials) {
-            return (try? await KomgaContributor.slice(source: source.id, client: KomgaClient(address: page.address)))
-                ?? .none
+    /// A Komga or an Audiobookshelf server's first slice. A server that refuses is a failed read,
+    /// recorded in `reading`, and a folder contributes nothing.
+    private static func bookServerSlice(
+        of source: Source, credentials: CredentialStore?, into reading: inout Reading
+    ) async -> SourceSlice {
+        do {
+            if let page = KomgaSourcePage(source: source, credentials: credentials) {
+                return try await KomgaContributor.slice(source: source.id, client: KomgaClient(address: page.address))
+            }
+            guard let page = AudiobookshelfSourcePage(source: source, credentials: credentials) else { return .none }
+            return try await AudiobookshelfContributor.slice(
+                source: source.id, account: page.account, client: AudiobookshelfClient()
+            )
+        } catch {
+            reading.failed[source.id] = SourceReadFailure(error)
+            return .none
         }
-        guard let page = AudiobookshelfSourcePage(source: source, credentials: credentials) else { return .none }
-        return (try? await AudiobookshelfContributor.slice(
-            source: source.id, account: page.account, client: AudiobookshelfClient()
-        )) ?? .none
     }
 
     /// A share's first page. Same walk, same frontier, either transport: a WebDAV folder is a share too.
-    private static func shareSlice(of source: Source, credentials: CredentialStore?) async -> SmbContributor.Page? {
-        if let dav = WebDavPage(source: source, credentials: credentials) {
-            return await dav.walk(source: source.id, pins: .app)
+    ///
+    /// The frontier is learned here, where the walk's first page stops, for the same reason the
+    /// catalogue branch keeps its `next` link: the continuation resumes from the folders this page
+    /// left unlisted. Thrown away before, so the first continuation page fell back to the share's
+    /// root and walked it again — ``Reading/smbQueues`` says what that cost.
+    private static func shareSlice(
+        of source: Source, credentials: CredentialStore?, into reading: inout Reading
+    ) async -> SourceSlice {
+        do {
+            let fetched: SmbContributor.Page
+            if let dav = WebDavPage(source: source, credentials: credentials) {
+                fetched = try await dav.walk(source: source.id, pins: .app)
+            } else if let page = SmbPage(source: source, credentials: credentials) {
+                fetched = try await SmbContributor.page(
+                    source: source.id,
+                    client: SmbClient(address: page.address),
+                    address: page.address,
+                    queue: [page.address.path]
+                )
+            } else {
+                return .none
+            }
+            reading.smbQueues[source.id] = fetched.queue
+            return fetched.slice
+        } catch {
+            reading.failed[source.id] = SourceReadFailure(error)
+            return .none
         }
-        guard let page = SmbPage(source: source, credentials: credentials) else { return nil }
-        return await SmbContributor.page(
-            source: source.id,
-            client: SmbClient(address: page.address),
-            address: page.address,
-            queue: [page.address.path]
-        )
     }
 
     /// The client the OPDS branch of [publications] reads a catalogue with.
@@ -171,11 +218,15 @@ extension LibraryModel {
     ///
     /// Here rather than in `LibraryScanning` because that file is at its 400-line cap, and
     /// this is where the reading it drives already lives.
-    public func readServers() async {
+    func readServersOnce() async -> Bool {
         let reading = await ServerLibrary.read(
             sources: registry.sources,
             credentials: CredentialStore(),
-            progress: progressStore
+            progress: progressStore,
+            activity: activity,
+            sink: { [self] source, rows, done, total in
+                await adoptSlice(of: source, rows: rows, done: done, total: total)
+            }
         )
         adoptPartialSources(reading)
         RefreshConflicts.shared.report(reading.conflicts)
@@ -184,7 +235,8 @@ extension LibraryModel {
         }
         continueReadingServers()
         retryFailedKavitaSeries()
-        guard !reading.rows.isEmpty else { return }
+        let retryable = reading.failed.values.contains { $0.retries }
+        guard !reading.rows.isEmpty else { return retryable }
         // And written down, which nothing did: the snapshot was written when a *folder*
         // walk finished, so a reader whose library is one server and no folders had nothing
         // cached and opened the app offline to an empty shelf. A server's row has no file
@@ -194,6 +246,7 @@ extension LibraryModel {
         // after it, so clearing the indicator here would answer for a walk that may still
         // be going — and one that met an unreadable directory has refreshed nothing.
         cacheLibrary(claimsFreshness: false)
+        return retryable
     }
 
     /// Seeds ``partialSources`` and the two continuation cursors from a read's own answer,
@@ -215,6 +268,7 @@ extension LibraryModel {
     /// real SMB server, which is how the share's own cursor came to be dropped here unnoticed.
     /// Android's `adoptPartialSources` is the same function.
     func adoptPartialSources(_ reading: ServerLibrary.Reading) {
+        noteSkippedSeries(reading.skipped)
         let progressStore = SourceReadProgressStore()
         for sourceID in reading.partial where partialSources[sourceID] == nil {
             let kind = registry.sources.first(where: { $0.id == sourceID })?.kind
@@ -339,6 +393,7 @@ extension LibraryModel {
                 }
                 let stillFailed = Set(result.stillFailed)
                 if stillFailed != pending { failedStore.record(stillFailed, for: source.id) }
+                reportSkippedSeries(source.id, left: stillFailed.count)
             }
         }
     }

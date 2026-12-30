@@ -440,11 +440,12 @@ private suspend fun fetch(
     seriesName: String,
     chapter: KavitaChapter,
 ): Pair<Publication, String>? = runCatching {
-    val fetched = client.chapter(chapter.id)
-    val file = withContext(Dispatchers.IO) {
-        kavitaCacheFile(context, chapter.id, fetched.mediaType).apply { writeBytes(fetched.bytes) }
-    }
-    PublicationIndexer.index(file, catalogueSeries = seriesName) to file.absolutePath
+    val file = streamChapter(context, client, chapter.id)
+    // A body that is not a comic is dropped, or the cache would hand it back for ever.
+    val indexed = runCatching { PublicationIndexer.index(file, catalogueSeries = seriesName) }
+        .onFailure { file.delete() }
+        .getOrThrow()
+    indexed to file.absolutePath
 }.getOrNull()
 
 /**

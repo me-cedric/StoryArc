@@ -31,11 +31,18 @@ internal object KomgaContributor {
     suspend fun slice(sourceId: UUID, client: KomgaClient): SourceSlice {
         val listed = client.series()
         val series = listed.content.filter { !it.deleted }
-        val found = series.take(FIRST_SLICE).flatMap { each ->
+        val asked = series.take(FIRST_SLICE)
+        var failure: Throwable? = null
+        var failed = 0
+        val found = asked.flatMap { each ->
             // A series whose books cannot be read is skipped rather than failing the round.
-            val books = runCatching { client.books(each.id) }.getOrNull()?.content.orEmpty()
+            val books = runCatching { client.books(each.id) }
+                .onFailure { failed += 1; failure = failure ?: it }
+                .getOrNull()?.content.orEmpty()
             books.filter { !it.deleted && it.isServable }.map { publication(sourceId, each, it) }
         }
+        // Every series refusing is the server failing, not an empty library.
+        failure?.takeIf { failed == asked.size }?.let { throw it }
         return SourceSlice(found, holdsMore = listed.hasMore || series.size > FIRST_SLICE)
     }
 

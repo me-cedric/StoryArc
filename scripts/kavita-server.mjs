@@ -9,12 +9,17 @@
 // When someone points StoryArc at a real Kavita and finds a difference, the fix belongs
 // here as well as in the client, so the next person inherits the correction.
 //
-// Usage: node scripts/kavita-server.mjs [corpus-directory] [--port 5000]
+// Usage: node scripts/kavita-server.mjs [corpus-directory] [--port 5000] [--heavy <megabytes>]
+//        --heavy adds one generated comic of that size (not committed) and a reading list holding it.
 //        node scripts/kavita-server.mjs --self-test
 
 import { png } from './png.mjs'
 import { createServer } from 'node:http'
-import { readFileSync, readdirSync, statSync, existsSync, writeFileSync, mkdtempSync } from 'node:fs'
+import {
+  readFileSync, readdirSync, statSync, existsSync, writeFileSync, mkdtempSync, openSync, writeSync, closeSync,
+  createReadStream, rmSync,
+} from 'node:fs'
+import { crc32 } from 'node:zlib'
 import { join, extname, basename } from 'node:path'
 import { tmpdir } from 'node:os'
 
@@ -79,6 +84,62 @@ const TYPES = {
   '.pdf': 'application/pdf',
 }
 
+/**
+ * A stored CBZ of about `megabytes`: one real page, and a zero-filled padding entry that no
+ * reader opens. Written in chunks so building it never holds it in memory, which is the
+ * property under test (task 3.1: a large comic opened from a reading list).
+ */
+export const buildHeavyCbz = (path, megabytes) => {
+  const name = (text) => Buffer.from(text)
+  const entries = []
+  const fd = openSync(path, 'w')
+  let offset = 0
+  const put = (buffer) => { writeSync(fd, buffer); offset += buffer.length }
+  const header = (entry) => {
+    const head = Buffer.alloc(30)
+    head.writeUInt32LE(0x04034b50, 0)
+    head.writeUInt16LE(20, 4)
+    head.writeUInt32LE(entry.crc, 14)
+    head.writeUInt32LE(entry.size, 18)
+    head.writeUInt32LE(entry.size, 22)
+    head.writeUInt16LE(entry.name.length, 26)
+    return Buffer.concat([head, entry.name])
+  }
+  const add = (entryName, size, chunks) => {
+    const entry = { name: name(entryName), size, crc: 0, at: offset }
+    // The CRC is needed in the local header, so it is computed first, over the same chunks.
+    for (const chunk of chunks()) entry.crc = crc32(chunk, entry.crc)
+    put(header(entry))
+    for (const chunk of chunks()) put(chunk)
+    entries.push(entry)
+  }
+  const page = png(8, 8, [90, 90, 160])
+  add('page-001.png', page.length, function* () { yield page })
+  const zeros = Buffer.alloc(1024 * 1024)
+  add('padding.bin', megabytes * 1024 * 1024, function* () { for (let n = 0; n < megabytes; n += 1) yield zeros })
+  const directory = offset
+  for (const entry of entries) {
+    const record = Buffer.alloc(46)
+    record.writeUInt32LE(0x02014b50, 0)
+    record.writeUInt16LE(20, 4)
+    record.writeUInt16LE(20, 6)
+    record.writeUInt32LE(entry.crc, 16)
+    record.writeUInt32LE(entry.size, 20)
+    record.writeUInt32LE(entry.size, 24)
+    record.writeUInt16LE(entry.name.length, 28)
+    record.writeUInt32LE(entry.at, 42)
+    put(Buffer.concat([record, entry.name]))
+  }
+  const end = Buffer.alloc(22)
+  end.writeUInt32LE(0x06054b50, 0)
+  end.writeUInt16LE(entries.length, 8)
+  end.writeUInt16LE(entries.length, 10)
+  end.writeUInt32LE(offset - directory, 12)
+  end.writeUInt32LE(directory, 16)
+  put(end)
+  closeSync(fd)
+}
+
 /** The corpus, arranged the way Kavita arranges things: libraries, series, chapters. */
 const files = readdirSync(root)
   .filter((name) => statSync(join(root, name)).isFile() && TYPES[extname(name).toLowerCase()])
@@ -112,10 +173,33 @@ for (const [index, file] of files.entries()) {
   })
 }
 
+// `--heavy <megabytes>`: one generated comic, kept outside the corpus, as the last series.
+const heavyFlag = args.indexOf('--heavy')
+if (heavyFlag >= 0) {
+  const megabytes = Number(args[heavyFlag + 1])
+  const heavyDir = mkdtempSync(join(tmpdir(), 'storyarc-kavita-heavy-'))
+  const heavyPath = join(heavyDir, 'Heavy Comic 01.cbz')
+  // Generated for this run only, so it leaves with the process.
+  process.on('exit', () => rmSync(heavyDir, { recursive: true, force: true }))
+  buildHeavyCbz(heavyPath, megabytes)
+  series.push({
+    id: series.length + 1,
+    name: 'Heavy Comic',
+    libraryId: 1,
+    chapters: [{
+      id: files.length + 1, number: '1', title: 'Heavy Comic 01', file: heavyPath, absolute: true,
+      pagesRead: 0, pages: 8,
+    }],
+  })
+}
+
+/** Where a chapter's file is: the corpus, or the generated heavy comic. */
+const pathOf = (chapter) => (chapter.absolute ? chapter.file : join(root, chapter.file))
+
 /** How many bytes a chapter's file holds, which is what Kavita states as its size. */
-const sizeOf = (file) => {
+const sizeOf = (file, absolute = false) => {
   try {
-    return statSync(join(root, file)).size
+    return statSync(absolute ? file : join(root, file)).size
   } catch {
     return 0
   }
@@ -209,6 +293,18 @@ readingLists[0].items = series.slice(0, 3).map((each, order) => ({
   title: each.chapters[0].title,
   seriesName: each.name,
 }))
+// The heavy comic, when there is one, is the last entry of the first reading list.
+const heavy = series.find((each) => each.chapters.some((chapter) => chapter.absolute))
+if (heavy) {
+  readingLists[0].items.push({
+    id: readingLists[0].items.length + 1,
+    order: readingLists[0].items.length,
+    seriesId: heavy.id,
+    chapterId: heavy.chapters[0].id,
+    title: heavy.chapters[0].title,
+    seriesName: heavy.name,
+  })
+}
 
 const send = (response, status, body, type = 'application/json') => {
   const payload = typeof body === 'string' || Buffer.isBuffer(body) ? body : JSON.stringify(body)
@@ -491,7 +587,7 @@ const server = createServer((request, response) => {
         pages: chapter.pages,
         pagesRead: chapter.pagesRead,
         // `ChapterDto.files`: a whole-shelf download adds the sizes up before it starts.
-        files: [{ id: chapter.id, bytes: sizeOf(chapter.file), pages: chapter.pages }],
+        files: [{ id: chapter.id, bytes: sizeOf(chapter.file, chapter.absolute), pages: chapter.pages }],
       })),
     }])
   }
@@ -500,12 +596,16 @@ const server = createServer((request, response) => {
     const id = Number(url.searchParams.get('chapterId'))
     const chapter = series.flatMap((each) => each.chapters).find((each) => each.id === id)
     if (!chapter) return send(response, 404, { message: 'no such chapter' })
-    return send(
-      response,
-      200,
-      readFileSync(join(root, chapter.file)),
-      TYPES[extname(chapter.file).toLowerCase()],
-    )
+    const type = TYPES[extname(chapter.file).toLowerCase()]
+    if (chapter.absolute) {
+      // A heavy comic is streamed, with its length stated, as a real server does: the client
+      // under test must not need the whole file in memory either.
+      response.writeHead(200, {
+        'Content-Type': type, 'Content-Length': sizeOf(chapter.file, true), 'Cache-Control': 'no-store',
+      })
+      return createReadStream(pathOf(chapter)).pipe(response)
+    }
+    return send(response, 200, readFileSync(pathOf(chapter)), type)
   }
 
   // The chapter a reader should open next: the first unfinished one, or the first of all
@@ -695,7 +795,7 @@ const server = createServer((request, response) => {
         pagesTotal: chapter.pages,
         volumeId: owner.id * 100,
         libraryId: owner.libraryId,
-        fileSize: sizeOf(chapter.file),
+        fileSize: sizeOf(chapter.file, chapter.absolute),
       }
     }))
   }
@@ -1359,6 +1459,25 @@ const drive = async () => {
     check(`${label} answers ${allowed.join(' or ')} and refuses a ${wrong}`,
       answered.status === 405 && answered.headers.get('allow') === allowed.join(', '),
       answered.status)
+  }
+
+  // `--heavy`: the generated comic is a real zip, of the size asked, with its pages readable.
+  {
+    const heavyDir = mkdtempSync(join(tmpdir(), 'storyarc-kavita-heavy-test-'))
+    const heavyPath = join(heavyDir, 'h.cbz')
+    buildHeavyCbz(heavyPath, 2)
+    const bytes = readFileSync(heavyPath)
+    rmSync(heavyDir, { recursive: true, force: true })
+    const end = bytes.length - 22
+    check('heavy comic: size is the megabytes asked, plus a page and the directory',
+      bytes.length > 2 * 1024 * 1024 && bytes.length < 2 * 1024 * 1024 + 2048, bytes.length)
+    check('heavy comic: ends with a central directory of two entries',
+      bytes.readUInt32LE(end) === 0x06054b50 && bytes.readUInt16LE(end + 10) === 2, bytes.readUInt32LE(end))
+    const directory = bytes.readUInt32LE(end + 16)
+    check('heavy comic: the directory starts where it says',
+      bytes.readUInt32LE(directory) === 0x02014b50, bytes.readUInt32LE(directory))
+    check('heavy comic: the padding entry states its own size',
+      bytes.readUInt32LE(directory + 46 + 'page-001.png'.length + 20) === 2 * 1024 * 1024, 'size')
   }
 
   server.close()

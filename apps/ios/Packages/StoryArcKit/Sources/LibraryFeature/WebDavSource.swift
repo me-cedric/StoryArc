@@ -44,10 +44,10 @@ struct WebDavPage: Sendable {
         pins: CertificatePins,
         queue: [String]? = nil,
         configuration: URLSessionConfiguration? = nil
-    ) async -> SmbContributor.Page {
+    ) async throws -> SmbContributor.Page {
         let client = WebDavClient(address: address, pins: pins, configuration: configuration)
         let address = address
-        return await SmbContributor.page(
+        return try await SmbContributor.page(
             source: source,
             queue: queue ?? [address.rootPath],
             list: { folder in

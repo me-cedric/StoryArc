@@ -229,6 +229,7 @@ struct AppShell: View {
         .voiceStoppedNotice(from: .shared)
         // D2: a read mark the server cannot accept, said over the screen that made it.
         .kavitaMarkRefusedNotice(from: .shared)
+        .activityLedger(of: model)
         // The player itself, hosted here rather than in the accessory above.
         //
         // `audio-playback` asks that opening the player "never restarts, reloads or

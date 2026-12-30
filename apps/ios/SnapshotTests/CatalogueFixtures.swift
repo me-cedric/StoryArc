@@ -102,7 +102,8 @@ enum CatalogueLibrary {
         entries chosen: [Entry]? = nil,
         withCovers: Bool = true,
         layout: LibraryLayout = .grid,
-        skipped: [SkippedPublications.Entry] = []
+        skipped: [SkippedPublications.Entry] = [],
+        notOnDevice: Set<Int> = []
     ) -> LibraryModel {
         let used = chosen ?? entries
         let model = LibraryModel()
@@ -110,7 +111,9 @@ enum CatalogueLibrary {
         // A folder in the model is what stops `restoreFolders()` scanning the host's own
         // Documents, which would replace the fixtures a moment after they are drawn.
         model.folders = [URL(fileURLWithPath: "/fixtures")]
-        let list = used.enumerated().map { publication($0.element, index: $0.offset) }
+        var list = used.enumerated().map { publication($0.element, index: $0.offset) }
+        // An iCloud Drive placeholder: listed, with no file here yet.
+        for index in notOnDevice { list[index].providerState = .notDownloaded }
         model.publications = list
         for (index, entry) in used.enumerated() {
             let publication = list[index]

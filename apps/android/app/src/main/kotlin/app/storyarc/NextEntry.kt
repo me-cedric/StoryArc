@@ -17,7 +17,7 @@ import kotlinx.coroutines.launch
 internal fun AppHost.openEntry(entry: Publication) {
     library.location(entry)?.let { return open(entry, it) }
     activity.lifecycleScope.launch {
-        when (val fetched = ServerListContext.open(activity, entry, dependencies.progress)) {
+        when (val fetched = ServerListContext.open(activity, entry, dependencies.progress, library.activity)) {
             is ServerListContext.Fetch.Opened -> open(fetched.publication, fetched.path)
             is ServerListContext.Fetch.Failed ->
                 Toast.makeText(activity, fetched.message, Toast.LENGTH_LONG).show()

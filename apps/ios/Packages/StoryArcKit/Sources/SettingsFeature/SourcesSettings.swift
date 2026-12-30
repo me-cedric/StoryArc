@@ -154,16 +154,6 @@ struct SourcesSettings: View {
                     }
                 }
             }
-
-            // Under the libraries and one row high: an optional sync server must not push
-            // the list of libraries off the first screen.
-            Section {
-                NavigationLink {
-                    List { KosyncSettingsSection() }
-                } label: {
-                    Text("kosync.title", bundle: .module)
-                }
-            }
         }
         // **The screen that shows a state is the screen that has to ask for it.** Until this
         // line nothing here asked: every state was resolved by the library's own `.task`, so

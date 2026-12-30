@@ -12,11 +12,39 @@ only. Play shows the first two groups; the GitHub release shows all three.
 
 ### en-US
 
+#### Phones and tablets
+
+- See what the app is doing: an activity button shows the library loading, comics being fetched and downloads.
+- A server's collections and reading lists now show on Home, and Library has a Library | Shelves switch.
+- Fixed: a comic from a Kavita reading list failing to open. A failure now says why.
+- iOS: picking a library folder now works.
+
 ### de-DE
+
+#### Phones and tablets
+
+- Sehen, was die App gerade tut: Eine Aktivitätsanzeige zeigt das Laden der Bibliothek, geladene Comics und Downloads.
+- Sammlungen und Leselisten eines Servers erscheinen jetzt auf Start, und die Bibliothek hat einen Schalter Bibliothek | Regale.
+- Behoben: Ein Comic aus einer Kavita-Leseliste ließ sich nicht öffnen. Ein Fehler nennt jetzt den Grund.
+- iOS: Das Auswählen eines Bibliotheksordners funktioniert jetzt.
 
 ### es-ES
 
+#### Phones and tablets
+
+- Ve lo que hace la app: un botón de actividad muestra la carga de la biblioteca, los cómics que se descargan y las descargas.
+- Las colecciones y listas de lectura de un servidor ya aparecen en Inicio, y la biblioteca tiene un interruptor Biblioteca | Estanterías.
+- Corregido: un cómic de una lista de lectura de Kavita no se abría. Ahora el error dice el motivo.
+- iOS: elegir una carpeta de biblioteca ya funciona.
+
 ### fr-FR
+
+#### Phones and tablets
+
+- Voyez ce que fait l'app : un bouton d'activité montre le chargement de la bibliothèque, les bandes dessinées récupérées et les téléchargements.
+- Les collections et listes de lecture d'un serveur apparaissent sur Accueil, et la bibliothèque a un sélecteur Bibliothèque | Étagères.
+- Corrigé : une bande dessinée d'une liste de lecture Kavita ne s'ouvrait pas. L'erreur en donne maintenant la raison.
+- iOS : choisir un dossier de bibliothèque fonctionne maintenant.
 
 ## 0.2.5
 

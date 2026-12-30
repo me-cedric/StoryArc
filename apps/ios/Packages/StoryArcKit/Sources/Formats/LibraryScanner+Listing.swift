@@ -33,19 +33,9 @@ extension LibraryScanner {
     }
 
     private static func list(_ directory: URL, into found: inout [FolderSnapshot.Entry]) {
-        let children = (try? FileManager.default.contentsOfDirectory(
-            at: directory,
-            includingPropertiesForKeys: [.isDirectoryKey, .contentModificationDateKey, .fileSizeKey],
-            options: [.skipsHiddenFiles]
-        )) ?? []
-
-        var files: [URL] = []
-        var directories: [URL] = []
-        for child in children {
-            let isDirectory = (try? child.resourceValues(forKeys: [.isDirectoryKey]))?
-                .isDirectory ?? false
-            if isDirectory { directories.append(child) } else { files.append(child) }
-        }
+        let listing = contents(of: directory)
+        let files = listing?.files ?? []
+        let directories = listing?.directories ?? []
 
         let publications = files.filter {
             candidateExtensions.contains($0.pathExtension.lowercased())

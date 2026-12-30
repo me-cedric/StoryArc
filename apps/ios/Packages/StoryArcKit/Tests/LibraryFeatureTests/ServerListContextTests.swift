@@ -124,8 +124,9 @@ struct ServerListContextTests {
     func fetchAdvances() async throws {
         let comic = try Data(contentsOf: Self.corpus.appending(path: "comics/single-page.cbz"))
         let place = try place(host: "fetches-next.test", position: 0)
+        forgetCached(place.next)
         ServerListContext.opened(place)
-        defer { ServerListContext.clear() }
+        defer { ServerListContext.clear(); forgetCached(place.next) }
 
         let fetched = await ServerListContext.fetch(
             place,
@@ -140,9 +141,17 @@ struct ServerListContextTests {
         #expect(ServerListContext.current?.position == 1)
     }
 
+    /// A fetched chapter stays in the cache and a cached chapter opens with no request, so a
+    /// test that must reach the server starts with the chapter forgotten.
+    private func forgetCached(_ entry: KavitaReadingListItem?) {
+        guard let id = entry?.chapterId, let file = kavitaCachedChapter(chapterId: id) else { return }
+        try? FileManager.default.removeItem(at: file.deletingLastPathComponent())
+    }
+
     @Test("a server that refuses the fetch answers failed, and the place does not move")
     func fetchFailed() async throws {
         let place = try place(host: "refuses-next.test", position: 0)
+        forgetCached(place.next)
         ServerListContext.opened(place)
         defer { ServerListContext.clear() }
 

@@ -57,7 +57,7 @@ struct WebDavSourceTests {
         configuration.protocolClasses = [DavFolderStub.self]
         let id = UUID()
         let page = try #require(WebDavPage(source: source("http://localhost:4450/dav"), secret: { _ in nil }))
-        let walked = await page.walk(source: id, pins: CertificatePins(), configuration: configuration)
+        let walked = try await page.walk(source: id, pins: CertificatePins(), configuration: configuration)
 
         let rows = walked.slice.publications
         #expect(

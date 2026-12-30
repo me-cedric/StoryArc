@@ -38,6 +38,20 @@ final class LibraryCatalogueTests: XCTestCase {
         }
     }
 
+    /// `local-library`: titles that sit in iCloud Drive and are not on the device yet carry a
+    /// small cloud mark, in the grid and in the list.
+    func testCatalogue43LibraryGridNotOnDevice() {
+        assertCatalogue("43-library-grid-not-on-device", delay: 1.5) {
+            LibraryView(model: CatalogueLibrary.model(notOnDevice: [1, 4, 8]))
+        }
+    }
+
+    func testCatalogue44LibraryListNotOnDevice() {
+        assertCatalogue("44-library-list-not-on-device", delay: 1.5) {
+            LibraryView(model: CatalogueLibrary.model(layout: .list, notOnDevice: [1, 4, 8]))
+        }
+    }
+
     func testCatalogue14SearchAtRest() {
         assertCatalogue("14-search-at-rest", delay: 1.5) {
             LibraryView(model: CatalogueLibrary.model(), surface: .search)
@@ -55,5 +69,43 @@ final class LibraryCatalogueTests: XCTestCase {
         assertCatalogue("17-library-a-to-z-rail", delay: 1.5) {
             LibraryView(model: CatalogueLibrary.model(entries: CatalogueLibrary.alphabet))
         }
+    }
+
+    /// `collections-and-reading-lists`: Shelves is a sibling of the library, reached from the
+    /// picker above the shelf. Android's entry 38 draws the same screen.
+    func testCatalogue38ShelvesEmpty() {
+        assertCatalogue("38-shelves-empty", delay: 1.5) {
+            NavigationStack { ShelvesView(model: CatalogueLibrary.model(entries: [])) }
+        }
+    }
+
+    /// `background-activity`: the list behind the indicator. Android's entries 39 to 42 draw the same four.
+    private func job(_ kind: ActivityKind, _ title: String, _ step: String, _ progress: ActivityProgress,
+                     _ state: ActivityState) -> ActivityJob {
+        ActivityJob(id: title, kind: kind, title: title, step: step, progress: progress, state: state)
+    }
+
+    func testCatalogue39ActivityRunning() {
+        let reading = job(.sourceRead, "Kavita", "Reading the library", .indeterminate, .running)
+        assertCatalogue("39-activity-running", delay: 1.0) { ActivityList(jobs: [reading]) }
+    }
+
+    func testCatalogue40ActivitySeveral() {
+        let jobs = [
+            job(.sourceRead, "Kavita", "Reading the library", .indeterminate, .running),
+            job(.downloads, "Downloads", "3 left", .fraction(0.4), .running)
+        ]
+        assertCatalogue("40-activity-several", delay: 1.0) { ActivityList(jobs: jobs) }
+    }
+
+    func testCatalogue41ActivityFailed() {
+        var failed = job(.sourceRead, "Kavita", "The server does not answer", .indeterminate, .failed)
+        failed.retryable = true
+        assertCatalogue("41-activity-failed", delay: 1.0) { ActivityList(jobs: [failed]) }
+    }
+
+    func testCatalogue42ActivityWaiting() {
+        let waiting = job(.librarySync, "Library sync", "The place does not answer", .indeterminate, .waiting)
+        assertCatalogue("42-activity-waiting", delay: 1.0) { ActivityList(jobs: [waiting]) }
     }
 }

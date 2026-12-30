@@ -43,8 +43,8 @@ enum SmbContributor {
     }
 
     /// One page of a bounded walk, starting from `queue` rather than always the root.
-    static func page(source: UUID, client: SmbClient, address: SmbAddress, queue: [String]) async -> Page {
-        await page(source: source, address: address, queue: queue) { try await client.list($0) }
+    static func page(source: UUID, client: SmbClient, address: SmbAddress, queue: [String]) async throws -> Page {
+        try await page(source: source, address: address, queue: queue) { try await client.list($0) }
     }
 
     /// ``page(source:client:address:queue:)``, with the share's own listing replaced by `list`.
@@ -58,8 +58,8 @@ enum SmbContributor {
         address: SmbAddress,
         queue: [String],
         list: (String) async throws -> [SmbEntry]
-    ) async -> Page {
-        await page(source: source, queue: queue, list: list) { SmbLocator.entry($0.path, of: address) }
+    ) async throws -> Page {
+        try await page(source: source, queue: queue, list: list) { SmbLocator.entry($0.path, of: address) }
     }
 
     /// The same walk with the address of a file decided by `locate`. A WebDAV folder is walked
@@ -70,16 +70,21 @@ enum SmbContributor {
         queue: [String],
         list: (String) async throws -> [SmbEntry],
         locate: (SmbEntry) -> URL?
-    ) async -> Page {
+    ) async throws -> Page {
         var found: [Publication] = []
         var pending = queue
         var listings = 0
+        var failure: Error?
 
         while !pending.isEmpty, found.count < firstSlice, listings < maxFolders {
             let path = pending.removeFirst()
             // A folder that refuses is skipped, not fatal: one unreadable directory must
             // not cost a reader the rest of the share.
-            guard let entries = try? await list(path) else { continue }
+            let entries: [SmbEntry]
+            do { entries = try await list(path) } catch {
+                failure = failure ?? error
+                continue
+            }
             listings += 1
             for entry in entries {
                 if entry.isDirectory {
@@ -92,6 +97,8 @@ enum SmbContributor {
                 }
             }
         }
+        // A share whose first listing refused is not answering, not an empty share.
+        if let failure, listings == 0 { throw failure }
         // Either budget running out is the walk stopping before the share did, and so is a
         // queue with folders still in it. All three mean the same thing to a reader: there
         // is more on the share than the number on the screen.

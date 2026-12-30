@@ -28,6 +28,7 @@ public enum LibraryScanState: Sendable, Equatable {
 @Observable
 public final class LibraryModel {
     public internal(set) var publications: [Publication] = []
+    let activity = ActivityJobs() // the background work the indicator shows (`background-activity`)
 
     /// Sources whose last read stopped short, and how far a continued read has gone.
     /// ``SourceReadProgress`` explains the state; ``isPartial(_:)`` is how a screen asks.
@@ -219,6 +220,9 @@ public final class LibraryModel {
     /// file rather than the app. 10.8: and, when the format is what refused it, which one.
     public var importFailure: ImportFailure?
 
+    /// A picked folder that could not be added, by name.
+    public var folderFailure: String?
+
     public init(
         progress: ProgressStore? = nil,
         bookmarks: FolderBookmarks? = nil,
@@ -307,10 +311,17 @@ public final class LibraryModel {
     /// and balancing the call on return would revoke access before the first cover loads.
     public func addFolder(_ url: URL) {
         guard !folders.contains(url) else { return }
+        let scoped = url.startAccessingSecurityScopedResource()
+        // Before the folder joins the list: one that cannot be read or kept is named, not left empty.
+        do {
+            _ = try FileManager.default.contentsOfDirectory(atPath: url.path)
+            try bookmarks?.add(url) // before the scan, so a backgrounded add survives
+        } catch {
+            if scoped { url.stopAccessingSecurityScopedResource() }
+            folderFailure = url.lastPathComponent
+            return
+        }
         folders.append(url)
-        _ = url.startAccessingSecurityScopedResource()
-        // Remembered before the scan, so a folder added and then backgrounded is still there.
-        try? bookmarks?.add(url)
         register(url)
         // 10.2: only this folder's own name leaves the list, not the whole thing.
         unavailableFolders.removeAll { $0 == url.lastPathComponent }

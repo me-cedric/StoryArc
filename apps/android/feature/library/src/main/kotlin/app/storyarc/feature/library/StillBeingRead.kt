@@ -92,6 +92,22 @@ internal fun StillBeingReadNotice(
  * The moment the sources were last checked is read off the registry rather than held
  * separately, so this line and the source detail screen's *Last sync* row cannot disagree.
  */
+internal fun libraryNoticeFor(
+    cachedAtEpochMillis: Long?,
+    refreshing: SourceRefreshOrigin?,
+    registry: SourceRegistry,
+    publications: List<Publication>,
+    scanningFound: Int? = null,
+): LibraryNotice = LibraryNotice.of(
+    refreshing = refreshing,
+    waiting = sourcesStillBeingRead(registry.sources, publications),
+    cachedAtEpochMillis = cachedAtEpochMillis,
+    checkedAtEpochMillis = registry.sources
+        .mapNotNull { it.lastSuccessfulSyncEpochMillis }
+        .maxOrNull(),
+    scanningFound = scanningFound,
+)
+
 @Composable
 internal fun LibraryNotices(
     cachedAtEpochMillis: Long?,
@@ -101,15 +117,7 @@ internal fun LibraryNotices(
     scanningFound: Int? = null,
     onCancelScan: () -> Unit = {},
 ) {
-    val notice = LibraryNotice.of(
-        refreshing = refreshing,
-        waiting = sourcesStillBeingRead(registry.sources, publications),
-        cachedAtEpochMillis = cachedAtEpochMillis,
-        checkedAtEpochMillis = registry.sources
-            .mapNotNull { it.lastSuccessfulSyncEpochMillis }
-            .maxOrNull(),
-        scanningFound = scanningFound,
-    )
+    val notice = libraryNoticeFor(cachedAtEpochMillis, refreshing, registry, publications, scanningFound)
     when (notice) {
         is LibraryNotice.Scanning -> ScanProgressNotice(notice.found, onCancelScan)
         is LibraryNotice.StillBeingRead -> StillBeingReadNotice(registry.sources, publications)

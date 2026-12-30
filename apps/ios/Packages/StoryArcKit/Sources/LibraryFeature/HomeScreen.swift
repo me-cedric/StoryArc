@@ -169,6 +169,7 @@ public struct HomeScreen: View {
             // artwork, and a hard cut across a cover looks like a rendering fault.
             .scrollEdgeEffectStyle(.soft, for: .all)
             .navigationTitle(Text("home.title", bundle: .module))
+            .toolbar { ActivityToolbarItem(model: model) }
             .toolbar {
                 // The only trailing item, and the reason Settings could leave the library's
                 // toolbar: it is not something done to the shelf.
@@ -301,7 +302,7 @@ public struct HomeScreen: View {
                 model: model,
                 pages: pages,
                 onOpen: onOpen,
-                onOpenShelves: onOpenShelves
+                onOpenShelves: { ShelvesFocus.collections.request(); onOpenShelves() }
             )
         }
         if !listing.lists.isEmpty {
@@ -311,7 +312,7 @@ public struct HomeScreen: View {
                 model: model,
                 pages: pages,
                 onOpen: onOpen,
-                onOpenShelves: onOpenShelves
+                onOpenShelves: { ShelvesFocus.lists.request(); onOpenShelves() }
             )
         }
     }

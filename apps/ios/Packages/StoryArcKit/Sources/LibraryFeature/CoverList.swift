@@ -258,6 +258,7 @@ struct ListRow: View {
                 // row draws it on the same terms.
                 .overlay(alignment: .bottomTrailing) {
                     if model.isOnDevice(publication) { OnDeviceMark() }
+                    if publication.providerState != nil { ProviderMark() }
                 }
                 // `library-browsing`'s *The finished mark*, "same on list rows": the corner
                 // a thumbnail this size still has room for. Withheld while picking, as the
@@ -341,9 +342,8 @@ struct ListRow: View {
 
     /// What the whole row says out loud, its two marks included.
     ///
-    /// ``LibraryMarks/spoken(_:isOnDevice:isReadableNow:)`` rather than a second composition
-    /// here: the grid and the list drew this shelf's two marks differently for exactly as
-    /// long as each layout answered the question for itself.
+    /// ``LibraryMarks/spoken(_:isOnDevice:isReadableNow:isFinished:isNotOnDevice:)``, not a
+    /// second composition: one rule for grid and list.
     private var accessibilityLabel: String {
         LibraryMarks.spoken(
             [
@@ -359,7 +359,8 @@ struct ListRow: View {
             ],
             isOnDevice: model.isOnDevice(publication),
             isReadableNow: isReachableNow,
-            isFinished: model.isFinished(of: publication)
+            isFinished: model.isFinished(of: publication),
+            isNotOnDevice: publication.providerState != nil
         )
     }
 

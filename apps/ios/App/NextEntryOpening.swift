@@ -10,7 +10,7 @@ import SwiftUI
 /// when taken tells the reader nothing. Android's `AppHost.openEntry` is the same rule.
 extension StoryArcApp {
     func openFetched(_ publication: Publication) async {
-        switch await ServerListContext.open(publication, seeding: progress) {
+        switch await ServerListContext.open(publication, seeding: progress, reportingTo: library) {
         case let .opened(next, url): open(next, at: url)
         case let .failed(reason): nextEntryFailure = reason
         case nil: break

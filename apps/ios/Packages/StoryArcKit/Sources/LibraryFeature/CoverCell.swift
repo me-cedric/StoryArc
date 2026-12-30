@@ -202,6 +202,7 @@ struct CoverCell: View {
                 // the artwork legible is not a fact withheld.
                 .overlay(alignment: .bottomTrailing) {
                     if showsOnDeviceMark { OnDeviceMark() }
+                    if showsProviderMark { ProviderMark() }
                 }
                 // `library-browsing`: a publication that is neither on the device nor
                 // currently reachable "is dimmed and still selectable", and "dimming is the
@@ -278,6 +279,11 @@ struct CoverCell: View {
     /// cap can be asserted. This is the assertable half of it.
     var showsOnDeviceMark: Bool {
         isPicked == nil && model.isOnDevice(publication)
+    }
+
+    /// Whether this cover says its file is still with the provider, not on this device.
+    var showsProviderMark: Bool {
+        isPicked == nil && publication.providerState == .notDownloaded
     }
 
     /// Whether this cover carries the finished badge.
@@ -358,7 +364,8 @@ struct CoverCell: View {
             ],
             isOnDevice: model.isOnDevice(publication),
             isReadableNow: isReachableNow,
-            isFinished: model.isFinished(of: publication)
+            isFinished: model.isFinished(of: publication),
+            isNotOnDevice: publication.providerState == .notDownloaded
         )
     }
 }

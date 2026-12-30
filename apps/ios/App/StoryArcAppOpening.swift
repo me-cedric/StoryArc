@@ -15,6 +15,17 @@ extension StoryArcApp {
     /// It asks `format.isAudio` rather than listing the audio formats, so a format added
     /// later cannot miss this branch.
     func open(_ publication: Publication, at url: URL) {
+        // A provider's item the device does not hold yet is fetched first, as a job on the
+        // activity list, and opened when it arrives. See `ProviderFetch`.
+        guard publication.providerState == nil else {
+            Task {
+                switch await library.openProviderItem(publication) {
+                case let .opened(row, file): open(row, at: file)
+                case let .failed(reason): nextEntryFailure = reason
+                }
+            }
+            return
+        }
         guard !publication.format.isAudio else {
             listen(to: publication, at: url)
             return

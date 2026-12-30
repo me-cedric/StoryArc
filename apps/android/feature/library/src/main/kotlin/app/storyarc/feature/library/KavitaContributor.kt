@@ -46,6 +46,9 @@ internal object KavitaContributor {
      */
     const val FIRST_SLICE = 60
 
+    /** Series read before the shelf is told: the library grows ten series at a time. */
+    const val SLICE = 10
+
     /**
      * One page of a server's most recently added series, as publications, and how many
      * series that page held.
@@ -104,23 +107,35 @@ internal object KavitaContributor {
         client: KavitaClient,
         page: Int,
         store: KavitaProgressStore? = null,
+        onSlice: suspend (rows: List<Publication>, seriesDone: Int, seriesTotal: Int) -> Unit = { _, _, _ -> },
     ): Page {
         val series = client.recentSeries(page = page, size = FIRST_SLICE)
         val chapters = mutableListOf<KavitaChapter>()
         val origins = mutableMapOf<String, KavitaOrigin>()
         val failed = mutableListOf<Int>()
-        val publications = series.flatMap { each ->
-            val volumes = retriedOnceOrNull { client.volumes(each.id) }
-            if (volumes == null) {
-                failed += each.id
-                return@flatMap emptyList()
+        val publications = mutableListOf<Publication>()
+        // Up to four series at a time, in the shelf's own order after they arrive.
+        val pace = SeriesPace()
+        // Ten series, then the shelf is told, so a reader sees rows while the rest is read.
+        series.chunked(SLICE).forEachIndexed { index, group ->
+            val read = pace.map(group) { each ->
+                val volumes = retriedOnceOrNull { pace.watch { client.volumes(each.id) } }
+                val status = if (volumes.isNullOrEmpty()) null else seriesStatus(client, each.id, pace)
+                Triple(each, volumes, status)
             }
-            val status = if (volumes.isEmpty()) null else seriesStatus(client, each.id)
-            volumes.flatMap { volume ->
-                chapters += volume.chapters
-                origins += catalogOrigins(sourceId, each, volume)
-                volume.chapters.map { chapter -> publication(sourceId, each, chapter, status) }
+            val rows = read.flatMap { (each, volumes, status) ->
+                if (volumes == null) {
+                    failed += each.id
+                    return@flatMap emptyList()
+                }
+                volumes.flatMap { volume ->
+                    chapters += volume.chapters
+                    origins += catalogOrigins(sourceId, each, volume)
+                    volume.chapters.map { chapter -> publication(sourceId, each, chapter, status) }
+                }
             }
+            publications += rows
+            onSlice(rows, index * SLICE + group.size, series.size)
         }
         store?.rememberCatalog(origins)
         // A full page is the only evidence a server has more, and it is evidence rather
@@ -231,8 +246,12 @@ internal object KavitaContributor {
      * request per series that has chapters. A failure costs the row its status, never the
      * row: the series screen then treats it as a series with no reported status.
      */
-    private suspend fun seriesStatus(client: KavitaClient, seriesId: Int): PublicationStatus? =
-        runCatching { client.metadata(seriesId).publicationStatus }
+    private suspend fun seriesStatus(
+        client: KavitaClient,
+        seriesId: Int,
+        pace: SeriesPace = SeriesPace(),
+    ): PublicationStatus? =
+        runCatching { pace.watch { client.metadata(seriesId).publicationStatus } }
             .getOrNull()
             .let(PublicationStatus::ofKavita)
 

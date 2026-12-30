@@ -213,7 +213,7 @@ public enum LibraryScanner {
 
     /// How much a walk found, so counts add up across recursion without shared
     /// mutable state.
-    private struct Tally {
+    struct Tally {
         var found = 0
         var skipped = 0
 
@@ -241,10 +241,11 @@ public enum LibraryScanner {
     ) async -> Tally {
         var tally = Tally()
         guard !Task.isCancelled else { return tally }
-        guard let (files, directories) = contents(of: directory) else {
+        guard let listing = contents(of: directory) else {
             onUnreadableFolder?(normalized(directory))
             return tally
         }
+        let (files, directories) = (listing.files, listing.directories)
 
         // A directory holding images and no publications is itself one publication.
         // A directory holding publications is a shelf. Deciding per directory is
@@ -279,6 +280,10 @@ public enum LibraryScanner {
             // Already done by the scan this one is picking up from. Not counted either: the
             // caller put those publications back itself and has already counted them.
             guard !skipping.contains(normalized(file)) else { continue }
+            if listing.notOnDevice.contains(file) {
+                tally += placeholderRow(file, seriesHint: seriesHint, known: known, emit: emit)
+                continue
+            }
             tally += await index(file, seriesHint: seriesHint, known: known, emit: emit)
         }
         for child in directories {
@@ -290,33 +295,6 @@ public enum LibraryScanner {
             )
         }
         return tally
-    }
-
-    /// What a directory holds, split and ordered the way the walk reads it — or nil when it
-    /// could not be listed at all.
-    ///
-    /// **The nil is the point.** The `?? []` this replaces is where the one fact that
-    /// separates a folder with nothing in it from a folder the app cannot read used to be
-    /// spent, and the walk is the only place that still has it.
-    private static func contents(of directory: URL) -> (files: [URL], directories: [URL])? {
-        guard let children = try? FileManager.default.contentsOfDirectory(
-            at: directory,
-            includingPropertiesForKeys: [.isDirectoryKey],
-            options: [.skipsHiddenFiles]
-        ) else { return nil }
-
-        // Alphabetical, case-insensitively, so the order matches a file browser's.
-        let sorted = children.sorted {
-            $0.lastPathComponent.localizedStandardCompare($1.lastPathComponent) == .orderedAscending
-        }
-        var files: [URL] = []
-        var directories: [URL] = []
-        for child in sorted {
-            let isDirectory = (try? child.resourceValues(forKeys: [.isDirectoryKey]))?
-                .isDirectory ?? false
-            if isDirectory { directories.append(child) } else { files.append(child) }
-        }
-        return (files, directories)
     }
 
     /// The form a publication's identity records a path in.

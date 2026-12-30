@@ -112,6 +112,8 @@ extension LibraryModel {
             return stored
         }
 
+        // A provider's item is not read for its cover: reading it would download it.
+        guard publication.providerState == nil else { return nil }
         guard let url = locations[publication.id] else {
             // 11.7 / D29: an OPDS row has no local file to decode a cover out of at all —
             // its artwork is fetched from the catalogue instead. 17.4: a Kavita chapter row

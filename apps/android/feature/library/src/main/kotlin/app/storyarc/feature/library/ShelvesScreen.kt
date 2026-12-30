@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyGridScope
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
@@ -19,6 +20,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
+import app.storyarc.core.designsystem.theme.rememberWindowClass
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import app.storyarc.core.designsystem.control.TextButton
@@ -216,45 +218,50 @@ fun ShelvesScreen(
     Scaffold(
         containerColor = palette.surfaceCanvas,
         topBar = {
-            TopAppBar(
-                title = { Text(stringResource(R.string.shelves_title)) },
-                navigationIcon = {
-                    IconButton(onClick = onBack) {
-                        Icon(
-                            imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = stringResource(R.string.catalogue_back),
-                            tint = MaterialTheme.colorScheme.primary,
-                        )
-                    }
-                },
-                actions = {
-                    IconButton(onClick = { menuOpen = true }) {
-                        Icon(
-                            imageVector = Icons.Filled.Add,
-                            contentDescription = stringResource(R.string.shelves_new),
-                            tint = MaterialTheme.colorScheme.primary,
-                        )
-                    }
-                    DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
-                        DropdownMenuItem(
-                            text = { Text(stringResource(R.string.shelves_new_collection)) },
-                            onClick = {
-                                menuOpen = false
-                                draft = ""
-                                creating = false
-                            },
-                        )
-                        DropdownMenuItem(
-                            text = { Text(stringResource(R.string.shelves_new_list)) },
-                            onClick = {
-                                menuOpen = false
-                                draft = ""
-                                creating = true
-                            },
-                        )
-                    }
-                },
-            )
+            Column {
+                TopAppBar(
+                    title = { Text(stringResource(R.string.shelves_title)) },
+                    navigationIcon = {
+                        IconButton(onClick = onBack) {
+                            Icon(
+                                imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                                contentDescription = stringResource(R.string.catalogue_back),
+                                tint = MaterialTheme.colorScheme.primary,
+                            )
+                        }
+                    },
+                    actions = {
+                        IconButton(onClick = { menuOpen = true }) {
+                            Icon(
+                                imageVector = Icons.Filled.Add,
+                                contentDescription = stringResource(R.string.shelves_new),
+                                tint = MaterialTheme.colorScheme.primary,
+                            )
+                        }
+                        DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
+                            DropdownMenuItem(
+                                text = { Text(stringResource(R.string.shelves_new_collection)) },
+                                onClick = {
+                                    menuOpen = false
+                                    draft = ""
+                                    creating = false
+                                },
+                            )
+                            DropdownMenuItem(
+                                text = { Text(stringResource(R.string.shelves_new_list)) },
+                                onClick = {
+                                    menuOpen = false
+                                    draft = ""
+                                    creating = true
+                                },
+                            )
+                        }
+                    },
+                )
+                if (!rememberWindowClass().showsSidebar) {
+                    LibraryShelvesTabs(selectedShelves = true, onLibrary = onBack, onShelves = {})
+                }
+            }
         },
     ) { insets ->
         val finished = viewModel.finishedPublications()
@@ -263,7 +270,18 @@ fun ShelvesScreen(
         // range — `design.md` §4. A shelf of four covers wants a wider floor than one cover
         // does; it does not want to be the one grid in the app that ignores the text size.
         val fontScale = LocalDensity.current.fontScale
+        // A Home heading asked for one section: open on it, once.
+        val gridState = rememberLazyGridState()
+        val focus = viewModel.shelvesFocus
+        val collectionTiles = shelves.collections.size + serverShelves.count { !it.isList }
+        LaunchedEffect(focus) {
+            if (focus != null) {
+                gridState.scrollToItem(ShelvesFocus.headingIndex(focus, collectionTiles))
+                viewModel.shelvesFocus = null
+            }
+        }
         LazyVerticalGrid(
+            state = gridState,
             // Both bounds for the reason `CoverGrid` gives, and a wider minimum than a
             // publication's: a shelf is a composite of four covers, and four covers below
             // about 150 dp stop being four covers.

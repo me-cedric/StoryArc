@@ -276,6 +276,9 @@ public struct LibraryView: View {
             if surface == .shelf {
                 SkippedNotice(skipped: model.skipped) { model.dismissSkipped() }
             }
+            if surface == .shelf, !selection.isActive {
+                LibraryShelvesPicker(selected: .library) { isShowingShelves = true }
+            }
             shelf
         }
     }
@@ -331,7 +334,7 @@ public struct LibraryView: View {
             // is stranded by it.
             .toolbar(selection.isActive ? .hidden : .automatic, for: .tabBar)
             #endif
-            .toolbar { if surface == .shelf { toolbarItems } }
+            .toolbar { if surface == .shelf { toolbarItems }; ActivityToolbarItem(model: model, stripNotice: selection.isActive ? nil : model.stripNotice) }
             // Reloaded on every appearance, which is what makes the bar under a
             // cover reflect the page the reader just reached.
             .task {

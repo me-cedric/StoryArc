@@ -24,6 +24,9 @@ internal object AudiobookshelfContributor {
     suspend fun slice(sourceId: UUID, account: AudiobookshelfAccount, client: AudiobookshelfClient): SourceSlice {
         val found = mutableListOf<Publication>()
         var holdsMore = false
+        var failure: Throwable? = null
+        var asked = 0
+        var failed = 0
         for (library in client.libraries(account)) {
             val room = FIRST_SLICE - found.size
             if (room <= 0) {
@@ -31,10 +34,15 @@ internal object AudiobookshelfContributor {
                 break
             }
             // A library that cannot be read is skipped rather than failing the round.
-            val page = runCatching { client.items(account, library.id, size = room) }.getOrNull() ?: continue
+            asked += 1
+            val page = runCatching { client.items(account, library.id, size = room) }
+                .onFailure { failed += 1; failure = failure ?: it }
+                .getOrNull() ?: continue
             found += page.results.map { publication(sourceId, it) }
             holdsMore = holdsMore || page.total > page.results.size
         }
+        // Every library refusing is the server failing, not an empty shelf.
+        failure?.takeIf { failed == asked }?.let { throw it }
         return SourceSlice(found, holdsMore)
     }
 

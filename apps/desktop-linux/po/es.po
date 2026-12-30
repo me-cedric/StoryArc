@@ -44,6 +44,81 @@ msgstr "Apoyar StoryArc en Ko-fi (opcional)"
 msgid "about.version %s %s"
 msgstr "StoryArc %1$s (%2$s)"
 
+#, c-format
+msgid "activity.action %s"
+msgstr "Actividad: %s"
+
+#, c-format
+msgid "activity.action.more %s %d"
+msgstr "Actividad: %s y %d más"
+
+#, c-format
+msgid "activity.count"
+msgstr "%d de %d"
+
+msgid "activity.dismiss"
+msgstr "Descartar"
+
+msgid "activity.downloads"
+msgstr "Descargas"
+
+#, c-format
+msgid "activity.downloads.left %d"
+msgstr "faltan %d"
+
+msgid "activity.failed"
+msgstr "Falló"
+
+msgid "activity.opening"
+msgstr "Descargando para abrir"
+
+msgid "activity.positions"
+msgstr "Posiciones de lectura"
+
+#, c-format
+msgid "activity.positions.waiting %d"
+msgstr "%d esperan al servidor"
+
+msgid "activity.provider.fetching"
+msgstr "Descargando del proveedor"
+
+msgid "activity.read.refused"
+msgstr "El servidor rechazó la clave"
+
+msgid "activity.read.unreachable"
+msgstr "El servidor no responde"
+
+msgid "activity.read.unreadable"
+msgstr "No se pudo leer la respuesta del servidor"
+
+msgid "activity.reading"
+msgstr "Leyendo la biblioteca"
+
+#, c-format
+msgid "activity.series.skipped %d"
+msgstr "%d series omitidas"
+
+msgid "activity.sync"
+msgstr "Sincronización de la biblioteca"
+
+msgid "activity.sync.refused"
+msgstr "No se puede leer el archivo de la biblioteca"
+
+msgid "activity.sync.unreachable"
+msgstr "El lugar no responde"
+
+msgid "activity.syncing"
+msgstr "Sincronizando"
+
+msgid "activity.title"
+msgstr "Actividad"
+
+msgid "activity.try.again"
+msgstr "Reintentar"
+
+msgid "activity.waiting"
+msgstr "En espera"
+
 msgid "annotations.cancel"
 msgstr "Cancelar"
 
@@ -1328,6 +1403,10 @@ msgstr "La clave se extrajo de la dirección que pegó."
 msgid "kavita.libraries"
 msgstr "Bibliotecas"
 
+#, c-format
+msgid "kavita.list.failed %s"
+msgstr "No se pudo cargar «%s»."
+
 msgid "kavita.looseChapters"
 msgstr "Capítulos"
 
@@ -1347,9 +1426,27 @@ msgstr "No se ha guardado nada de esta biblioteca en este dispositivo."
 msgid "kavita.open.failed %s"
 msgstr "No se pudo abrir «%s»."
 
+msgid "kavita.open.interrupted"
+msgstr "La descarga se interrumpió. Inténtalo de nuevo."
+
+#, c-format
+msgid "kavita.open.notFound %s"
+msgstr "%s ya no tiene este capítulo."
+
 #, c-format
 msgid "kavita.open.notSent %s"
 msgstr "%s no lo envió. Inténtelo de nuevo cuando el servidor responda."
+
+msgid "kavita.open.outOfSpace"
+msgstr "Tu dispositivo se ha quedado sin espacio. Libera espacio e inténtalo de nuevo."
+
+#, c-format
+msgid "kavita.open.refused %s"
+msgstr "%s rechazó la descarga. Comprueba la clave de la fuente en Ajustes."
+
+#, c-format
+msgid "kavita.open.unreachable %s"
+msgstr "%s no responde. Comprueba tu conexión e inténtalo de nuevo."
 
 #, c-format
 msgid "kavita.open.unreadable %s"
@@ -1680,6 +1777,13 @@ msgid "library.filter.tag"
 msgstr "Etiqueta"
 
 #, c-format
+msgid "library.folder.failed %s"
+msgstr "StoryArc no pudo abrir «%s» ni conservar el acceso. Elige la carpeta de nuevo, o una carpeta de este dispositivo o de una app de almacenamiento con sesión iniciada."
+
+msgid "library.folder.failed.title"
+msgstr "No se puede añadir esta carpeta"
+
+#, c-format
 msgid "library.folderUnavailable %s"
 msgstr "«%s» ya no se puede leer"
 
@@ -1746,6 +1850,9 @@ msgstr "Más de %s"
 #, c-format
 msgid "library.neverReached %s"
 msgstr "%s aún no se ha leído"
+
+msgid "library.not.on.device"
+msgstr "No está en este dispositivo"
 
 msgid "library.notWatched"
 msgstr "No se vigila en directo: se comprueba cada 10 segundos y cuando esta ventana pasa al frente."
@@ -2181,6 +2288,12 @@ msgstr "Días seguidos · %d"
 #, c-format
 msgid "privacy.stats.time %s"
 msgstr "Tiempo de lectura · %s"
+
+msgid "provider.failed"
+msgstr "El proveedor no pudo entregar este archivo. Inténtalo más tarde."
+
+msgid "provider.offline"
+msgstr "Este archivo no está en este dispositivo. Necesita conexión para descargarse."
 
 msgid "readaloud.narration.start"
 msgstr "Escuchar la narración"

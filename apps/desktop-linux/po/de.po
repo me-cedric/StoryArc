@@ -44,6 +44,81 @@ msgstr "StoryArc auf Ko-fi unterstützen (optional)"
 msgid "about.version %s %s"
 msgstr "StoryArc %1$s (%2$s)"
 
+#, c-format
+msgid "activity.action %s"
+msgstr "Aktivität: %s"
+
+#, c-format
+msgid "activity.action.more %s %d"
+msgstr "Aktivität: %s und %d weitere"
+
+#, c-format
+msgid "activity.count"
+msgstr "%d von %d"
+
+msgid "activity.dismiss"
+msgstr "Ausblenden"
+
+msgid "activity.downloads"
+msgstr "Downloads"
+
+#, c-format
+msgid "activity.downloads.left %d"
+msgstr "noch %d"
+
+msgid "activity.failed"
+msgstr "Fehlgeschlagen"
+
+msgid "activity.opening"
+msgstr "Wird zum Öffnen geladen"
+
+msgid "activity.positions"
+msgstr "Lesepositionen"
+
+#, c-format
+msgid "activity.positions.waiting %d"
+msgstr "%d warten auf den Server"
+
+msgid "activity.provider.fetching"
+msgstr "Wird vom Anbieter geladen"
+
+msgid "activity.read.refused"
+msgstr "Der Server hat den Schlüssel abgelehnt"
+
+msgid "activity.read.unreachable"
+msgstr "Der Server antwortet nicht"
+
+msgid "activity.read.unreadable"
+msgstr "Die Antwort des Servers ist nicht lesbar"
+
+msgid "activity.reading"
+msgstr "Liest die Bibliothek"
+
+#, c-format
+msgid "activity.series.skipped %d"
+msgstr "%d Serien übersprungen"
+
+msgid "activity.sync"
+msgstr "Bibliotheksabgleich"
+
+msgid "activity.sync.refused"
+msgstr "Die Bibliotheksdatei ist nicht lesbar"
+
+msgid "activity.sync.unreachable"
+msgstr "Der Ort antwortet nicht"
+
+msgid "activity.syncing"
+msgstr "Gleicht ab"
+
+msgid "activity.title"
+msgstr "Aktivität"
+
+msgid "activity.try.again"
+msgstr "Erneut versuchen"
+
+msgid "activity.waiting"
+msgstr "Wartet"
+
 msgid "annotations.cancel"
 msgstr "Abbrechen"
 
@@ -1328,6 +1403,10 @@ msgstr "Der Schlüssel wurde aus der eingefügten Adresse übernommen."
 msgid "kavita.libraries"
 msgstr "Bibliotheken"
 
+#, c-format
+msgid "kavita.list.failed %s"
+msgstr "„%s“ konnte nicht geladen werden."
+
 msgid "kavita.looseChapters"
 msgstr "Kapitel"
 
@@ -1347,9 +1426,27 @@ msgstr "Von dieser Bibliothek wurde nichts auf diesem Gerät behalten."
 msgid "kavita.open.failed %s"
 msgstr "„%s“ konnte nicht geöffnet werden."
 
+msgid "kavita.open.interrupted"
+msgstr "Der Download wurde unterbrochen. Versuche es erneut."
+
+#, c-format
+msgid "kavita.open.notFound %s"
+msgstr "%s hat dieses Kapitel nicht mehr."
+
 #, c-format
 msgid "kavita.open.notSent %s"
 msgstr "%s hat es nicht gesendet. Versuchen Sie es erneut, wenn der Server antwortet."
+
+msgid "kavita.open.outOfSpace"
+msgstr "Auf deinem Gerät ist kein Speicherplatz mehr frei. Gib Platz frei und versuche es erneut."
+
+#, c-format
+msgid "kavita.open.refused %s"
+msgstr "%s hat den Download abgelehnt. Prüfe den Schlüssel der Quelle in den Einstellungen."
+
+#, c-format
+msgid "kavita.open.unreachable %s"
+msgstr "%s antwortet nicht. Prüfe deine Verbindung und versuche es erneut."
 
 #, c-format
 msgid "kavita.open.unreadable %s"
@@ -1680,6 +1777,13 @@ msgid "library.filter.tag"
 msgstr "Schlagwort"
 
 #, c-format
+msgid "library.folder.failed %s"
+msgstr "StoryArc konnte „%s“ nicht öffnen oder den Zugriff darauf behalten. Wähle den Ordner erneut oder einen Ordner auf diesem Gerät oder in einer angemeldeten Speicher-App."
+
+msgid "library.folder.failed.title"
+msgstr "Dieser Ordner lässt sich nicht hinzufügen"
+
+#, c-format
 msgid "library.folderUnavailable %s"
 msgstr "„%s“ kann nicht mehr gelesen werden"
 
@@ -1746,6 +1850,9 @@ msgstr "Mehr aus %s"
 #, c-format
 msgid "library.neverReached %s"
 msgstr "%s wurde noch nicht gelesen"
+
+msgid "library.not.on.device"
+msgstr "Nicht auf diesem Gerät"
 
 msgid "library.notWatched"
 msgstr "Nicht live überwacht: alle 10 Sekunden und beim Vorholen dieses Fensters geprüft."
@@ -2181,6 +2288,12 @@ msgstr "Tage in Folge · %d"
 #, c-format
 msgid "privacy.stats.time %s"
 msgstr "Lesezeit · %s"
+
+msgid "provider.failed"
+msgstr "Der Anbieter konnte diese Datei nicht liefern. Versuche es später erneut."
+
+msgid "provider.offline"
+msgstr "Diese Datei ist nicht auf diesem Gerät. Zum Laden ist eine Verbindung nötig."
 
 msgid "readaloud.narration.start"
 msgstr "Erzählung anhören"

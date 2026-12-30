@@ -92,13 +92,13 @@ public struct ShelvesView: View {
 
         ScrollView {
             LazyVStack(alignment: .leading, spacing: StoryArcSpace.xxl) {
-                collections(shelves.collections, server: serverCollections)
-                lists(shelves.lists, server: serverLists)
-            }
+                collections(shelves.collections, server: serverCollections).id(ShelvesFocus.collections.sectionID)
+                lists(shelves.lists, server: serverLists).id(ShelvesFocus.lists.sectionID)
+            }.scrollTargetLayout()
             .padding(.horizontal, StoryArcSpace.gutter)
             .padding(.vertical, StoryArcSpace.lg)
         }
-        .background(theme.palette.surfaceCanvas)
+        .background(theme.palette.surfaceCanvas).modifier(ShelvesFocusScroll())
         .task {
             if serverShelves.isEmpty {
                 capable = await ServerShelf.fetch(
@@ -114,7 +114,7 @@ public struct ShelvesView: View {
             // are worth reading every time this screen appears, not only the first.
             await reconcile()
         }
-        .navigationTitle(Text("shelves.title", bundle: .module))
+        .navigationTitle(Text("shelves.title", bundle: .module)).libraryShelvesPicker()
         .toolbar { ToolbarItem(placement: .primaryAction) { newMenu } }
         // `collections-and-reading-lists`: a new shelf is kept on this device by default "or
         // on a server if the user chooses one", and "the storage location is stated at

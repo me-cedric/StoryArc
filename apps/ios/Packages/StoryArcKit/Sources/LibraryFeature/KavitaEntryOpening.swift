@@ -11,10 +11,8 @@ internal import StoryArcCore
 /// a refusal from a wait. `kavita-server` asks that a failure state its reason instead.
 enum KavitaEntryOpening: Sendable {
     case opened(Publication, URL)
-    /// The server did not hand the file over: unreachable, refused or unwell.
-    case notSent
-    /// The file arrived, and it is not one StoryArc can read.
-    case unreadable
+    /// The chapter did not open, and the case says why.
+    case failed(EntryFailure)
 
     /// Fetches one entry's chapter and indexes it, the way the chapter list does.
     ///
@@ -25,26 +23,42 @@ enum KavitaEntryOpening: Sendable {
         _ entry: KavitaReadingListItem,
         sourceId: String,
         store: KavitaProgressStore,
-        from client: KavitaClient
+        from client: KavitaClient,
+        activity: ActivityJobs? = nil,
+        downloads: DownloadStore = DownloadStore()
     ) async -> Self {
-        guard let fetched = try? await client.chapter(entry.chapterId) else { return .notSent }
-        guard let file = kavitaCacheFile(
-                  chapterId: entry.chapterId,
-                  mediaType: fetched.mediaType,
-                  named: entry.seriesName.map { "\($0) \(entry.chapterId)" }
-              ),
-              (try? fetched.bytes.write(to: file, options: .atomic)) != nil,
-              var publication = try? await PublicationIndexer.index(
-                  fileAt: file,
-                  catalogueSeries: entry.seriesName
-              )
-        else { return .unreadable }
+        // A chapter kept offline opens from where the queue put it, and is never deleted here.
+        let kept = keptChapterFile(chapterId: entry.chapterId, progress: store, downloads: downloads)
+        let file: URL
+        if let kept { file = kept } else {
+            switch await fetch(entry, from: client, activity: activity) {
+            case let .fetched(fetched): file = fetched
+            case let .failed(failure): return .failed(failure)
+            }
+        }
+        guard var publication = try? await PublicationIndexer.index(
+            fileAt: file,
+            catalogueSeries: entry.seriesName
+        ) else {
+            // Dropped, so the next try fetches again: a cached file is reused as it is, and a
+            // body that was not a comic must not become the chapter for ever.
+            if kept == nil { try? FileManager.default.removeItem(at: file) }
+            return .failed(.unreadable)
+        }
 
+        // A list item can answer 0 for its library or volume, and a progress report names both.
+        let place = await EntryPlace.resolve(
+            EntryPlace(libraryId: entry.libraryId, volumeId: entry.volumeId),
+            chapterId: entry.chapterId,
+            seriesId: entry.seriesId,
+            volumes: { try await client.volumes(ofSeries: $0) },
+            libraryOf: { try await client.seriesDetail($0).libraryId }
+        )
         let origin = KavitaOrigin(
             sourceId: sourceId,
-            libraryId: entry.libraryId,
+            libraryId: place.libraryId,
             seriesId: entry.seriesId,
-            volumeId: entry.volumeId,
+            volumeId: place.volumeId,
             chapterId: entry.chapterId,
             pages: entry.pagesTotal
         )
@@ -53,14 +67,38 @@ enum KavitaEntryOpening: Sendable {
         return .opened(publication, file)
     }
 
+    private enum Fetched {
+        case fetched(URL)
+        case failed(EntryFailure)
+    }
+
+    /// The chapter's file, streamed to the cache, with the open-fetch row up while it arrives.
+    private static func fetch(
+        _ entry: KavitaReadingListItem,
+        from client: KavitaClient,
+        activity: ActivityJobs?
+    ) async -> Fetched {
+        await OpenFetchJob.start(activity, chapterID: entry.chapterId, title: entry.displayName)
+        do {
+            let file = try await fetchKavitaChapter(
+                entry.chapterId, from: client, named: entry.seriesName
+            ) { received, total in
+                Task { @MainActor in OpenFetchJob.progress(activity, chapterID: entry.chapterId, received, total) }
+            }
+            // The row leaves when the reader opens the chapter or the fetch fails.
+            await OpenFetchJob.end(activity, chapterID: entry.chapterId)
+            return .fetched(file)
+        } catch {
+            await OpenFetchJob.end(activity, chapterID: entry.chapterId)
+            return .failed(EntryFailure(error))
+        }
+    }
+
     /// Why the open failed, in the reader's words, or nil when it opened.
     func reason(server: String) -> String? {
         switch self {
         case .opened: nil
-        case .notSent:
-            String(localized: "kavita.open.notSent \(server)", bundle: .module.inChosenLanguage, locale: .storyArc)
-        case .unreadable:
-            String(localized: "kavita.open.unreadable \(server)", bundle: .module.inChosenLanguage, locale: .storyArc)
+        case let .failed(failure): failure.message(server: server)
         }
     }
 }

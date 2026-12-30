@@ -98,13 +98,15 @@ public enum ServerListContext {
     public static func fetch(
         _ place: Place,
         _ item: KavitaReadingListItem,
-        through client: KavitaClient? = nil
+        through client: KavitaClient? = nil,
+        reportingTo model: LibraryModel? = nil
     ) async -> Fetch {
         let opening = await KavitaEntryOpening.attempt(
             item,
             sourceId: place.serverId,
             store: KavitaProgressStore(),
-            from: client ?? KavitaClient(address: place.serverAddress)
+            from: client ?? KavitaClient(address: place.serverAddress),
+            activity: model?.activity
         )
         guard case let .opened(publication, url) = opening else {
             let reason = String(localized: "kavita.open.failed \(item.displayName)",
@@ -128,13 +130,14 @@ public enum ServerListContext {
     public static func open(
         _ offered: Publication,
         seeding progress: ProgressStore?,
-        through client: KavitaClient? = nil
+        through client: KavitaClient? = nil,
+        reportingTo model: LibraryModel? = nil
     ) async -> Fetch? {
         guard let place = current, let remote = offered.identity.serverIdentifier,
               remote.sourceID.uuidString == place.serverId,
               let item = place.entries.first(where: { remote.remoteID == "chapter:\($0.chapterId)" })
         else { return nil }
-        let fetched = await fetch(place, item, through: client)
+        let fetched = await fetch(place, item, through: client, reportingTo: model)
         if case let .opened(publication, _) = fetched {
             await seedKavitaOpen(publication, pagesRead: item.pagesRead, of: item.pagesTotal, into: progress)
         }

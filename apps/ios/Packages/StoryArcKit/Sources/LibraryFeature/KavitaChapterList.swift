@@ -285,21 +285,15 @@ struct KavitaChapterList: View {
         fetching = chapter.id
         defer { fetching = nil }
 
-        guard let fetched = try? await client.chapter(chapter.id),
-              let file = kavitaCacheFile(
-                  chapterId: chapter.id,
-                  mediaType: fetched.mediaType,
-                  // The series, so the indexer reads it back out. Kavita's own chapter
-                  // number after it, which is what tells one cached file from the next.
-                  named: "\(series.name) \(chapter.number)"
-              )
+        guard let file = try? await fetchKavitaChapter(chapter.id, from: client, named: series.name)
         else { return }
-        guard (try? fetched.bytes.write(to: file, options: .atomic)) != nil,
-              var publication = try? await PublicationIndexer.index(
-                  fileAt: file,
-                  catalogueSeries: series.name
-              )
-        else { return }
+        guard var publication = try? await PublicationIndexer.index(
+            fileAt: file,
+            catalogueSeries: series.name
+        ) else {
+            try? FileManager.default.removeItem(at: file)
+            return
+        }
 
         let origin = origin(of: chapter)
         // ADR-0006's first identity rule, at the one moment the app holds both halves: a

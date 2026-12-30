@@ -231,6 +231,33 @@ object HomeShelfIndex {
             cached[found.key]?.let { found.counted(it.count, it.finished) } ?: found
         }
     }
+
+    /**
+     * One source's answer, folded into the record: the rule a Kavita read follows.
+     *
+     * Per source and per kind, because a read covers one server and each request can fail on
+     * its own. A kind that [collections] or [lists] answered replaces this source's shelves of
+     * that kind, answering with nothing included. A kind that is null did not answer and
+     * leaves what was remembered, which is what keeps the Home shelves of a reader who is
+     * offline. Every other source's shelves pass through unchanged.
+     */
+    fun remembering(
+        source: UUID,
+        collections: List<ServerShelf>?,
+        lists: List<ServerShelf>?,
+        previous: List<RememberedShelf>,
+    ): List<RememberedShelf> {
+        var result = previous
+        for ((kind, answer) in listOf(
+            RememberedShelfKind.COLLECTION to collections,
+            RememberedShelfKind.READING_LIST to lists,
+        )) {
+            if (answer == null) continue
+            val mine = { shelf: RememberedShelf -> shelf.sourceId == source && shelf.kind == kind }
+            result = result.filterNot(mine) + remembering(answer, result.filter(mine))
+        }
+        return result
+    }
 }
 
 /**

@@ -3,15 +3,12 @@ package app.storyarc.feature.library
 import android.content.Intent
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHost
@@ -22,13 +19,14 @@ import app.storyarc.core.designsystem.control.TextButton
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
@@ -44,16 +42,13 @@ import app.storyarc.core.catalogue.CertificatePins
 import app.storyarc.core.designsystem.theme.LocalStoryArcPalette
 import app.storyarc.core.designsystem.theme.StoryArcTheme
 import app.storyarc.core.designsystem.theme.rememberWindowClass
-import app.storyarc.core.designsystem.tokens.StoryArcSpace
 import app.storyarc.core.model.BulkSelection
 import app.storyarc.core.model.LibraryLayout
 import app.storyarc.core.model.LibraryQuery
-import app.storyarc.core.model.LibraryScope
 import app.storyarc.core.model.MatchGroup
 import app.storyarc.core.model.Publication
 import app.storyarc.core.model.RecentSearches
 import app.storyarc.core.model.Source
-import app.storyarc.core.model.SourceKind
 import app.storyarc.core.model.SourceRegistry
 import app.storyarc.core.persistence.LibraryPreferences
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -449,21 +444,37 @@ fun LibraryScreen(
                     },
                 )
             } else {
-                LibraryTopBar(
-                    scrollBehavior = topBarScroll,
-                    // The way in. The way out is the close affordance the contextual bar
-                    // puts at its start, so this menu gains no half-useful entry.
-                    onSelect = if (viewModel != null && publications.isNotEmpty()) {
-                        { selection = selection.begin() }
-                    } else {
-                        null
-                    },
-                    // A wide window already shows both of these as rail items, and a menu
-                    // that repeated them would be two ways to one place.
-                    onOpenShelves = if (windowClass.showsSidebar) null else onOpenShelves,
-                    onOpenSettings = if (windowClass.showsSidebar) null else onOpenSettings,
-                    compactHeight = compactHeight,
-                )
+                Column {
+                    // The strip below says a source is being read: the indicator omits that row.
+                    val activity = LocalActivity.current
+                    val stripNotice = libraryNoticeFor(
+                        cachedAt, refreshing, registry, publications,
+                        scanningFound = (scanState as? LibraryScanState.Scanning)?.found,
+                    )
+                    CompositionLocalProvider(
+                        LocalActivity provides activity?.let { ActivityOverlap.without(it, stripNotice) },
+                    ) {
+                    LibraryTopBar(
+                        scrollBehavior = topBarScroll,
+                        // The way in. The way out is the close affordance the contextual bar
+                        // puts at its start, so this menu gains no half-useful entry.
+                        onSelect = if (viewModel != null && publications.isNotEmpty()) {
+                            { selection = selection.begin() }
+                        } else {
+                            null
+                        },
+                        // A wide window already shows both of these as rail items, and a menu
+                        // that repeated them would be two ways to one place.
+                        onOpenShelves = if (windowClass.showsSidebar) null else onOpenShelves,
+                        onOpenSettings = if (windowClass.showsSidebar) null else onOpenSettings,
+                        compactHeight = compactHeight,
+                    )
+                    }
+                    // Shelves beside the library, where no sidebar carries it: not only behind `⋮`.
+                    if (!windowClass.showsSidebar) {
+                        LibraryShelvesTabs(selectedShelves = false, onLibrary = {}, onShelves = onOpenShelves)
+                    }
+                }
             }
         },
         bottomBar = {
@@ -697,99 +708,6 @@ fun LibraryScreen(
             viewModel = viewModel,
             onDismiss = { restarting = null },
         )
-    }
-}
-
-/**
- * The covers themselves, as a grid or as a list.
- *
- * Its own composable so the screen above reads as the four states it has, rather than as
- * one of them written out at length inside a `when`. The search field and the controls are
- * not here: they belong above the refreshable area, and the reader keeps them while the
- * shelf scrolls.
- */
-@Composable
-private fun Shelf(
-    viewModel: LibraryViewModel,
-    publications: List<Publication>,
-    continueReading: List<Publication>,
-    groups: List<MatchGroup>,
-    query: LibraryQuery,
-    layout: LibraryLayout,
-    availability: LibraryAvailability,
-    downloads: DownloadFilter,
-    grouping: LibraryGrouping,
-    selection: LibrarySelection,
-    onSelectionChange: (LibrarySelection) -> Unit,
-    /** Opens the book. Reached only from the continue-reading row, which offers a resume. */
-    onOpen: (Publication, String) -> Unit,
-    /** Opens a publication's page. Reached from every cover, in either layout. */
-    onOpenPage: (Publication) -> Unit,
-    onOpenSeries: (String) -> Unit,
-    actions: PublicationActionCallbacks,
-    /** *More from this library* at the foot: the sources, and what a tap on one does. */
-    onMoreFrom: (Source) -> Unit,
-    sources: List<Source>,
-) {
-    Column(modifier = Modifier.fillMaxSize()) {
-        val resume: (Publication) -> Unit = { publication ->
-            viewModel.location(publication)?.let { onOpen(publication, it) }
-        }
-        // Read once per composition rather than per recomposition: the settings blob is
-        // decoded on every call, and a language change recreates the activity, which takes
-        // this composition with it. What it is for is [rememberShelfDivision].
-        val locale = remember { viewModel.readerLocale() }
-
-        // `library-browsing`: a series is one cell. See [ShelfRows].
-        val rows = rememberShelfRows(publications, groups.isNotEmpty(), selection.isActive, grouping)
-        val shelved = rows.shelved
-        // What is drawn, which the headings are cut for too. See [libraryFallsBackToList].
-        val drawn =
-            if (libraryFallsBackToList(layout, LocalDensity.current.fontScale)) LibraryLayout.LIST else layout
-        // The headings and the alphabet, which move together. See [ShelfDivision].
-        val (sections, rail) = rememberShelfDivision(shelved, query, groups, drawn, locale)
-        val narrowing = query.isNarrowed || selection.isActive ||
-            availability.isNarrowing || downloads.isActive
-        if (drawn == LibraryLayout.GRID) {
-            CoverGrid(
-                publications = shelved,
-                viewModel = viewModel,
-                // Hidden while a search or filter is running: the row is a shortcut to
-                // what you were reading, and showing publications the query excluded
-                // reads as a bug. Hidden while picking as well: a cover that opened one
-                // mid-selection would throw away everything the reader had chosen.
-                continueReading = if (narrowing) emptyList() else continueReading,
-                sections = sections,
-                seriesRows = rows.series,
-                onOpenSeries = { onOpenSeries(it.name) },
-                onBrowse = onMoreFrom, sources = sources,
-                onOpen = onOpenPage,
-                onResume = resume,
-                actions = actions,
-                selection = selection.ids.takeIf { selection.isActive },
-                onToggle = { onSelectionChange(selection.toggle(it.id)) },
-                rail = rail,
-            )
-        } else {
-            CoverList(
-                publications = shelved,
-                viewModel = viewModel,
-                onBrowse = onMoreFrom, sources = sources,
-                onOpen = onOpenPage,
-                selection = selection.ids.takeIf { selection.isActive },
-                onToggle = { onSelectionChange(selection.toggle(it.id)) },
-                actions = actions,
-                groups = groups,
-                // Cut with one column, so the list divides a shelf the grid leaves whole.
-                sections = sections,
-                // The same rows and the same series map the grid takes. The list used to
-                // take the collapsed rows and know nothing about series, so a row standing
-                // for one opened its first issue and the rest were unreachable here.
-                seriesRows = rows.series,
-                onOpenSeries = { onOpenSeries(it.name) },
-                rail = rail,
-            )
-        }
     }
 }
 

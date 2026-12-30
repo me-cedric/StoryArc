@@ -78,6 +78,7 @@ internal fun LibraryTopBar(
     // almost-empty library still has its own "Add a library" call to action on the
     // shelf itself, drawn by `EmptyLibrary`.
     val actions: @Composable RowScope.() -> Unit = {
+        ActivityAction()
         LibraryOverflowMenu(
             onSelect = onSelect,
             onOpenShelves = onOpenShelves,

@@ -27,6 +27,9 @@ enum KavitaContributor {
     /// this number is half the request count, near enough. A starting value chosen to be re-chosen.
     static let firstSlice = 60
 
+    /// Series read before the shelf is told: the library grows ten series at a time.
+    static let slice = 10
+
     /// One page of a server's most recently added series, as publications, and how many
     /// series that page held.
     ///
@@ -65,7 +68,8 @@ enum KavitaContributor {
         source: UUID,
         client: KavitaClient,
         page: Int,
-        store: KavitaProgressStore = KavitaProgressStore()
+        store: KavitaProgressStore = KavitaProgressStore(),
+        onSlice: SliceHandler? = nil
     ) async throws -> Page {
         let series = try await client.recentSeries(page: page, size: firstSlice)
         var found: [Publication] = []
@@ -74,19 +78,34 @@ enum KavitaContributor {
         // Every chapter this read sees, so a reading list or a mark reaches Kavita for a
         // row the reader has only ever seen on a shelf — see ``KavitaProgressStore/rememberCatalog(_:)``.
         var origins: [String: KavitaOrigin] = [:]
-        for each in series {
-            guard let volumes = await retriedOnceOrNil({ try await client.volumes(ofSeries: each.id) }) else {
-                failed.append(each.id)
-                continue
-            }
-            let status = volumes.isEmpty ? nil : await seriesStatus(client: client, series: each.id)
-            for volume in volumes {
-                for chapter in volume.chapters {
-                    found.append(publication(source: source, series: each, chapter: chapter, status: status))
-                    chapters.append(chapter)
+        // Up to four series at a time, in the shelf's own order after they arrive.
+        let pace = SeriesPace()
+        // Ten series, then the shelf is told, so a reader sees rows while the rest is read.
+        for (index, group) in series.chunked(by: slice).enumerated() {
+            let read = await pace.map(group) { each in
+                let volumes = await retriedOnceOrNil {
+                    try await pace.watch { try await client.volumes(ofSeries: each.id) }
                 }
-                origins.merge(catalogOrigins(source: source, series: each, volume: volume)) { _, new in new }
+                let status = (volumes?.isEmpty ?? true)
+                    ? nil : await seriesStatus(client: client, series: each.id, pace: pace)
+                return (each, volumes, status)
             }
+            var rows: [Publication] = []
+            for (each, volumes, status) in read {
+                guard let volumes else {
+                    failed.append(each.id)
+                    continue
+                }
+                for volume in volumes {
+                    for chapter in volume.chapters {
+                        rows.append(publication(source: source, series: each, chapter: chapter, status: status))
+                        chapters.append(chapter)
+                    }
+                    origins.merge(catalogOrigins(source: source, series: each, volume: volume)) { _, new in new }
+                }
+            }
+            found += rows
+            await onSlice?(rows, index * slice + group.count, series.count)
         }
         store.rememberCatalog(origins)
         // A full page is the only evidence a server has more, and it is evidence rather
@@ -162,9 +181,10 @@ enum KavitaContributor {
     static func publications(
         source: UUID,
         client: KavitaClient,
-        store: KavitaProgressStore = KavitaProgressStore()
+        store: KavitaProgressStore = KavitaProgressStore(),
+        onSlice: SliceHandler? = nil
     ) async throws -> Page {
-        try await page(source: source, client: client, page: 1, store: store)
+        try await page(source: source, client: client, page: 1, store: store, onSlice: onSlice)
     }
 
     /// The status the server reports for one series, or `nil` when it could not be read.
@@ -173,8 +193,13 @@ enum KavitaContributor {
     /// filter covers a server's series and not only the ones a reader downloaded. One more
     /// request per series that has chapters. A failure costs the row its status, never the
     /// row: the series screen then treats it as a series with no reported status.
-    static func seriesStatus(client: KavitaClient, series id: Int) async -> PublicationStatus? {
-        PublicationStatus(kavita: (try? await client.metadata(ofSeries: id))?.publicationStatus)
+    static func seriesStatus(
+        client: KavitaClient,
+        series id: Int,
+        pace: SeriesPace = SeriesPace()
+    ) async -> PublicationStatus? {
+        let metadata = try? await pace.watch { try await client.metadata(ofSeries: id) }
+        return PublicationStatus(kavita: metadata?.publicationStatus)
     }
 
     /// One chapter as a row in the library.

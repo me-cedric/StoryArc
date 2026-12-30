@@ -48,6 +48,43 @@ struct KavitaContributorRetryTests {
         return KavitaClient(address: address, configuration: configuration)
     }
 
+    private final class PerSeries: @unchecked Sendable {
+        private let lock = NSLock()
+        private var asked: [String: Int] = [:]
+        func next(_ key: String) -> Int {
+            lock.withLock { defer { asked[key, default: 0] += 1 }; return asked[key, default: 0] }
+        }
+    }
+
+    /// Three series; each one's volumes call fails the first two times it is asked.
+    private func clientFailingEachTwice() throws -> KavitaClient {
+        let host = "\(UUID().uuidString).contributor-retry.test"
+        let asked = PerSeries()
+        let configuration = EntryStub.session(host: host) { request in
+            let path = request.url?.path() ?? ""
+            let query = request.url?.query() ?? ""
+            if path.hasSuffix("Plugin/authenticate") {
+                return (200, Data(#"{"username":"ada","token":"t"}"#.utf8))
+            }
+            if path.hasSuffix("Series/recently-added-v2") {
+                let list = (1...3).map { #"{"id": \#($0), "name": "S\#($0)", "libraryId": 7}"# }.joined(separator: ",")
+                return (200, Data("[\(list)]".utf8))
+            }
+            if let id = path.split(separator: "/").last.flatMap({ Int($0) }), path.hasPrefix("/api/Series/") {
+                return (200, Data(#"{"id": \#(id), "name": "S\#(id)", "libraryId": 7}"#.utf8))
+            }
+            if path.hasSuffix("Series/volumes") {
+                if asked.next(query) < 2 { return (500, Data()) }
+                let id = query.last.map(String.init) ?? "0"
+                let volumes = #"[{"id": 55, "number": 1, "chapters": [{"id": \#(id)03, "number": "1", "pages": 22}]}]"#
+                return (200, Data(volumes.utf8))
+            }
+            return (404, Data())
+        }
+        let address = KavitaAddress(base: try #require(URL(string: "http://\(host)")), apiKey: "key")
+        return KavitaClient(address: address, configuration: configuration)
+    }
+
     @Test("A series whose volumes call fails twice is reported, not silently emptied")
     func failsTwiceIsReported() async throws {
         let page = try await KavitaContributor.page(source: UUID(), client: try client(failures: 2), page: 1)
@@ -82,6 +119,21 @@ struct KavitaContributorRetryTests {
 
         #expect(result.publications.isEmpty)
         #expect(result.stillFailed == [312])
+    }
+
+    @Test("Three series that fail twice are all reported, and one retry reads exactly those")
+    func threeSeriesFailTwice() async throws {
+        let source = UUID()
+        let client = try clientFailingEachTwice()
+        let page = try await KavitaContributor.page(source: source, client: client, page: 1)
+
+        #expect(page.slice.publications.isEmpty)
+        #expect(Set(page.failedSeriesIDs) == [1, 2, 3])
+
+        let failed = Set(page.failedSeriesIDs)
+        let result = await KavitaContributor.retry(source: source, client: client, seriesIDs: failed)
+        #expect(result.publications.count == 3)
+        #expect(result.stillFailed.isEmpty)
     }
 
     @Test("retriedOnceOrNil tells a failure from a real empty answer, which a single try? cannot")

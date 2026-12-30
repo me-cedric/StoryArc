@@ -1,5 +1,7 @@
 package app.storyarc
 
+import app.storyarc.feature.library.ActivityAction
+import androidx.compose.ui.Alignment
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
@@ -376,11 +378,16 @@ private fun LazyGridScope.wide(content: @Composable () -> Unit) =
 
 @Composable
 private fun DestinationTitle(text: String) {
-    Text(
-        text = text,
-        style = MaterialTheme.typography.displaySmall,
-        color = LocalStoryArcPalette.current.textPrimary,
-        maxLines = 1,
-        overflow = TextOverflow.Ellipsis,
-    )
+    // The activity control sits beside the title: this destination has no top bar to carry it.
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Text(
+            text = text,
+            style = MaterialTheme.typography.displaySmall,
+            color = LocalStoryArcPalette.current.textPrimary,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.weight(1f),
+        )
+        ActivityAction()
+    }
 }

@@ -50,6 +50,98 @@
     <value>StoryArc {0} ({1})</value>
     <comment>about.version %@ %@</comment>
   </data>
+  <data name="activity_action___" xml:space="preserve">
+    <value>Activité : {0}</value>
+    <comment>activity.action %@</comment>
+  </data>
+  <data name="activity_action_more_____lld" xml:space="preserve">
+    <value>Activité : {0}, et {1} de plus</value>
+    <comment>activity.action.more %@ %lld</comment>
+  </data>
+  <data name="activity_count" xml:space="preserve">
+    <value>{0} sur {1}</value>
+    <comment>activity.count</comment>
+  </data>
+  <data name="activity_dismiss" xml:space="preserve">
+    <value>Ignorer</value>
+    <comment>activity.dismiss</comment>
+  </data>
+  <data name="activity_downloads" xml:space="preserve">
+    <value>Téléchargements</value>
+    <comment>activity.downloads</comment>
+  </data>
+  <data name="activity_downloads_left__lld" xml:space="preserve">
+    <value>{0} restants</value>
+    <comment>activity.downloads.left %lld</comment>
+  </data>
+  <data name="activity_failed" xml:space="preserve">
+    <value>Échec</value>
+    <comment>activity.failed</comment>
+  </data>
+  <data name="activity_opening" xml:space="preserve">
+    <value>Téléchargement pour l’ouvrir</value>
+    <comment>activity.opening</comment>
+  </data>
+  <data name="activity_positions" xml:space="preserve">
+    <value>Positions de lecture</value>
+    <comment>activity.positions</comment>
+  </data>
+  <data name="activity_positions_waiting__lld" xml:space="preserve">
+    <value>{0} en attente du serveur</value>
+    <comment>activity.positions.waiting %lld</comment>
+  </data>
+  <data name="activity_provider_fetching" xml:space="preserve">
+    <value>Téléchargement depuis le fournisseur</value>
+    <comment>activity.provider.fetching</comment>
+  </data>
+  <data name="activity_read_refused" xml:space="preserve">
+    <value>Le serveur a refusé la clé</value>
+    <comment>activity.read.refused</comment>
+  </data>
+  <data name="activity_read_unreachable" xml:space="preserve">
+    <value>Le serveur ne répond pas</value>
+    <comment>activity.read.unreachable</comment>
+  </data>
+  <data name="activity_read_unreadable" xml:space="preserve">
+    <value>La réponse du serveur est illisible</value>
+    <comment>activity.read.unreadable</comment>
+  </data>
+  <data name="activity_reading" xml:space="preserve">
+    <value>Lecture de la bibliothèque</value>
+    <comment>activity.reading</comment>
+  </data>
+  <data name="activity_series_skipped__lld" xml:space="preserve">
+    <value>{0} séries ignorées</value>
+    <comment>activity.series.skipped %lld</comment>
+  </data>
+  <data name="activity_sync" xml:space="preserve">
+    <value>Synchronisation de la bibliothèque</value>
+    <comment>activity.sync</comment>
+  </data>
+  <data name="activity_sync_refused" xml:space="preserve">
+    <value>Le fichier de la bibliothèque est illisible</value>
+    <comment>activity.sync.refused</comment>
+  </data>
+  <data name="activity_sync_unreachable" xml:space="preserve">
+    <value>Le lieu ne répond pas</value>
+    <comment>activity.sync.unreachable</comment>
+  </data>
+  <data name="activity_syncing" xml:space="preserve">
+    <value>Synchronisation</value>
+    <comment>activity.syncing</comment>
+  </data>
+  <data name="activity_title" xml:space="preserve">
+    <value>Activité</value>
+    <comment>activity.title</comment>
+  </data>
+  <data name="activity_try_again" xml:space="preserve">
+    <value>Réessayer</value>
+    <comment>activity.try.again</comment>
+  </data>
+  <data name="activity_waiting" xml:space="preserve">
+    <value>En attente</value>
+    <comment>activity.waiting</comment>
+  </data>
   <data name="annotations_cancel" xml:space="preserve">
     <value>Annuler</value>
     <comment>annotations.cancel</comment>
@@ -1662,6 +1754,10 @@
     <value>Bibliothèques</value>
     <comment>kavita.libraries</comment>
   </data>
+  <data name="kavita_list_failed___" xml:space="preserve">
+    <value>Impossible de charger « {0} ».</value>
+    <comment>kavita.list.failed %@</comment>
+  </data>
   <data name="kavita_looseChapters" xml:space="preserve">
     <value>Chapitres</value>
     <comment>kavita.looseChapters</comment>
@@ -1686,9 +1782,29 @@
     <value>Impossible d’ouvrir « {0} ».</value>
     <comment>kavita.open.failed %@</comment>
   </data>
+  <data name="kavita_open_interrupted" xml:space="preserve">
+    <value>Le téléchargement s’est interrompu. Réessayez.</value>
+    <comment>kavita.open.interrupted</comment>
+  </data>
+  <data name="kavita_open_notFound___" xml:space="preserve">
+    <value>{0} n’a plus ce chapitre.</value>
+    <comment>kavita.open.notFound %@</comment>
+  </data>
   <data name="kavita_open_notSent___" xml:space="preserve">
     <value>{0} ne l’a pas envoyé. Réessayez quand le serveur répond.</value>
     <comment>kavita.open.notSent %@</comment>
+  </data>
+  <data name="kavita_open_outOfSpace" xml:space="preserve">
+    <value>Votre appareil n’a plus d’espace. Libérez de la place et réessayez.</value>
+    <comment>kavita.open.outOfSpace</comment>
+  </data>
+  <data name="kavita_open_refused___" xml:space="preserve">
+    <value>{0} a refusé le téléchargement. Vérifiez la clé de la source dans les réglages.</value>
+    <comment>kavita.open.refused %@</comment>
+  </data>
+  <data name="kavita_open_unreachable___" xml:space="preserve">
+    <value>{0} ne répond pas. Vérifiez votre connexion et réessayez.</value>
+    <comment>kavita.open.unreachable %@</comment>
   </data>
   <data name="kavita_open_unreadable___" xml:space="preserve">
     <value>{0} a envoyé un fichier que StoryArc ne sait pas lire.</value>
@@ -2110,6 +2226,14 @@
     <value>Étiquette</value>
     <comment>library.filter.tag</comment>
   </data>
+  <data name="library_folder_failed___" xml:space="preserve">
+    <value>StoryArc n’a pas pu ouvrir « {0} » ni conserver l’accès. Choisissez à nouveau le dossier, ou un dossier de cet appareil ou d’une app de stockage connectée.</value>
+    <comment>library.folder.failed %@</comment>
+  </data>
+  <data name="library_folder_failed_title" xml:space="preserve">
+    <value>Impossible d’ajouter ce dossier</value>
+    <comment>library.folder.failed.title</comment>
+  </data>
   <data name="library_folderUnavailable___" xml:space="preserve">
     <value>« {0} » n'est plus lisible</value>
     <comment>library.folderUnavailable %@</comment>
@@ -2193,6 +2317,10 @@
   <data name="library_neverReached___" xml:space="preserve">
     <value>Rien n’a encore été lu depuis {0}</value>
     <comment>library.neverReached %@</comment>
+  </data>
+  <data name="library_not_on_device" xml:space="preserve">
+    <value>Pas sur cet appareil</value>
+    <comment>library.not.on.device</comment>
   </data>
   <data name="library_notWatched" xml:space="preserve">
     <value>Non surveillé en direct : vérifié toutes les 10 secondes et quand cette fenêtre passe au premier plan.</value>
@@ -2733,6 +2861,14 @@
   <data name="privacy_stats_time___" xml:space="preserve">
     <value>Temps de lecture · {0}</value>
     <comment>privacy.stats.time %@</comment>
+  </data>
+  <data name="provider_failed" xml:space="preserve">
+    <value>Le fournisseur n’a pas pu fournir ce fichier. Réessayez plus tard.</value>
+    <comment>provider.failed</comment>
+  </data>
+  <data name="provider_offline" xml:space="preserve">
+    <value>Ce fichier n’est pas sur cet appareil. Il faut une connexion pour le télécharger.</value>
+    <comment>provider.offline</comment>
   </data>
   <data name="readaloud_narration_start" xml:space="preserve">
     <value>Écouter la narration</value>

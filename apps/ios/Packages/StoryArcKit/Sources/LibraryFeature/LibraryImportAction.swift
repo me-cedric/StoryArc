@@ -45,6 +45,16 @@ public enum LocalPick: String, Identifiable, CaseIterable, Sendable {
 
     public var id: String { rawValue }
 
+    /// Which importer a picked URL goes to.
+    ///
+    /// By what was picked, not by what was asked for: the picker's dismissal clears the pick,
+    /// and a completion that arrives after it reads `nil`. A directory is a folder in every
+    /// case, and never reaches the importer for single files, which rejects it with "Cannot
+    /// open this file". A file picked under a folder ask is only ever copied.
+    static func route(asked: LocalPick?, isDirectory: Bool) -> LocalPick {
+        isDirectory ? .folder : .file
+    }
+
     /// What the system browser is allowed to offer.
     ///
     /// The two sets are disjoint on purpose: a picker that offered both would let a reader
@@ -85,18 +95,17 @@ public extension View {
             allowedContentTypes: pick.wrappedValue?.contentTypes ?? ImportableTypes.all,
             allowsMultipleSelection: false
         ) { result in
-            // Read before the sheet's dismissal clears it: `onCompletion` runs while the
-            // pick is still set, and routing on it is what keeps one presentation honest
-            // about which of the two questions it asked.
+            // Routed by what was picked. The sheet's dismissal clears `pick`, and a completion
+            // that runs after it used to read `nil` and copy a folder as if it were a file.
             let asked = pick.wrappedValue
             guard case let .success(urls) = result, let url = urls.first else { return }
-            switch asked {
+            let isDirectory = (try? url.resourceValues(forKeys: [.isDirectoryKey]).isDirectory) ?? url.hasDirectoryPath
+            switch LocalPick.route(asked: asked, isDirectory: isDirectory) {
             case .folder: model.addFolder(url)
-            // `.file`, and also a completion that somehow outlived the pick: copying is the
-            // safe answer of the two, since it never adopts a directory as a library.
-            case .file, nil: Task { await model.importFile(url) }
+            case .file: Task { await model.importFile(url) }
             }
         }
+        .folderFailureAlert(model)
         .alert(
             Text("library.import.failed.title", bundle: .module),
             isPresented: Binding(
@@ -147,4 +156,25 @@ enum ImportableTypes {
         let m4b = UTType(filenameExtension: "m4b").map { [$0] } ?? []
         return declared + [.epub, .pdf, .mpeg4Audio, .mp3, .audio] + m4b
     }()
+}
+
+private extension View {
+    /// Names a picked folder that could not be added, in the folder's own words and not the
+    /// import alert's.
+    func folderFailureAlert(_ model: LibraryModel) -> some View {
+        alert(
+            Text("library.folder.failed.title", bundle: .module),
+            isPresented: Binding(
+                get: { model.folderFailure != nil },
+                set: { if !$0 { model.folderFailure = nil } }
+            ),
+            presenting: model.folderFailure
+        ) { _ in
+            Button(role: .cancel) { model.folderFailure = nil } label: {
+                Text("library.import.dismiss", bundle: .module)
+            }
+        } message: { name in
+            Text("library.folder.failed \(name)", bundle: .module)
+        }
+    }
 }

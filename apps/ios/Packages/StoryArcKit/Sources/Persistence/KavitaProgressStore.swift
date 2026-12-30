@@ -306,6 +306,9 @@ public struct KavitaProgressStore: @unchecked Sendable {
         return stored
     }
 
+    /// How many plain reading positions wait for a server; a mark, a list edit and the rest are not.
+    public func heldPositions() -> Int { unsent().filter { $0.mark == nil && $0.listID == nil }.count }
+
     /// Drops the records that reached the server.
     ///
     /// Matched whole rather than by key. A flush reads what is waiting, sends it, and comes

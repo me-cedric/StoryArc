@@ -221,6 +221,9 @@ class KavitaProgressStore internal constructor(
             ?.let { runCatching { json.decodeFromString<List<KavitaUnsent>>(it) }.getOrNull() }
             ?: emptyList()
 
+    /** How many plain reading positions wait for a server; a mark, a list edit and the rest are not. */
+    fun heldPositions(): Int = unsent().count { it.mark == null && it.listId == null }
+
     /**
      * Drops the records that reached the server.
      *

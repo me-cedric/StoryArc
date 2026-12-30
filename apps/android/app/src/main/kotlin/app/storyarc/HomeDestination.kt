@@ -160,7 +160,7 @@ internal fun HomeDestination(host: AppHost) {
     val context = LocalContext.current
     val shelfMembers = remember(context) { ShelfEditStore.open(context).queue() }
 
-    val surface: HomeSurface = remember(publications, progress, onDevice, registry, shelves, pinned) {
+    val surface: HomeSurface = remember(publications, progress, onDevice, registry, shelves, pinned, remembered) {
         HomeShelves.assemble(
             publications = publications,
             progress = { progress[it.id] },
@@ -302,7 +302,10 @@ internal fun HomeDestination(host: AppHost) {
         // renamed or deleted. `navigation-shell` puts that screen on the Library
         // destination's own stack rather than Home's, so this switches destinations
         // instead of pushing onto whichever one Home already is.
-        onShowAllShelves = { host.navigate { openLibrarySection(Screen.Shelves) } },
+        onShowAllShelves = { kind ->
+            host.library.shelvesFocus = kind
+            host.navigate { openLibrarySection(Screen.Shelves) }
+        },
         actions = publicationActions,
         facts = publicationFacts,
     )

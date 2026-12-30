@@ -44,6 +44,81 @@ msgstr "Support StoryArc on Ko-fi (optional)"
 msgid "about.version %s %s"
 msgstr "StoryArc %1$s (%2$s)"
 
+#, c-format
+msgid "activity.action %s"
+msgstr "Activity: %s"
+
+#, c-format
+msgid "activity.action.more %s %d"
+msgstr "Activity: %s, and %d more"
+
+#, c-format
+msgid "activity.count"
+msgstr "%d of %d"
+
+msgid "activity.dismiss"
+msgstr "Dismiss"
+
+msgid "activity.downloads"
+msgstr "Downloads"
+
+#, c-format
+msgid "activity.downloads.left %d"
+msgstr "%d left"
+
+msgid "activity.failed"
+msgstr "Failed"
+
+msgid "activity.opening"
+msgstr "Fetching to open"
+
+msgid "activity.positions"
+msgstr "Reading positions"
+
+#, c-format
+msgid "activity.positions.waiting %d"
+msgstr "%d waiting for the server"
+
+msgid "activity.provider.fetching"
+msgstr "Downloading from the provider"
+
+msgid "activity.read.refused"
+msgstr "The server refused the key"
+
+msgid "activity.read.unreachable"
+msgstr "The server does not answer"
+
+msgid "activity.read.unreadable"
+msgstr "The server’s answer could not be read"
+
+msgid "activity.reading"
+msgstr "Reading the library"
+
+#, c-format
+msgid "activity.series.skipped %d"
+msgstr "%d series skipped"
+
+msgid "activity.sync"
+msgstr "Library sync"
+
+msgid "activity.sync.refused"
+msgstr "The library file cannot be read"
+
+msgid "activity.sync.unreachable"
+msgstr "The place does not answer"
+
+msgid "activity.syncing"
+msgstr "Syncing"
+
+msgid "activity.title"
+msgstr "Activity"
+
+msgid "activity.try.again"
+msgstr "Try again"
+
+msgid "activity.waiting"
+msgstr "Waiting"
+
 msgid "annotations.cancel"
 msgstr "Cancel"
 
@@ -1328,6 +1403,10 @@ msgstr "The key was taken from the address you pasted."
 msgid "kavita.libraries"
 msgstr "Libraries"
 
+#, c-format
+msgid "kavita.list.failed %s"
+msgstr "Couldn’t load “%s”."
+
 msgid "kavita.looseChapters"
 msgstr "Chapters"
 
@@ -1347,9 +1426,27 @@ msgstr "Nothing from this library has been kept on this device."
 msgid "kavita.open.failed %s"
 msgstr "Couldn’t open “%s”."
 
+msgid "kavita.open.interrupted"
+msgstr "The download stopped part way. Try again."
+
+#, c-format
+msgid "kavita.open.notFound %s"
+msgstr "%s no longer has this chapter."
+
 #, c-format
 msgid "kavita.open.notSent %s"
 msgstr "%s did not send it. Try again when the server answers."
+
+msgid "kavita.open.outOfSpace"
+msgstr "Your device is out of storage. Free some space and try again."
+
+#, c-format
+msgid "kavita.open.refused %s"
+msgstr "%s refused the download. Check the source’s key in Settings."
+
+#, c-format
+msgid "kavita.open.unreachable %s"
+msgstr "%s did not answer. Check your connection and try again."
 
 #, c-format
 msgid "kavita.open.unreadable %s"
@@ -1680,6 +1777,13 @@ msgid "library.filter.tag"
 msgstr "Tag"
 
 #, c-format
+msgid "library.folder.failed %s"
+msgstr "StoryArc could not open “%s” or keep access to it. Pick the folder again, or choose a folder on this device or in a storage app that is signed in."
+
+msgid "library.folder.failed.title"
+msgstr "Cannot add this folder"
+
+#, c-format
 msgid "library.folderUnavailable %s"
 msgstr "“%s” can no longer be read"
 
@@ -1746,6 +1850,9 @@ msgstr "More from %s"
 #, c-format
 msgid "library.neverReached %s"
 msgstr "%s hasn’t been read yet"
+
+msgid "library.not.on.device"
+msgstr "Not on this device"
 
 msgid "library.notWatched"
 msgstr "Not watched live: checked every 10 seconds and when this window comes forward."
@@ -2181,6 +2288,12 @@ msgstr "Days in a row · %d"
 #, c-format
 msgid "privacy.stats.time %s"
 msgstr "Time read · %s"
+
+msgid "provider.failed"
+msgstr "The provider could not deliver this file. Try again later."
+
+msgid "provider.offline"
+msgstr "This file is not on this device. It needs a connection to download."
 
 msgid "readaloud.narration.start"
 msgstr "Listen to the narration"

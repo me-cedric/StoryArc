@@ -93,11 +93,14 @@ struct KavitaListView: View {
         ShelfEditStore().queue().pending(for: ShelfKey(sourceID: server.id, shelfID: listID))
     }
 
-    @State private var items: [KavitaReadingListItem] = []
+    @State var items: [KavitaReadingListItem] = []
     @State private var fetching: Int?
+    @Environment(\.activityLedger) private var ledger
     /// The entry whose last open failed, and why. An alert rather than a line in the list: the
     /// reader who tapped entry forty is looking at entry forty, not at the top of the list.
     @State private var openFailure: (title: String, reason: String)?
+    /// The entry whose open failed, so the sentence can offer Try again. Nil for a list that did not load.
+    @State private var retryEntry: KavitaReadingListItem?
 
     /// The order this device has given the list and the server has not taken yet.
     ///
@@ -192,9 +195,15 @@ struct KavitaListView: View {
         .navigationBarTitleDisplayMode(.inline)
         #endif
         .alert(
-            openFailure.map { Text("kavita.open.failed \($0.title)", bundle: .module) } ?? Text(verbatim: ""),
+            Text(verbatim: openFailure?.title ?? ""),
             isPresented: Binding(get: { openFailure != nil }, set: { if !$0 { openFailure = nil } })
         ) {
+            if let entry = retryEntry {
+                Button {
+                    openFailure = nil
+                    Task { await open(entry) }
+                } label: { Text("catalogue.retry", bundle: .module) }
+            }
             Button { openFailure = nil } label: { Text("library.import.dismiss", bundle: .module) }
         } message: {
             Text(openFailure?.reason ?? "")
@@ -203,8 +212,13 @@ struct KavitaListView: View {
             wanted = KavitaSync.wantedOrder(of: listID, on: server.id, in: KavitaProgressStore())
             guard items.isEmpty else { return }
             let client = KavitaClient(address: server.address)
-            items = ((try? await client.readingListItems(listID)) ?? [])
-                .sorted { $0.order < $1.order }
+            do {
+                items = try await client.readingListItems(listID).sorted { $0.order < $1.order }
+            } catch where !Task.isCancelled {
+                // An empty list with no sentence reads as "this list has nothing in it".
+                retryEntry = nil
+                openFailure = (EntryFailure.listTitle(title), EntryFailure(error).message(server: server.title))
+            } catch {}
         }
     }
 
@@ -260,48 +274,6 @@ struct KavitaListView: View {
         .disabled(fetching != nil || row.isPending)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(said(index: index, row: row))
-    }
-
-    /// The state of one row, or `.unknown` for an entry the server has not heard of.
-    private func progress(_ row: ShelfEntry) -> ServerListProgress.State {
-        guard let entry = items.first(where: { String($0.chapterId) == row.id }) else {
-            return .unknown
-        }
-        return ServerListProgress.of(pagesRead: entry.pagesRead, pagesTotal: entry.pagesTotal)
-    }
-
-    /// The series and the read state, joined, or nil when there is neither to draw.
-    ///
-    /// An unread entry carries no badge, as an unread publication carries none in the
-    /// library. It says so in ``said(index:row:)`` instead.
-    private func beneath(_ row: ShelfEntry) -> String? {
-        let entry = items.first(where: { String($0.chapterId) == row.id })
-        let series = entry?.seriesName.flatMap { $0 == entry?.displayName ? nil : $0 }
-        let drawn: String? = switch progress(row) {
-        case .finished:
-            String(localized: "library.readState.finished", bundle: .module.inChosenLanguage, locale: .storyArc)
-        case let .part(percent):
-            String(localized: "library.cell.progress \(percent)", bundle: .module.inChosenLanguage, locale: .storyArc)
-        case .unread, .unknown:
-            nil
-        }
-        let parts = [series, drawn].compactMap { $0 }
-        return parts.isEmpty ? nil : parts.joined(separator: " · ")
-    }
-
-    /// What the row is to a reader who cannot see it: its place in the order, what it is,
-    /// and its read state in the library's own words — including "Unread", which is the one
-    /// state with nothing to look at.
-    private func said(index: Int, row: ShelfEntry) -> String {
-        var parts = ["\(index + 1).", row.title]
-        if let beneath = beneath(row) {
-            parts.append(beneath)
-        } else if progress(row) == .unread {
-            parts.append(
-                String(localized: "library.readState.unread", bundle: .module.inChosenLanguage, locale: .storyArc)
-            )
-        }
-        return parts.joined(separator: " ")
     }
 
     /// Applies a drag, and owes the server the order it produced.
@@ -369,7 +341,8 @@ struct KavitaListView: View {
             entry,
             sourceId: server.id,
             store: KavitaProgressStore(),
-            from: KavitaClient(address: server.address)
+            from: KavitaClient(address: server.address),
+            activity: ledger
         )
         if case let .opened(publication, file) = opening {
             await seedKavitaOpen(publication, pagesRead: entry.pagesRead, of: entry.pagesTotal, into: progress)
@@ -386,6 +359,7 @@ struct KavitaListView: View {
             )
             onOpen(publication, file)
         }
-        openFailure = opening.reason(server: server.title).map { (entry.displayName, $0) }
+        openFailure = opening.reason(server: server.title).map { (EntryFailure.openTitle(entry.displayName), $0) }
+        retryEntry = openFailure == nil ? nil : entry
     }
 }
