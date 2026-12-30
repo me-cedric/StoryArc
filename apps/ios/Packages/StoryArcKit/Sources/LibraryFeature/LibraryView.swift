@@ -334,9 +334,9 @@ public struct LibraryView: View {
             // is stranded by it.
             .toolbar(selection.isActive ? .hidden : .automatic, for: .tabBar)
             #endif
-            .toolbar { if surface == .shelf { toolbarItems }; ActivityToolbarItem(model: model, stripNotice: selection.isActive ? nil : model.stripNotice) }
-            // Reloaded on every appearance, which is what makes the bar under a
-            // cover reflect the page the reader just reached.
+            .toolbar { if surface == .shelf { toolbarItems } }
+            .toolbar { ActivityToolbarItem(model: model, selecting: selection.isActive) }
+            // Reloaded on every appearance, which is what makes the bar under a cover reflect the page just reached.
             .task {
                 model.restoreFolders()
                 await model.refreshProgress()

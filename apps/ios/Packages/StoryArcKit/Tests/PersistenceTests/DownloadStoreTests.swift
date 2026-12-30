@@ -284,11 +284,8 @@ struct DownloadStoreTests {
 
     // MARK: - Backup exclusion (security-review #18)
 
-    @Test(
-        "A file is pinned to the download store's protection class",
-        .enabled(if: HostProtection.isKept, "this host ignores a file protection class")
-    )
-    func fileIsProtected() throws {
+    @Test("Pinning a landed file leaves it readable and writable on the host")
+    func fileStaysUsable() throws {
         // A class set on the directory only governs a file *created* inside it. A file
         // moved or copied in — which is how every landing writer puts bytes there —
         // keeps the class it already had, unless something pins it directly afterward.
@@ -300,9 +297,14 @@ struct DownloadStoreTests {
 
         DownloadStore.protect(file)
 
+        // macOS 27.3 makes a file under `completeUnlessOpen` unreadable to its own writer,
+        // so on the host the class must not be applied at all.
+        #expect(try Data(contentsOf: file) == Data("bytes".utf8))
+        try Data("more".utf8).write(to: file)
+        #if os(iOS)
         let attributes = try FileManager.default.attributesOfItem(atPath: file.path)
-        let protection = attributes[.protectionKey] as? FileProtectionType
-        #expect(protection == DownloadStore.fileProtection)
+        #expect(attributes[.protectionKey] as? FileProtectionType == DownloadStore.fileProtection)
+        #endif
     }
 
 }

@@ -72,8 +72,8 @@ enum ActivityFeed {
 /// accessory is the player's (see `AppShell`), so the indicator is a toolbar item instead.
 struct ActivityToolbarItem: ToolbarContent {
     let model: LibraryModel
-    /// The line the Library strip draws, so the indicator omits the read it already says.
-    var stripNotice: LibraryNotice?
+    /// True while a bulk selection is up: the strip is not drawn then, so nothing is omitted.
+    var selecting = false
     @Environment(\.librarySyncRunner) private var runner
     @Environment(\.activityDownloads) private var queue
 
@@ -83,7 +83,7 @@ struct ActivityToolbarItem: ToolbarContent {
                 ledger: model.activity.jobs, sync: runner?.status, downloads: queue?.library.downloads ?? [],
                 heldPositions: KavitaProgressStore().heldPositions()
             ),
-            notice: stripNotice
+            notice: selecting ? nil : model.stripNotice
         )
         if let line = ActivityJobs.line(of: jobs) {
             ToolbarItem(placement: .primaryAction) {

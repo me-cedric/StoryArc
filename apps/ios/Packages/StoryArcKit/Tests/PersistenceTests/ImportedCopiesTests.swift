@@ -146,10 +146,7 @@ struct ImportedCopiesTests {
         #expect(fixture.store.finishedDownload(in: library) { _ in true }?.id == fetched.id)
     }
 
-    @Test(
-        "An imported copy is pinned to the download store's protection class",
-        .enabled(if: HostProtection.isKept, "this host ignores a file protection class")
-    )
+    @Test("An imported copy is pinned to the download store's protection class, and stays readable")
     func importedCopyIsProtected() throws {
         // security-review #18: a moved-or-copied-in file keeps the class it was created
         // with, not the directory's, unless something pins it directly after the copy.
@@ -158,9 +155,11 @@ struct ImportedCopiesTests {
 
         let copy = try fixture.store.importing(fixture.original, into: DownloadLibrary())
 
+        #expect((try? Data(contentsOf: copy.file)) != nil)
+        #if os(iOS)
         let attributes = try FileManager.default.attributesOfItem(atPath: copy.file.path)
-        let protection = attributes[.protectionKey] as? FileProtectionType
-        #expect(protection == DownloadStore.fileProtection)
+        #expect(attributes[.protectionKey] as? FileProtectionType == DownloadStore.fileProtection)
+        #endif
     }
 
     @Test("The identity of a copy does not move with the original")

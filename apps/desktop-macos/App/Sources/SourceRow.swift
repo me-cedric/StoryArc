@@ -54,13 +54,7 @@ struct SourceRow: Identifiable, Equatable {
     init(server: Source, transport: ShareTransport?) {
         id = server.id
         name = server.displayName
-        kind = switch server.kind {
-        case .networkShare, .localFolder: .share
-        case .opdsCatalog: .catalogue
-        case .kavitaServer: .kavita
-        case .komgaServer: .komga
-        case .audiobookshelfServer: .audiobookshelf
-        }
+        kind = Self.kind(of: server.kind)
         address = Self.address(of: server.locator)
         var lines: [Line] = []
         switch server.state {
@@ -84,6 +78,16 @@ struct SourceRow: Identifiable, Equatable {
             }
         }
         offersReconnect = server.state.needsUserAction
+    }
+
+    private static func kind(of source: SourceKind) -> Kind {
+        switch source {
+        case .networkShare, .localFolder: .share
+        case .opdsCatalog: .catalogue
+        case .kavitaServer: .kavita
+        case .komgaServer: .komga
+        case .audiobookshelfServer: .audiobookshelf
+        }
     }
 
     /// The locator with any user name and query cut out: a row is no place for either.

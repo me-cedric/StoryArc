@@ -9,7 +9,7 @@ import Testing
 struct ShelvesFocusTests {
     private func defaults() -> UserDefaults {
         let suite = "ShelvesFocusTests-\(UUID().uuidString)"
-        let defaults = UserDefaults(suiteName: suite)!
+        let defaults = UserDefaults(suiteName: suite) ?? .standard
         defaults.removePersistentDomain(forName: suite)
         return defaults
     }

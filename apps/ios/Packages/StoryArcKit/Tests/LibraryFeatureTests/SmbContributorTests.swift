@@ -189,7 +189,9 @@ struct SmbContributorTests {
             if path == "d1" { throw Refused() }
             return tree[path] ?? []
         }
-        let page = try await SmbContributor.page(source: source, address: address, queue: [address.path], list: oneRefuses)
+        let page = try await SmbContributor.page(
+            source: source, address: address, queue: [address.path], list: oneRefuses
+        )
         #expect(page.slice.publications.count == 1)
     }
 

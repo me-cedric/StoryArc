@@ -258,15 +258,18 @@ public struct DownloadStore {
     /// writer that lands a file by `moveItem` or `copyItem` rather than by creating it in
     /// place calls this once the bytes are in their final location.
     ///
-    /// Unguarded, unlike ``prepare()``'s directory-level set: that one is `#if os(iOS)`
-    /// because setting a protection class on a *directory* on macOS makes its contents
-    /// unreadable to the process that wrote them, a host-only trap. Setting it on a single
-    /// file has no such effect on macOS — the value round-trips and the file stays
-    /// readable — so this runs on both, which is what lets a host test prove it.
+    /// iOS only, like ``prepare()``'s directory-level set. Data protection is an iOS facility.
+    /// On macOS the attribute is accepted and the file then cannot be read or written by the
+    /// process that landed it (`EPERM`). This was believed harmless for a single file, and it
+    /// held until macOS 27.3; it breaks every landed file there, and `StoryArcKit` is also the
+    /// macOS client's library. `DownloadStoreTests` asserts on the host that the file stays
+    /// readable, and the class itself on iOS.
     public static func protect(_ file: URL) {
+        #if os(iOS)
         try? FileManager.default.setAttributes(
             [.protectionKey: fileProtection], ofItemAtPath: file.path
         )
+        #endif
     }
 
     /// What the files actually weigh, which is not always what the record says.

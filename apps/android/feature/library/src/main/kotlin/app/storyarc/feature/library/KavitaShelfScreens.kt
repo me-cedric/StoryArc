@@ -168,6 +168,7 @@ fun KavitaListScreen(
 ) {
     val palette = LocalStoryArcPalette.current
     val context = LocalContext.current
+    val retryLabel = stringResource(R.string.catalogue_retry)
     val ledger = LocalActivity.current?.ledger
     val scope = rememberCoroutineScope()
     val client = remember(server.address) { KavitaClient(server.address) }
@@ -397,7 +398,7 @@ fun KavitaListScreen(
                             opening.failure(context, entry.displayName, server.title)?.let {
                                 val answer = snackbar.showSnackbar(
                                     it,
-                                    actionLabel = context.getString(R.string.catalogue_retry),
+                                    actionLabel = retryLabel,
                                     withDismissAction = true,
                                     duration = SnackbarDuration.Long,
                                 )
