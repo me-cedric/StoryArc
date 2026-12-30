@@ -143,8 +143,13 @@ extension ReaderModel {
         // finished publication "starts at the beginning while retaining the finished
         // record". Dropping the override is the whole of it — the record is untouched, and
         // the beginning is where `currentIndex` already is.
+        //
+        // And only while the reader has not moved since the open: `pages` is visible before this
+        // await returns, so a turn made in that gap is the reader's newer choice and stays.
+        let start = currentIndex
         await pullFromServer()
         if let recorded = try? await progress?.progress(for: publication.identity),
+           currentIndex == start,
            !recorded.isFinished,
            case let .page(index, _) = recorded.position,
            pages.indices.contains(index) {

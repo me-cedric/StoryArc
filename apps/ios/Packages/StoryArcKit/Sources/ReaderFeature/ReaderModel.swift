@@ -323,7 +323,7 @@ public final class ReaderModel {
             await pullFromServer()
             // Finished reopens at page one, exactly as an archive does.
             if let recorded = try? await progress?.progress(for: publication.identity),
-               !recorded.isFinished,
+               !recorded.isFinished, currentIndex == 0, // not when the reader has already turned
                case let .page(index, _) = recorded.position,
                pages.indices.contains(index) {
                 currentIndex = index

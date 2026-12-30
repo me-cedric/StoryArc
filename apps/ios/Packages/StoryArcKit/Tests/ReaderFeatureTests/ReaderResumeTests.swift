@@ -67,4 +67,23 @@ struct ReaderResumeTests {
         #expect(second.currentIndex == 1, "reopened on \(second.currentIndex)")
         #expect(second.openCount == 1, "the pager is told once, after the resume has landed")
     }
+
+    /// The pages are visible before the recorded position is read, so a turn made in that gap
+    /// is newer than the record. The resume must not put the reader back (the macOS reader walk
+    /// `jumpAndBack` failed on a slow runner for exactly this).
+    @Test("A turn made while the resume is still being read is kept")
+    func aTurnBeforeTheResumeLandsIsKept() async throws {
+        let store = try ProgressStore.inMemory()
+        let first = model(store)
+        await first.open(maxPixelSize: 256)
+        await first.go(to: 3)
+
+        let second = model(store)
+        let opening = Task { await second.open(maxPixelSize: 256) }
+        while second.pages.isEmpty { await Task.yield() }
+        await second.go(to: 1)
+        await opening.value
+
+        #expect(second.currentIndex == 1, "the resume moved the reader to \(second.currentIndex)")
+    }
 }
